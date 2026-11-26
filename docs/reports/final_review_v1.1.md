@@ -53,12 +53,12 @@ DeepSeek 轨迹上四类全部去掉后：74.6% vs 66.7%，+0.079，p = 0.063（
 | 项目 | 结果 |
 |---|---|
 | 离线全量（Windows） | 149 passed（最终 4 次连续全绿；之前 7 次中有 1 次偶发失败，已定位最可能原因并修复，D-024） |
-| Linux 容器（干净克隆，CI 步骤复刻） | 142 passed / 2 skipped（在 R2 修复之前的 commit `8548716` 上执行）；前端在 node 容器中构建成功 |
+| Linux 容器（干净克隆，CI 步骤复刻） | 最终代码 `8a50b15`：147 passed / 2 skipped；审计 v2 通过；前端在 node 容器中构建成功（`8548716`） |
 | 浏览器 E2E（Playwright + Chromium） | passed |
 | Ollama（qwen2.5:7b）/ DeepSeek 真实模型测试 | passed / passed |
 | Jaeger OTLP 兼容 | passed |
 | 并发（SQLite 150 / PostgreSQL 40） | 全部有效、隔离 |
-| Docker（PostgreSQL，迁移旧卷，认证） | E2E 4 passed；无 token 401 |
+| Docker（PostgreSQL，迁移旧卷，认证；最终代码） | E2E 4 passed；无 token 401；40 并发全部有效；6 MB OTLP 请求 413 |
 | 回归测试有效性（变异验证） | 4/4 在回退修复后失败 |
 | v1.0 历史 test 集回归 | gate PASS，所有指标差值为 0 |
 
