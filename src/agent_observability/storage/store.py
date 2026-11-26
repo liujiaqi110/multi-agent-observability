@@ -14,13 +14,26 @@ from ..utils import ns_to_iso, utc_now_iso
 from . import schema as s
 
 
-def make_engine(url: str) -> Engine:
-    kwargs: dict[str, Any] = {"future": True}
-    if url.startswith("postgresql"):  # D-044: pool sized for the API thread pool (40 threads) per process
-        import os
+def pool_settings(aux: bool = False) -> dict[str, int]:
+    """Per-process PostgreSQL pool (D-047). Every process holds up to ``pool_size + max_overflow`` connections on the
+    main engine and the aux (ground-truth) engine; the sum over all processes must stay below the server's
+    ``max_connections`` (see docs/v1.6/deployment.md, "connection budget"). A request that cannot get a connection
+    within ``pool_timeout`` seconds fails instead of queueing without bound."""
+    import os
 
-        kwargs.update(pool_size=int(os.environ.get("MAO_DB_POOL_SIZE", "20")),
-                      max_overflow=int(os.environ.get("MAO_DB_MAX_OVERFLOW", "20")), pool_pre_ping=True)
+    if aux:
+        return {"pool_size": int(os.environ.get("MAO_DB_AUX_POOL_SIZE", "1")),
+                "max_overflow": int(os.environ.get("MAO_DB_AUX_MAX_OVERFLOW", "2")),
+                "pool_timeout": int(os.environ.get("MAO_DB_POOL_TIMEOUT", "10"))}
+    return {"pool_size": int(os.environ.get("MAO_DB_POOL_SIZE", "5")),
+            "max_overflow": int(os.environ.get("MAO_DB_MAX_OVERFLOW", "5")),
+            "pool_timeout": int(os.environ.get("MAO_DB_POOL_TIMEOUT", "10"))}
+
+
+def make_engine(url: str, aux: bool = False) -> Engine:
+    kwargs: dict[str, Any] = {"future": True}
+    if url.startswith("postgresql"):
+        kwargs.update(pool_settings(aux), pool_pre_ping=True)
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30}
     engine = create_engine(url, **kwargs)
@@ -184,6 +197,63 @@ class Store:
         with self.engine.connect() as c:
             r = c.execute(select(s.spans.c.trace_id).where(s.spans.c.span_id == span_id)).first()
             return r[0] if r else None
+
+    def ingest_external_batch(self, items: list[tuple[dict[str, Any], list[dict[str, Any]]]], *, tenant_id: str,
+                              new_trace: Any) -> list[str]:
+        """D-048: persist one OTLP batch in ONE transaction (a savepoint per span) with one lookup for the batch's
+        traces and one for its span ids. Per-span outcome, identical to the former per-span path:
+        ``rejected`` (trace of another tenant, span id owned by another trace, or a conflict with a row invisible under
+        RLS -- D-035), ``duplicate`` (re-export of an existing span) or ``inserted``. ``new_trace(row)`` builds the
+        placeholder trace row for an unknown trace."""
+        if not items:
+            return []
+        tids = sorted({r["trace_id"] for r, _ in items})
+        sids = [r["span_id"] for r, _ in items]
+        out: list[str] = []
+        with self._lock, self.engine.begin() as c:
+            trace_tenant = {t: tn for t, tn in c.execute(
+                select(s.traces.c.trace_id, s.traces.c.tenant_id).where(s.traces.c.trace_id.in_(tids)))}
+            owner = {sp: t for sp, t in c.execute(
+                select(s.spans.c.span_id, s.spans.c.trace_id).where(s.spans.c.span_id.in_(sids)))}
+            foreign: set[str] = {t for t, tn in trace_tenant.items() if (tn or "default") != tenant_id}
+            next_seq: dict[str, int] = {}
+            for row, evs in items:
+                tid, sid = row["trace_id"], row["span_id"]
+                if tid in foreign or (sid in owner and owner[sid] != tid):
+                    out.append("rejected")
+                    continue
+                if sid in owner:
+                    self.duplicate_span_exports += 1
+                    out.append("duplicate")
+                    continue
+                sp = c.begin_nested()
+                try:
+                    if tid not in trace_tenant:
+                        c.execute(insert(s.traces).values(**new_trace(row)))
+                    c.execute(insert(s.spans).values(**row))
+                    evs = [dict(e) for e in evs]
+                    if any(not e.get("sequence") for e in evs):  # D-036 numbering, same transaction
+                        if tid not in next_seq:
+                            next_seq[tid] = int(c.execute(select(func.coalesce(func.max(s.events.c.sequence), 0))
+                                                          .where(s.events.c.trace_id == tid)).scalar_one()) + 1
+                        for e in evs:
+                            if not e.get("sequence"):
+                                e["sequence"] = next_seq[tid]
+                                next_seq[tid] += 1
+                    if evs:
+                        c.execute(insert(s.events), evs)
+                    sp.commit()
+                except IntegrityError:
+                    sp.rollback()
+                    next_seq.pop(tid, None)
+                    if tid not in trace_tenant:
+                        foreign.add(tid)  # invisible trace of another tenant (RLS): reject the rest of it too
+                    out.append("rejected")
+                    continue
+                trace_tenant.setdefault(tid, tenant_id)
+                owner[sid] = tid
+                out.append("inserted")
+        return out
 
     def get_spans(self, trace_id: str) -> list[dict[str, Any]]:
         with self.engine.connect() as c:
@@ -444,7 +514,7 @@ class GroundTruthStore:
 
     def __init__(self, url: str):
         self.url = url
-        self.engine = make_engine(url)
+        self.engine = make_engine(url, aux=True)  # rarely used: small pool (D-047)
         with schema_lock(self.engine):
             s.gt_metadata.create_all(self.engine)
 

@@ -110,42 +110,23 @@ def ingest_otlp(store: Store, body: bytes, *, source: str = "otlp", tenant_id: s
         row["links"] = [{**lk, "attributes": safe_payload(lk.get("attributes"))} for lk in row.get("links") or []]
         for e in evs:
             e["attributes"] = safe_payload(e.get("attributes"))
-        existing = store.get_trace(row["trace_id"])
-        if existing is not None and existing.get("tenant_id", "default") != tenant_id:
-            rejected += 1
-            continue
-        other = store.span_owner(row["span_id"])
-        if other is not None and other != row["trace_id"]:
-            rejected += 1
-            continue
-        # D-035: under PostgreSQL RLS another tenant's trace/span is INVISIBLE, so the checks above cannot see it and
-        # the insert hits the primary key instead. That conflict is a rejection (same answer as the explicit check),
-        # never an error response that would act as an existence oracle.
-        try:
-            if existing is None:
-                store.create_trace(
-                    {
-                        "trace_id": row["trace_id"],
-                        "task_id": f"{source}:{row['trace_id'][:8]}",
-                        "session_id": source,
-                        "run_id": source,
-                        "scenario_id": "external",
-                        "status": "completed",
-                        "start_ns": row["start_ns"],
-                        "started_at": ns_to_iso(row["start_ns"]),
-                        "config_version": source,
-                        "attributes": {"ingested_via": "otlp_http"},
-                        "tenant_id": tenant_id,
-                        "project_id": project_id,
-                    }
-                )
-            ok = store.insert_span(row, evs)
-        except IntegrityError:
-            rejected += 1
-            continue
-        if ok:
+
+    def new_trace(row: dict[str, Any]) -> dict[str, Any]:
+        return {"trace_id": row["trace_id"], "task_id": f"{source}:{row['trace_id'][:8]}", "session_id": source,
+                "run_id": source, "scenario_id": "external", "status": "completed", "start_ns": row["start_ns"],
+                "started_at": ns_to_iso(row["start_ns"]), "config_version": source,
+                "attributes": {"ingested_via": "otlp_http"}, "tenant_id": tenant_id, "project_id": project_id}
+
+    # D-035: under PostgreSQL RLS another tenant's trace/span is INVISIBLE; the resulting primary-key conflict is a
+    # rejection (same answer as the explicit check), never an error response that would act as an existence oracle.
+    # D-048: the whole batch in one transaction.
+    outcomes = store.ingest_external_batch(rows, tenant_id=tenant_id, new_trace=new_trace)
+    for (row, _), res in zip(rows, outcomes, strict=True):
+        if res == "inserted":
             inserted += 1
             _record_message(store, row)
-        else:
+        elif res == "duplicate":
             duplicates += 1
+        else:
+            rejected += 1
     return {"received": len(rows), "inserted": inserted, "duplicates": duplicates, "rejected": rejected}

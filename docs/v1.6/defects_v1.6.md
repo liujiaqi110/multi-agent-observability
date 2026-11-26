@@ -12,3 +12,12 @@
 `configs/v1.6/slo.yaml` (frozen before measurement, unchanged) describes "1 API container (uvicorn, 1 process)".
 Attempts 3 and later run the API with 4 processes (`MAO_API_WORKERS=4`). The SLO targets, load rates and phases are
 unchanged; the deployment configuration differs and is reported as such for every attempt.
+
+## Load attempt 4 (after D-046) → D-047, D-048
+Attempt 4 (`logs/load_phases_20261127T024108.json`) still FAILED: control plane P95 at 25 % load 271–384 ms,
+recovery < 1 s, but OTLP P95 18–30 s from the warm-up on, and real 5xx appeared.
+
+| ID | Found by | Defect | Fix | Evidence |
+|---|---|---|---|---|
+| D-047 | attempt 4 analysis: `remaining connection slots are reserved` | 4 API processes × 2 engines × (20 + 20) connections + workers ≫ PostgreSQL `max_connections` = 100; requests waited the 30 s pool timeout (= the observed P95) | per-process pools from env (main default 5+5, aux/ground-truth 1+2, `pool_timeout` 10 s), compose sizes API 8+4 and worker 4+2 (budget 83 ≤ 97); pool exhaustion → 503 + `Retry-After` instead of 500 | tests/unit/test_connection_budget.py (budget + negative control + 503 on both paths) |
+| D-048 | attempt 4 analysis: one 20-span batch ≈ 1 s, 122 statements, 20 transactions, under a process-wide lock | per-span transaction + per-span trace and span-owner lookups | one transaction per batch (savepoint per span), one trace lookup and one span-owner lookup per batch; per-span outcomes unchanged | tests/unit/test_otlp_batch_ingest.py; PG RLS suite 10/10 |

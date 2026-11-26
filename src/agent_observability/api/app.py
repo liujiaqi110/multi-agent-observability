@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from sqlalchemy.exc import TimeoutError as PoolTimeout
 from starlette.concurrency import run_in_threadpool
 
 from ..attribution.methods import METHODS, attribute
@@ -259,6 +260,14 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
     app = FastAPI(title="Multi-Agent Observability & Evaluation", version="1.4.0", lifespan=lifespan)
     app.state.ctx = ctx
 
+    def _busy() -> JSONResponse:  # D-047: connection pool exhausted -> back off, do not queue unboundedly
+        return JSONResponse({"error": {"code": "overloaded", "message": "database connections exhausted; retry"}},
+                            status_code=503, headers={"Retry-After": "1"})
+
+    @app.exception_handler(PoolTimeout)
+    async def _pool_timeout(request: Request, exc: PoolTimeout):
+        return _busy()
+
     # ------------------------------------------------------------- authentication
     def resolve(request: Request) -> Principal | None:
         raw = request.headers.get("authorization", "").removeprefix("Bearer ").strip() or \
@@ -315,6 +324,8 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
         try:
             # D-046: token lookup is blocking DB I/O -> never on the event loop
             p = await run_in_threadpool(resolve, request)
+        except PoolTimeout:
+            return _busy()
         except OIDCError as exc:
             p, why = None, f"oidc: {exc}"
         else:

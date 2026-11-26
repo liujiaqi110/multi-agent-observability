@@ -53,7 +53,11 @@ services:
       <<: *env
       MAO_DB_URL: postgresql+psycopg://mao_app:${MAO_APP_DB_PASSWORD}@db:5432/mao
       MAO_GROUND_TRUTH_DB_URL: postgresql+psycopg://mao_app:${MAO_APP_DB_PASSWORD}@db:5432/mao_ground_truth
-      MAO_API_WORKERS: ${MAO_API_WORKERS:-4}   # uvicorn processes (rate limits / metrics are per process)
+      MAO_API_WORKERS: ${MAO_API_WORKERS:-4}   # uvicorn processes (rate limits are per process)
+      # D-047 connection budget (PostgreSQL max_connections=100, 3 reserved): API 4 x (8+4 + 1+2) = 60,
+      # workers 2 x (4+2 + 1+2) = 18, migrate/admin/backup <= 5 -> 83. Change replicas/processes => recompute.
+      MAO_DB_POOL_SIZE: ${MAO_API_DB_POOL_SIZE:-8}
+      MAO_DB_MAX_OVERFLOW: ${MAO_API_DB_MAX_OVERFLOW:-4}
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -70,7 +74,10 @@ services:
   worker:
     build: .
     command: ["python", "-m", "agent_observability", "worker", "--concurrency", "2", "--lease", "30", "--heartbeat", "5", "--grace", "25"]
-    environment: *appenv
+    environment:
+      <<: *appenv
+      MAO_DB_POOL_SIZE: "4"
+      MAO_DB_MAX_OVERFLOW: "2"
     depends_on:
       migrate:
         condition: service_completed_successfully
