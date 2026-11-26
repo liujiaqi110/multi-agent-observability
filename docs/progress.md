@@ -32,21 +32,14 @@ cd E:\AI\multi-agent-observability
 docker compose up -d --build                      # Docker 部署
 ```
 
-## v1.1 断点（2026-11-26，因用量上限中断）
+## v1.1 状态（2026-11-26）
 
-已完成：
-- v1.0 打标签 `v1.0`；独立 reviewer 子 Agent 审核完成 → `docs/reports/independent_review_v1.0.md`（21 项：2 high / 11 medium / 8 low，**尚未修复**）
-- 通用故障算子 `fault_injection/operators.py`、model_error 注入（LLM 输出钩子）
-- 场景框架 `scenarios/`（travel/rag/code/data/approval），运行器按 workflow 分发，DB 增量迁移
-- 语义归因 `attribution/semantic.py`（含消融）、新基线 `attribution/baselines.py`、LLM 归因 `attribution/llm_attr.py`
-- v2 数据集生成器 `benchmark/datasets_v2.py`（dev2=150、cal2=50 已生成），runner `benchmark/runner_v2.py`
+- [x] P0 独立审核（子 Agent，v1.0）→ 21 项全部处理，见 `docs/reports/review_resolution_v1.1.md`；v1.1 二次独立审核已启动
+- [x] P1 语义归因 + 5 个工作流 + 通用故障算子
+- [x] P2 新基线、LLM 归因、消融
+- [x] P3 Benchmark v2：dev2 150 / cal2 50 / eval2 500（冻结后生成，tag `v1.1-freeze` = ba05b39）
+- [x] P4 预注册（`docs/reports/preregistration_v1.1.md`）；C0 `bm2-20261126T143110-bc1902`（含 LLM 基线）、C1 `bm2-20261126T143452-4f9490`；C2（DeepSeek 100 任务）运行中/见 statistics 报告
+- [x] P5 浏览器 E2E、Ollama、Jaeger OTLP、并发、认证、留存、持久队列、Docker 复验、本地 CI 步骤
+- [ ] P6 报告：statistics_v1.1、comparison_v1.0_v1.1、final_review_v1.1（依赖 C2 与二次审核结果）
 
-进行中 / 下一步（按顺序）：
-1. 修 `scenarios/code.py` 第 122-128 行 bulk 折扣正则（"bulk discount for orders of N"），并修 `run_tests` 容差（期望值四舍五入到 4 位，容差应为 0.005）
-2. 确认 `scenarios/base.py::find_numbers` 正则已改为排除 ID 内数字；重跑 `$TEMP/rundev2.py dev2` 检查干净样本误报
-3. 逐项修复 independent_review 发现（先 IR-001 反事实需挂注入器、IR-002 invalid_args 参数别名、IR-007 门禁按任务配对、IR-008 用 Clopper-Pearson/Wilson CI、IR-015 认证）
-4. 写测试 → 冻结（算法+gates_v2.yaml+预注册假设）→ 之后再写 `datasets_v2_eval.py`（新模板/实体/机制，500 任务）→ 运行 Mock + DeepSeek LLM 基线
-5. P5：Playwright UI E2E、Ollama 测试、Jaeger OTLP 兼容、认证/留存/持久队列/并发
-6. P6 报告
-
-恢复：`cd E:\AI\multi-agent-observability; .venv\Scripts\python -m pytest -q`（v1.1 WIP 提交前最后一次全量为 73 passed）
+恢复：`python experiments/report_v11.py --c0 bm2-20261126T143110-bc1902 --c1 bm2-20261126T143452-4f9490 --c2 <C2 run id 见 experiments/v11_c2.log>`
