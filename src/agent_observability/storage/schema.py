@@ -33,6 +33,7 @@ traces = _Table(
     Column("session_id", String(128), nullable=False),
     Column("run_id", String(64), nullable=False),
     Column("scenario_id", String(128), nullable=False),
+    Column("workflow", String(32)),  # application type (travel/rag/code/data/approval)
     Column("status", String(32), nullable=False),  # running | completed | failed | cancelled
     Column("outcome", String(64)),  # plan | clarification | no_feasible_plan | budget_conflict | error ...
     Column("started_at", String(40), nullable=False),

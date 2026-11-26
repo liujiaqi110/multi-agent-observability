@@ -15,7 +15,7 @@ from ..utils import safe_payload, stable_hash, utc_now_iso
 from . import travel
 from .travel import ToolArgumentError, ToolUpstreamError
 
-SIDE_EFFECT_TOOLS = {"place_hold"}
+SIDE_EFFECT_TOOLS = {"place_hold", "send_notification"}
 
 
 class ReplayDivergence(RuntimeError):
@@ -155,6 +155,7 @@ class ToolExecutor:
         interceptor: ToolInterceptor | None = None,
         recording: Recording | None = None,
         default_timeout_s: float = 0.25,
+        extra_tools: dict[str, Callable[..., Any]] | None = None,
     ):
         self.tel = tel
         self.store = store
@@ -170,7 +171,10 @@ class ToolExecutor:
             "check_constraints": travel.check_constraints,
             "verify_fact": travel.verify_fact,
             "place_hold": self._place_hold,
+            "send_notification": self._send_notification,
         }
+        if extra_tools:
+            self.registry.update(extra_tools)
 
     def next_key(self, trace_id: str, agent_id: str, name: str) -> str:
         k = (trace_id, agent_id, name)
@@ -255,7 +259,22 @@ class ToolExecutor:
             sp.event("tool.result", tool=tool, call_key=call_key, ok=True)
             return ToolResult(value, sp.span_id, call_key)
 
-    # ---------------------------------------------------------------- side effect tool
+    # ---------------------------------------------------------------- side effect tools
+    def _send_notification(self, trace_id: str, recipient: str, message: str, idempotency_key: str) -> dict[str, Any]:
+        if not idempotency_key or not recipient:
+            raise ToolArgumentError("recipient and idempotency_key required")
+        existing = self.store.get_side_effect(idempotency_key)
+        if existing:
+            return {**(existing["result"] or {}), "deduplicated": True}
+        result = {"notification_id": f"ntf-{idempotency_key[-12:]}", "recipient": recipient, "created_at": utc_now_iso()}
+        if not self.store.put_side_effect({"idempotency_key": idempotency_key, "trace_id": trace_id,
+                                           "tool": "send_notification", "request": {"recipient": recipient,
+                                                                                    "message": message[:500]},
+                                           "result": result}):
+            existing = self.store.get_side_effect(idempotency_key)
+            return {**(existing["result"] or {}), "deduplicated": True}
+        return {**result, "deduplicated": False}
+
     def _place_hold(self, trace_id: str, hotel_id: str, nights: int, travelers: int, idempotency_key: str) -> dict[str, Any]:
         if not idempotency_key:
             raise ToolArgumentError("idempotency_key required")

@@ -15,7 +15,7 @@ from ..utils import new_id, now_ns, safe_payload, to_jsonable
 from .contracts import FinalResult, TaskInput
 from .llm import LLMClient
 from .messaging import Messenger
-from .orchestrator import RuntimeConfig, TravelWorkflow
+from .orchestrator import RuntimeConfig
 
 
 @dataclass
@@ -47,11 +47,16 @@ def _status(result: FinalResult) -> str:
 
 
 async def run_task(tel: Telemetry, store: Store, task: TaskInput, opts: RunOptions) -> RunResult:
+    from ..scenarios import ScenarioRun
+    from ..scenarios import get as get_scenario
+
+    spec = get_scenario(task.workflow)
     tools = ToolExecutor(tel, store, interceptor=opts.interceptor, recording=opts.recording,
-                         default_timeout_s=opts.config.tool_timeout_s)
-    llm = LLMClient(tel, opts.provider, recording=opts.recording, seed=opts.seed if opts.seed is not None else 7)
+                         default_timeout_s=opts.config.tool_timeout_s, extra_tools=spec.tools)
+    llm = LLMClient(tel, opts.provider, recording=opts.recording, seed=opts.seed if opts.seed is not None else 7,
+                    interceptor=opts.interceptor if opts.recording is None else None, prompts=spec.prompts)
     messenger = Messenger(tel, store, interceptor=opts.interceptor, recording=opts.recording)
-    wf = TravelWorkflow(tel, store, tools, llm, messenger, opts.config)
+    wf = ScenarioRun(tel, store, tools, llm, messenger, opts.config)
     mono0 = time.perf_counter_ns()
     status = "running"
     result: FinalResult | None = None
@@ -77,13 +82,17 @@ async def run_task(tel: Telemetry, store: Store, task: TaskInput, opts: RunOptio
                 "replay_of": opts.replay_of,
                 "replay_mode": opts.replay_mode,
                 "input": safe_payload(task),
+                    "workflow": task.workflow,
                 "attributes": {"runtime_config": opts.config.as_dict(), "mock_provider": opts.provider.is_mock,
                                **opts.attributes},
             })
             if opts.interceptor is not None and hasattr(opts.interceptor, "bind_trace"):
                 opts.interceptor.bind_trace(trace_id)
             try:
-                result = await wf.run(task, resume=opts.resume)
+                if task.workflow == "travel":
+                    result = await wf.run(task, resume=opts.resume)
+                else:
+                    result = await spec.run(wf, task)
                 status = _status(result)
                 root.set_output(result)
                 if status == "failed":

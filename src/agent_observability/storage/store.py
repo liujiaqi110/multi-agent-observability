@@ -42,8 +42,24 @@ class Store:
         self.url = url
         self.engine = make_engine(url)
         s.metadata.create_all(self.engine)
+        self._migrate()
         self._lock = threading.Lock()
         self.duplicate_span_exports = 0
+
+    def _migrate(self) -> None:
+        """Additive, idempotent migrations for databases created by older versions."""
+        from sqlalchemy import inspect, text
+
+        insp = inspect(self.engine)
+        for table in s.metadata.sorted_tables:
+            if not insp.has_table(table.name):
+                continue
+            have = {c["name"] for c in insp.get_columns(table.name)}
+            for col in table.columns:
+                if col.name not in have:
+                    ddl = col.type.compile(self.engine.dialect)
+                    with self.engine.begin() as c:
+                        c.execute(text(f'ALTER TABLE {table.name} ADD COLUMN {col.name} {ddl}'))
 
     # ------------------------------------------------------------------ traces
     def create_trace(self, row: dict[str, Any]) -> None:

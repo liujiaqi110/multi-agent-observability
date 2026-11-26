@@ -42,8 +42,8 @@ PROMPTS: dict[str, dict[str, str]] = {
 }
 
 
-def build_user(purpose: str, payload: Any) -> str:
-    return f"{PROMPTS[purpose]['instruction']}\n\nINPUT_JSON:\n{json.dumps(to_jsonable(payload), ensure_ascii=False)}"
+def build_user(purpose: str, payload: Any, prompts: dict[str, dict[str, str]] | None = None) -> str:
+    return f"{(prompts or PROMPTS)[purpose]['instruction']}\n\nINPUT_JSON:\n{json.dumps(to_jsonable(payload), ensure_ascii=False)}"
 
 
 def parse_json(text: str) -> tuple[dict[str, Any] | None, str]:
@@ -68,7 +68,10 @@ def parse_json(text: str) -> tuple[dict[str, Any] | None, str]:
 
 class LLMClient:
     def __init__(self, tel: Telemetry, provider: ModelProvider, *, recording: Recording | None = None,
-                 temperature: float = 0.0, seed: int | None = 7):
+                 temperature: float = 0.0, seed: int | None = 7, interceptor: Any = None,
+                 prompts: dict[str, dict[str, str]] | None = None):
+        self.interceptor = interceptor
+        self.prompts = {**PROMPTS, **(prompts or {})}
         self.tel = tel
         self.provider = provider
         self.recording = recording
@@ -81,8 +84,8 @@ class LLMClient:
         key = (agent.trace_id, agent.agent_id, purpose)
         self._counters[key] += 1
         call_key = f"{agent.agent_id}/llm:{purpose}#{self._counters[key]}"
-        prompt = PROMPTS[purpose]
-        user = build_user(purpose, payload)
+        prompt = self.prompts[purpose]
+        user = build_user(purpose, payload, self.prompts)
         with self.tel.span(
             f"llm:{purpose}",
             agent_id=agent.agent_id,
@@ -107,6 +110,8 @@ class LLMClient:
                 )
                 text = resp.text
                 sp.set_usage(resp.model, resp.input_tokens, resp.output_tokens, resp.cost)
+                if self.interceptor is not None and hasattr(self.interceptor, "after_llm"):
+                    text = self.interceptor.after_llm(agent.agent_id, purpose, call_key, sp.span_id, text)
                 if self.recording is not None:
                     sp.set_attr("reexecuted", True)
                     self.recording.note_live(call_key, {"text": text})

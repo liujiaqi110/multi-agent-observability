@@ -15,6 +15,7 @@ class TaskInput(BaseModel):
     scenario_id: str = "custom"
     request: str
     session_id: str | None = None
+    workflow: str = "travel"  # application type: travel | rag | code | data | approval
 
 
 class Constraints(BaseModel):
@@ -95,10 +96,12 @@ class Review(BaseModel):
 
 
 class FinalResult(BaseModel):
-    outcome: Literal["plan", "clarification", "no_feasible_plan", "budget_conflict", "failed"]
+    # travel: plan | clarification | no_feasible_plan | budget_conflict | failed; other workflows define their own
+    outcome: str
     reason: str | None = None
     missing_fields: list[str] = Field(default_factory=list)
     plan: Itinerary | None = None
     hold: dict[str, Any] | None = None
     iterations: int = 0
     constraints: Constraints | None = None
+    artifact: dict[str, Any] | None = None  # non-travel workflows put their deliverable here

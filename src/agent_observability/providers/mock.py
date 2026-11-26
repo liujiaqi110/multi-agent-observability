@@ -117,6 +117,9 @@ class MockProvider:
         elif purpose.startswith("judge"):
             text = json.dumps(judge(data or {}))
         else:
-            text = json.dumps({"echo": data})
+            from ..scenarios import registry  # lazy: scenarios import runtime which imports providers
+
+            handler = next((s.mock[purpose] for s in registry().values() if purpose in s.mock), None)
+            text = handler(data) if handler else json.dumps({"echo": data})
         return ModelResponse(text=text, model=MOCK_MODEL, input_tokens=None, output_tokens=None, cost=None,
                              raw={"mock": True})

@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import hashlib
+import json
 import random
 import re
 from dataclasses import dataclass, field
@@ -20,8 +21,21 @@ from typing import Any
 from ..storage.store import GroundTruthStore
 from ..tools.executor import CallContext
 from ..tools.travel import ToolUpstreamError
+from .operators import apply_operator, corrupt_text_number
 
-FAULT_TYPES = ("timeout", "tool_error", "invalid_args", "wrong_fact", "duplicate_call", "corrupt_message")
+FAULT_TYPES = ("timeout", "tool_error", "invalid_args", "wrong_fact", "duplicate_call", "corrupt_message",
+               "model_error")
+
+
+def fault_class(fault_type: str, operator: str | None, target: str = "") -> str:
+    """Coarse class used for stratified reporting (benchmark side only)."""
+    if fault_type == "model_error":
+        return "constraint_omission" if operator in ("drop_field", "drop_list_item", "null_field") else "model_generation_error"
+    if fault_type == "corrupt_message":
+        return "information_loss" if operator in ("drop_field", "drop_list_item", "null_field") else "message_corruption"
+    if fault_type == "wrong_fact":
+        return "fact_tampering"
+    return fault_type
 TOOL_FAULTS = {"timeout", "tool_error", "invalid_args", "wrong_fact", "duplicate_call"}
 
 INVALID_ARGS = {
@@ -107,6 +121,12 @@ class FaultInjector:
     def after_tool(self, ctx: CallContext, result: Any) -> Any:
         n = _index(ctx.call_key)
         for spec in self._match({"wrong_fact"}, ctx.agent_id, ctx.tool, n):
+            if spec.params.get("operator"):
+                result, detail = apply_operator(result, spec.params["operator"], self._rng(spec, ctx.call_key),
+                                                field=spec.params.get("field"), factor=spec.params.get("factor"))
+                if detail:
+                    self._mark(spec, ctx.span.span_id, call_key=ctx.call_key, **detail)
+                continue
             result = copy.deepcopy(result)
             rng = self._rng(spec, ctx.call_key)
             factor = float(spec.params.get("factor") or round(rng.uniform(0.4, 0.6), 3))
@@ -144,6 +164,12 @@ class FaultInjector:
         n = _index(ctx.call_key)
         payload = ctx.payload
         for spec in self._match({"corrupt_message"}, ctx.sender, ctx.message_type, n):
+            if spec.params.get("operator"):
+                payload, detail = apply_operator(payload, spec.params["operator"], self._rng(spec, ctx.call_key),
+                                                 field=spec.params.get("field"), factor=spec.params.get("factor"))
+                if detail:
+                    self._mark(spec, ctx.span_id, call_key=ctx.call_key, **detail)
+                continue
             payload = copy.deepcopy(payload)
             rng = self._rng(spec, ctx.call_key)
             factor = float(spec.params.get("factor") or round(rng.uniform(0.4, 0.6), 3))
@@ -165,6 +191,30 @@ class FaultInjector:
             if changed:
                 self._mark(spec, ctx.span_id, call_key=ctx.call_key, **changed)
         return payload
+
+    # ------------------------------------------------------------------- llm hook
+    def after_llm(self, agent_id: str, purpose: str, call_key: str, span_id: str, text: str) -> str:
+        n = _index(call_key)
+        for spec in self._match({"model_error"}, agent_id, f"llm:{purpose}", n):
+            rng = self._rng(spec, call_key)
+            op = spec.params.get("operator", "text_number")
+            if op == "text_number":
+                new_text, detail = corrupt_text_number(text, rng, spec.params.get("factor"))
+            else:
+                try:
+                    obj = json.loads(text)
+                except ValueError:
+                    obj = None
+                if not isinstance(obj, dict):
+                    new_text, detail = text, None
+                else:
+                    new_obj, detail = apply_operator(obj, op, rng, field=spec.params.get("field"),
+                                                     factor=spec.params.get("factor"))
+                    new_text = json.dumps(new_obj, ensure_ascii=False)
+            if detail:
+                text = new_text
+                self._mark(spec, span_id, call_key=call_key, **detail)
+        return text
 
     # ------------------------------------------------------------------- output
     def ground_truth_rows(self, trace_id: str) -> list[dict[str, Any]]:
