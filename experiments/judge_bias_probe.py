@@ -48,7 +48,7 @@ async def main(run_id: str, provider_name: str, max_traces: int) -> dict:
         "benchmark_run": run_id, "split": split, "judge_provider": provider_name, "judge_model": judge.provider.model,
         "generator_model": run["config"]["model"], "n_traces": len(bundles), "parse_status": parse,
         "judge_vs_rule_completeness": {
-            "n": len(verdicts), "agreement": (sum(a == b for a, b in zip(verdicts, rule)) / len(verdicts)) if verdicts else None,
+            "n": len(verdicts), "agreement": (sum(a == b for a, b in zip(verdicts, rule, strict=True)) / len(verdicts)) if verdicts else None,
             "cohen_kappa": cohen_kappa(verdicts, rule),
             "note": "rule metric is NOT a human label; this only checks consistency between two automatic graders",
         },

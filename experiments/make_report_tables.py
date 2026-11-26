@@ -32,7 +32,7 @@ def table_run(rid: str) -> str:
            f"- provider / model: `{c['provider']}` / `{c['model']}` (mock={c['mock']}); git `{r['git_sha']}`; gates sha256 `{(c.get('gates_sha256') or '')[:12]}`",
            f"- latency p50 {s['latency_ms']['p50']:.0f} ms, p95 {s['latency_ms']['p95']:.0f} ms; "
            f"input tokens {s['tokens']['input_total']}; cost {s['cost']['total']} (null = no pricing configured)",
-           f"- evaluation_status=provisional, human_approved=false", "",
+           "- evaluation_status=provisional, human_approved=false", "",
            "| metric | category | pass rate [95% bootstrap CI] | n applicable | n/a | inconclusive |",
            "|---|---|---|---|---|---|"]
     for m, v in s["metrics"].items():
