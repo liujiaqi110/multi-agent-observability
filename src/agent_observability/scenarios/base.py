@@ -113,7 +113,8 @@ def find_numbers(obj: Any) -> list[float]:
     if isinstance(obj, (int, float)):
         return [float(obj)]
     if isinstance(obj, str):
-        for m in re.finditer(r"(?<![\w.])-?\d[\d,]*(?:\.\d+)?", obj):
+        # numbers embedded in identifiers (doc-co-021-f, row-00012) are not quantities
+        for m in re.finditer(r"(?<![\w.\-])\d[\d,]*(?:\.\d+)?(?![\w\-])", obj):
             try:
                 out.append(float(m.group(0).replace(",", "")))
             except ValueError:
@@ -132,8 +133,8 @@ def find_numbers(obj: Any) -> list[float]:
 
 def grounded(value: float, pool: list[float]) -> bool:
     """A number is grounded if it (or a common percent / factor transform of it) appears in the input."""
-    if abs(value) <= 12 and float(value).is_integer():
-        return True  # small ordinals / counts are too ambiguous to judge
+    if (abs(value) <= 12 and float(value).is_integer()) or value == 100:
+        return True  # small ordinals / counts and the percent divisor are too ambiguous to judge
     for n in pool:
         for cand in (n, n / 100, 1 - n / 100, 1 + n / 100, n * 100):
             if abs(cand - value) <= max(1e-6, 0.005 * abs(cand)):

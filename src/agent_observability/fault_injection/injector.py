@@ -199,7 +199,8 @@ class FaultInjector:
             rng = self._rng(spec, call_key)
             op = spec.params.get("operator", "text_number")
             if op == "text_number":
-                new_text, detail = corrupt_text_number(text, rng, spec.params.get("factor"))
+                new_text, detail = corrupt_text_number(text, rng, spec.params.get("factor"),
+                                                       float(spec.params.get("min_value", 12)))
             else:
                 try:
                     obj = json.loads(text)

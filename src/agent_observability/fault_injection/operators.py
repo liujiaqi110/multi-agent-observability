@@ -114,9 +114,10 @@ def apply_operator(obj: Any, operator: str, rng: random.Random, *, field: str | 
     raise ValueError(f"unknown operator {operator}")
 
 
-def corrupt_text_number(text: str, rng: random.Random, factor: float | None = None) -> tuple[str, dict | None]:
-    """Model-style error in free text: change one number that is not a small ordinal."""
-    ms = [m for m in NUM_RE.finditer(text) if float(m.group(1).replace(",", "") + (m.group(2) or "")) > 12]
+def corrupt_text_number(text: str, rng: random.Random, factor: float | None = None,
+                        min_value: float = 12) -> tuple[str, dict | None]:
+    """Model-style error in free text: change one number above ``min_value`` (skips small ordinals)."""
+    ms = [m for m in NUM_RE.finditer(text) if float(m.group(1).replace(",", "") + (m.group(2) or "")) > min_value]
     if not ms:
         return text, None
     m = ms[rng.randrange(len(ms))]

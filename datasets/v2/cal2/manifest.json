@@ -1,0 +1,41 @@
+{
+  "split": "cal2",
+  "generator_version": "datasets-v2.0",
+  "n_tasks": 50,
+  "samples_sha256": "986ddda99d73841310f921008af6c4d3e3eea21a448b415e97a483cfb69efd30",
+  "faults_sha256": "ad28f3c887e7cff016c97e36af267ac8d34bf1017c2ed1c504004631d1542695",
+  "per_workflow": {
+    "travel": 10,
+    "rag": 10,
+    "code": 10,
+    "data": 10,
+    "approval": 10
+  },
+  "strata": {
+    "clean": 23,
+    "single": 22,
+    "multi": 5
+  },
+  "mechanisms": [
+    "corrupt_message|loader|dataset|drop_list_item",
+    "corrupt_message|researcher|budget_request|drop_list_item",
+    "corrupt_message|retriever|synthesize_request|drop_list_item",
+    "duplicate_call|notifier|send_notification|-",
+    "model_error|approver|llm:approval_note|text_number",
+    "model_error|architect|llm:code_spec|drop_list_item",
+    "model_error|coder|llm:code_write|text_number",
+    "model_error|intake|llm:approval_parse|drop_field",
+    "model_error|planner|llm:plan_summary|text_number",
+    "model_error|planner|llm:rag_plan|drop_list_item",
+    "model_error|reporter|llm:data_report|text_number",
+    "timeout|analyst|aggregate|-",
+    "timeout|policy|check_policy|-",
+    "timeout|researcher|search_hotels|-",
+    "timeout|tester|make_tests|-",
+    "tool_error|checker|recompute|-",
+    "wrong_fact|budget|get_budget|scale_number",
+    "wrong_fact|retriever|search_docs|scale_number",
+    "wrong_fact|tester|make_tests|scale_number"
+  ],
+  "note": "Synthetic tasks. One record per task; seeds are not independent tasks."
+}

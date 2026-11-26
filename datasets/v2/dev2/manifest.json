@@ -1,0 +1,51 @@
+{
+  "split": "dev2",
+  "generator_version": "datasets-v2.0",
+  "n_tasks": 150,
+  "samples_sha256": "0a59435bc11a131bf8456b68239ebf169fdbd3950a4296144724b8b901c858bd",
+  "faults_sha256": "7bfa706fd064dc965b8e9c2eec7070e9cbbca41dd23e532ad5468581fbd2333f",
+  "per_workflow": {
+    "travel": 30,
+    "rag": 30,
+    "code": 30,
+    "data": 30,
+    "approval": 30
+  },
+  "strata": {
+    "clean": 45,
+    "single": 91,
+    "multi": 14
+  },
+  "mechanisms": [
+    "corrupt_message|loader|dataset|drop_list_item",
+    "corrupt_message|policy|budget_request|scale_number",
+    "corrupt_message|retriever|synthesize_request|drop_list_item",
+    "duplicate_call|budget|calc_budget|-",
+    "duplicate_call|notifier|send_notification|-",
+    "duplicate_call|tester|run_tests|-",
+    "model_error|approver|llm:approval_note|text_number",
+    "model_error|architect|llm:code_spec|drop_list_item",
+    "model_error|coder|llm:code_write|text_number",
+    "model_error|intake|llm:approval_parse|drop_field",
+    "model_error|planner|llm:data_plan|drop_field",
+    "model_error|planner|llm:plan_summary|text_number",
+    "model_error|planner|llm:rag_plan|drop_list_item",
+    "model_error|reporter|llm:data_report|text_number",
+    "model_error|supervisor|llm:parse_request|drop_field",
+    "model_error|synthesizer|llm:rag_answer|scale_number",
+    "timeout|analyst|aggregate|-",
+    "timeout|policy|check_policy|-",
+    "timeout|researcher|search_hotels|-",
+    "timeout|retriever|search_docs|-",
+    "timeout|tester|make_tests|-",
+    "tool_error|checker|recompute|-",
+    "tool_error|reviewer|verify_fact|-",
+    "tool_error|verifier|kb_lookup|-",
+    "wrong_fact|budget|get_budget|scale_number",
+    "wrong_fact|loader|load_rows|scale_number",
+    "wrong_fact|researcher|search_hotels|scale_number",
+    "wrong_fact|retriever|search_docs|scale_number",
+    "wrong_fact|tester|make_tests|scale_number"
+  ],
+  "note": "Synthetic tasks. One record per task; seeds are not independent tasks."
+}

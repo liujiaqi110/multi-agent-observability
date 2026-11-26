@@ -93,6 +93,7 @@ async def run_task(tel: Telemetry, store: Store, task: TaskInput, opts: RunOptio
                     result = await wf.run(task, resume=opts.resume)
                 else:
                     result = await spec.run(wf, task)
+                    root.event("termination", outcome=result.outcome, reason=result.reason, iterations=result.iterations)
                 status = _status(result)
                 root.set_output(result)
                 if status == "failed":

@@ -331,8 +331,73 @@ TRAJECTORY_METRICS = [tool_selection, argument_correctness, handoff_compliance, 
                       termination, efficiency]
 
 
+def _spec(b: TraceBundle):
+    from ..scenarios import get
+
+    return get(b.trace.get("workflow") or "travel")
+
+
+def generic_task_success(b: TraceBundle, expected: dict[str, Any] | None) -> MetricResult:
+    if not expected or not expected.get("outcome"):
+        return _na("task_success", "no expected outcome")
+    spec = _spec(b)
+    got = b.trace.get("outcome")
+    ok = got == expected["outcome"]
+    art_ok = None
+    if ok and got in spec.outcomes_ok:
+        art_ok = bool(spec.artifact_ok(b.result, expected))
+        ok = art_ok
+    return MetricResult("task_success", True, 1.0 if ok else 0.0, "pass" if ok else "fail",
+                        {"expected": expected["outcome"], "actual": got, "artifact_ok": art_ok,
+                         "reason": b.result.get("reason")})
+
+
+def generic_handoff(b: TraceBundle, expected: dict[str, Any] | None) -> MetricResult:
+    if not b.messages:
+        return _na("handoff_compliance", "no messages")
+    edges = _spec(b).allowed_edges
+    by_id = {s["span_id"]: s for s in b.spans}
+    bad = []
+    for m in b.messages:
+        problems = []
+        if (m["sender_agent_id"], m["receiver_agent_id"]) not in edges:
+            problems.append("edge_not_allowed")
+        if not m.get("receive_span_id"):
+            problems.append("not_received")
+        elif m["send_span_id"] not in {lk["span_id"] for lk in (by_id.get(m["receive_span_id"]) or {}).get("links") or []}:
+            problems.append("missing_span_link")
+        if problems:
+            bad.append({"message_id": m["message_id"], "problems": problems})
+    return _ratio("handoff_compliance", len(b.messages) - len(bad), len(b.messages), {"violations": bad})
+
+
+def generic_tool_selection(b: TraceBundle, expected: dict[str, Any] | None) -> MetricResult:
+    spec = _spec(b)
+    if b.trace.get("outcome") not in spec.outcomes_ok:
+        return _na("tool_selection", "not a successful terminal outcome")
+    used = {s["operation"] for s in b.tools}
+    missing = spec.required_tools - used
+    return _ratio("tool_selection", len(spec.required_tools) - len(missing), len(spec.required_tools),
+                  {"missing": sorted(missing)})
+
+
+def generic_arguments(b: TraceBundle, expected: dict[str, Any] | None) -> MetricResult:
+    calls = b.tools
+    if not calls:
+        return _na("argument_correctness", "no tool calls")
+    bad = [{"span_id": s["span_id"], "tool": s["operation"]} for s in calls if s.get("error_type") in
+           ("ToolArgumentError", "UnsafeExpression")]
+    return _ratio("argument_correctness", len(calls) - len(bad), len(calls), {"bad_calls": bad})
+
+
+GENERIC_OUTCOME = [generic_task_success]
+GENERIC_TRAJECTORY = [generic_tool_selection, generic_arguments, generic_handoff, duplicate_calls, retry_policy, termination]
+
+
 def evaluate_bundle(b: TraceBundle, expected: dict[str, Any] | None, judges: list[Any] = ()) -> list[tuple[str, MetricResult]]:
     out: list[tuple[str, MetricResult]] = []
+    if (b.trace.get("workflow") or "travel") != "travel":
+        return [("outcome", fn(b, expected)) for fn in GENERIC_OUTCOME] +                [("trajectory", fn(b, expected)) for fn in GENERIC_TRAJECTORY]
     for fn in OUTCOME_METRICS:
         out.append(("outcome", fn(b, expected)))
     for fn in TRAJECTORY_METRICS:
