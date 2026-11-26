@@ -121,6 +121,13 @@ class FaultInjector:
                 old = f["price"]
                 f["price"] = round(old * factor)
                 changed = {"item_id": f["id"], "field": "price", "old": old, "new": f["price"]}
+            elif ctx.tool == "search_attractions" and result.get("attractions"):
+                paid = [a for a in result["attractions"] if a.get("price", 0) > 0]
+                if paid:
+                    a = paid[0]
+                    old = a["price"]
+                    a["price"] = round(old * factor)
+                    changed = {"item_id": a["id"], "field": "price", "old": old, "new": a["price"]}
             if changed:
                 self._mark(spec, ctx.span.span_id, call_key=ctx.call_key, **changed)
         return result

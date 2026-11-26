@@ -92,7 +92,9 @@ def run_audit(near_dup_threshold: float = 0.8) -> dict[str, Any]:
     checks["template_overlap_with_test"] = {s: sorted(tmpl[s] & tmpl["test"]) for s in ("dev", "calibration")}
     checks["destination_overlap_with_test"] = {s: sorted(dests[s] & dests["test"]) for s in ("dev", "calibration")}
     # 4. fault labels absent from evaluation inputs
+    stress = datasets.load_samples("stress") if (datasets.dataset_dir("stress") / "samples.jsonl").exists() else []
     leaked = {s: sorted(_keys(data[s]) & FAULT_KEYS) for s in SPLITS}
+    leaked["stress"] = sorted(_keys(stress) & FAULT_KEYS)
     checks["fault_keys_in_samples"] = leaked
     # 5. attribution code cannot reach ground truth
     checks["attribution_import_violations"] = attribution_import_violations()
@@ -112,5 +114,7 @@ def run_audit(near_dup_threshold: float = 0.8) -> dict[str, Any]:
         findings.append({"severity": "high", "issue": "attribution code references ground truth"})
     return {"passed": not any(f["severity"] == "high" for f in findings) and not findings, "findings": findings,
             "checks": checks,
-            "limitations": ["Shared fixed catalog and shared origin cities across splits (by design: same world).",
+            "limitations": ["The 'stress' split deliberately reuses the test world (cities/templates) and only varies "
+                            "fault injection points; it is excluded from overlap checks.",
+                            "Shared fixed catalog and shared origin cities across splits (by design: same world).",
                             "Synthetic template-generated requests; near-duplicate check is lexical only."]}

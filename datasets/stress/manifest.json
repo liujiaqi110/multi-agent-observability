@@ -1,0 +1,20 @@
+{
+  "split": "stress",
+  "generator_version": "datasets-v1",
+  "catalog_version": "catalog-v1",
+  "seed": 404,
+  "samples": 25,
+  "samples_sha256": "b6da3cb26b9d54f8f94fbb9b7ce29406f18dbcc448a024f9ad3c816a173d5733",
+  "faults_sha256": "a513938c51e8a9c9e3d226ae854cd5b0b9d6ee426d89e4ef7a0e4653456c8eb9",
+  "scenarios": {
+    "normal": 4,
+    "stress_duplicate_verify": 3,
+    "stress_invalid_args_check": 3,
+    "stress_multi3": 3,
+    "stress_timeout_persistent_calc": 2,
+    "stress_timeout_verify": 3,
+    "stress_tool_error_calc": 3,
+    "stress_wrong_fact_attraction": 4
+  },
+  "note": "Synthetic development data. Not statistically representative of real travel requests."
+}

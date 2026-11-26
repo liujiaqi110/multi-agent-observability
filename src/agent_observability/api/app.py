@@ -48,7 +48,7 @@ class FaultIn(BaseModel):
 
 class RunIn(BaseModel):
     request: str | None = None
-    split: Literal["dev", "calibration", "test"] | None = None
+    split: Literal["dev", "calibration", "test", "stress"] | None = None
     sample_id: str | None = None
     inject_sample_faults: bool = True
     faults: list[FaultIn] = Field(default_factory=list)
@@ -85,7 +85,7 @@ class CounterfactualIn(BaseModel):
 
 
 class BenchmarkIn(BaseModel):
-    split: Literal["dev", "calibration", "test"] = "dev"
+    split: Literal["dev", "calibration", "test", "stress"] = "dev"
     seeds: list[int] = Field(default_factory=lambda: [1])
     provider: str = "mock"
     limit: int | None = Field(default=None, ge=1)
@@ -183,12 +183,12 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
             "default_provider": s.model_provider, "config_version": s.config_version,
             "fault_types": list(FAULT_TYPES), "attribution_methods": list(METHODS),
             "metric_rubrics": METRIC_RUBRICS,
-            "datasets": {sp: datasets.dataset_version(sp) for sp in ("dev", "calibration", "test")},
+            "datasets": {sp: datasets.dataset_version(sp) for sp in ("dev", "calibration", "test", "stress")},
             "gates_sha256": gates_hash(),
         }
 
     @app.get("/api/datasets/{split}/samples")
-    def samples(split: Literal["dev", "calibration", "test"]) -> list[dict[str, Any]]:
+    def samples(split: Literal["dev", "calibration", "test", "stress"]) -> list[dict[str, Any]]:
         return datasets.load_samples(split)  # inputs + expectations only; no fault plans
 
     # ---------------------------------------------------------------- traces

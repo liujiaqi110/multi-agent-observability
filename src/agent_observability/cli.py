@@ -149,7 +149,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("datasets")
     s.set_defaults(fn=cmd_datasets)
     s = sub.add_parser("benchmark")
-    s.add_argument("--split", default="dev", choices=["dev", "calibration", "test"])
+    s.add_argument("--split", default="dev", choices=["dev", "calibration", "test", "stress"])
     s.add_argument("--seeds", default="1,2,3")
     s.add_argument("--provider", default="mock")
     s.add_argument("--name", default=None)

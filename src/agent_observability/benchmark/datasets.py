@@ -24,15 +24,16 @@ from ..config import PROJECT_ROOT
 from ..tools import travel
 
 GENERATOR_VERSION = "datasets-v1"
-SPLIT_SEEDS = {"dev": 101, "calibration": 202, "test": 303}
+SPLIT_SEEDS = {"dev": 101, "calibration": 202, "test": 303, "stress": 404}
 SPLIT_CITIES = {
     "dev": ["Kyoto", "Osaka", "Paris", "Rome", "Barcelona", "Bangkok", "Seoul", "Sydney"],
     "calibration": ["Kyoto", "Paris", "Bangkok", "Seoul"],
     "test": ["Lisbon", "Prague", "Istanbul", "Hanoi", "Vienna", "Chiang Mai", "Kuala Lumpur", "Cape Town"],
+    "stress": ["Lisbon", "Prague", "Istanbul", "Hanoi", "Vienna", "Chiang Mai", "Kuala Lumpur", "Cape Town"],
 }
-NO_RESULT_CITY = {"dev": "Reykjavik", "calibration": "Reykjavik", "test": "Ushuaia"}
+NO_RESULT_CITY = {"dev": "Reykjavik", "calibration": "Reykjavik", "test": "Ushuaia", "stress": "Ushuaia"}
 ORIGINS = {"dev": ["Shanghai", "Tokyo", "London"], "calibration": ["Beijing", "Singapore"],
-           "test": ["Beijing", "Singapore", "New York"]}
+           "test": ["Beijing", "Singapore", "New York"], "stress": ["Beijing", "Singapore", "New York"]}
 TEMPLATES = {
     "dev": [
         "Plan a {days}-day trip from {origin} to {dest} for {travelers} travelers with a total budget of {budget} USD. "
@@ -43,6 +44,10 @@ TEMPLATES = {
     "calibration": [
         "Help me organise {days} days in {dest} from {origin}: {travelers} travellers, max ${budget}, "
         "interested in {interests}, {stars}-star hotel minimum.",
+    ],
+    "stress": [
+        "We are {travelers} people flying out of {origin}; we'd like {days} days in {dest}, spending no more than "
+        "${budget} in total. We love {interests}, {stars}-star hotels or better.",
     ],
     "test": [
         "We are {travelers} people flying out of {origin}; we'd like {days} days in {dest}, spending no more than "
@@ -115,8 +120,31 @@ FAULT_PLANS: dict[str, list[dict[str, Any]]] = {
 }
 
 
+# Stress split (created AFTER the attribution method and gates were frozen): fault injection
+# points never used in dev/calibration/test. Used once, for an honest out-of-distribution probe.
+STRESS_PLANS: dict[str, list[dict[str, Any]]] = {
+    "stress_wrong_fact_attraction": [{"fault_type": "wrong_fact", "target_agent": "researcher",
+                                      "target": "search_attractions"}],
+    "stress_timeout_verify": [{"fault_type": "timeout", "target_agent": "reviewer", "target": "verify_fact"}],
+    "stress_tool_error_calc": [{"fault_type": "tool_error", "target_agent": "budget", "target": "calc_budget"}],
+    "stress_invalid_args_check": [{"fault_type": "invalid_args", "target_agent": "reviewer",
+                                   "target": "check_constraints"}],
+    "stress_duplicate_verify": [{"fault_type": "duplicate_call", "target_agent": "reviewer", "target": "verify_fact"}],
+    "stress_timeout_persistent_calc": [{"fault_type": "timeout", "target_agent": "budget", "target": "calc_budget",
+                                        "persistent": True}],
+    "stress_multi3": [{"fault_type": "timeout", "target_agent": "researcher", "target": "search_attractions"},
+                      {"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_flights"},
+                      {"fault_type": "duplicate_call", "target_agent": "budget", "target": "calc_budget"}],
+}
+STRESS_COUNTS = {"normal": 4, "stress_wrong_fact_attraction": 4, "stress_timeout_verify": 3,
+                 "stress_tool_error_calc": 3, "stress_invalid_args_check": 3, "stress_duplicate_verify": 3,
+                 "stress_timeout_persistent_calc": 2, "stress_multi3": 3}
+
+
 def _fault_plan(scenario: str, rng: random.Random, sample_id: str) -> list[dict[str, Any]]:
-    if scenario == "multi_fault":
+    if scenario in STRESS_PLANS:
+        specs = [dict(x) for x in STRESS_PLANS[scenario]]
+    elif scenario == "multi_fault":
         a = rng.choice(FAULT_PLANS["tool_timeout_transient"] + FAULT_PLANS["invalid_args"])
         b = rng.choice(FAULT_PLANS["wrong_fact"] + FAULT_PLANS["corrupt_message"])
         specs = [dict(a), dict(b)]
@@ -133,8 +161,9 @@ def generate_split(split: str) -> tuple[list[dict[str, Any]], list[dict[str, Any
     rng = random.Random(SPLIT_SEEDS[split])
     samples, faults = [], []
     idx = 0
-    for scenario, counts in SCENARIOS:
-        for _ in range(counts[SPLIT_INDEX[split]]):
+    plan = list(STRESS_COUNTS.items()) if split == "stress" else [(sc, c[SPLIT_INDEX[split]]) for sc, c in SCENARIOS]
+    for scenario, count in plan:
+        for _ in range(count):
             idx += 1
             sample_id = f"{split}-{idx:03d}"
             origin = rng.choice(ORIGINS[split])
@@ -231,7 +260,7 @@ def write_split(split: str) -> dict[str, Any]:
         "samples": len(samples),
         "samples_sha256": _sha(sp),
         "faults_sha256": _sha(fp),
-        "scenarios": {sc: sum(1 for s in samples if s["scenario_id"] == sc) for sc, _ in SCENARIOS},
+        "scenarios": {sc: sum(1 for s in samples if s["scenario_id"] == sc) for sc in sorted({x["scenario_id"] for x in samples})},
         "note": "Synthetic development data. Not statistically representative of real travel requests.",
     }
     (d / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8", newline="\n")

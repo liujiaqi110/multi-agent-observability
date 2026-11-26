@@ -1,0 +1,25 @@
+{"sample_id": "stress-001", "faults": []}
+{"sample_id": "stress-002", "faults": []}
+{"sample_id": "stress-003", "faults": []}
+{"sample_id": "stress-004", "faults": []}
+{"sample_id": "stress-005", "faults": [{"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_attractions", "fault_id": "stress-005-f1"}]}
+{"sample_id": "stress-006", "faults": [{"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_attractions", "fault_id": "stress-006-f1"}]}
+{"sample_id": "stress-007", "faults": [{"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_attractions", "fault_id": "stress-007-f1"}]}
+{"sample_id": "stress-008", "faults": [{"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_attractions", "fault_id": "stress-008-f1"}]}
+{"sample_id": "stress-009", "faults": [{"fault_type": "timeout", "target_agent": "reviewer", "target": "verify_fact", "fault_id": "stress-009-f1"}]}
+{"sample_id": "stress-010", "faults": [{"fault_type": "timeout", "target_agent": "reviewer", "target": "verify_fact", "fault_id": "stress-010-f1"}]}
+{"sample_id": "stress-011", "faults": [{"fault_type": "timeout", "target_agent": "reviewer", "target": "verify_fact", "fault_id": "stress-011-f1"}]}
+{"sample_id": "stress-012", "faults": [{"fault_type": "tool_error", "target_agent": "budget", "target": "calc_budget", "fault_id": "stress-012-f1"}]}
+{"sample_id": "stress-013", "faults": [{"fault_type": "tool_error", "target_agent": "budget", "target": "calc_budget", "fault_id": "stress-013-f1"}]}
+{"sample_id": "stress-014", "faults": [{"fault_type": "tool_error", "target_agent": "budget", "target": "calc_budget", "fault_id": "stress-014-f1"}]}
+{"sample_id": "stress-015", "faults": [{"fault_type": "invalid_args", "target_agent": "reviewer", "target": "check_constraints", "fault_id": "stress-015-f1"}]}
+{"sample_id": "stress-016", "faults": [{"fault_type": "invalid_args", "target_agent": "reviewer", "target": "check_constraints", "fault_id": "stress-016-f1"}]}
+{"sample_id": "stress-017", "faults": [{"fault_type": "invalid_args", "target_agent": "reviewer", "target": "check_constraints", "fault_id": "stress-017-f1"}]}
+{"sample_id": "stress-018", "faults": [{"fault_type": "duplicate_call", "target_agent": "reviewer", "target": "verify_fact", "fault_id": "stress-018-f1"}]}
+{"sample_id": "stress-019", "faults": [{"fault_type": "duplicate_call", "target_agent": "reviewer", "target": "verify_fact", "fault_id": "stress-019-f1"}]}
+{"sample_id": "stress-020", "faults": [{"fault_type": "duplicate_call", "target_agent": "reviewer", "target": "verify_fact", "fault_id": "stress-020-f1"}]}
+{"sample_id": "stress-021", "faults": [{"fault_type": "timeout", "target_agent": "budget", "target": "calc_budget", "persistent": true, "fault_id": "stress-021-f1"}]}
+{"sample_id": "stress-022", "faults": [{"fault_type": "timeout", "target_agent": "budget", "target": "calc_budget", "persistent": true, "fault_id": "stress-022-f1"}]}
+{"sample_id": "stress-023", "faults": [{"fault_type": "timeout", "target_agent": "researcher", "target": "search_attractions", "fault_id": "stress-023-f1"}, {"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_flights", "fault_id": "stress-023-f2"}, {"fault_type": "duplicate_call", "target_agent": "budget", "target": "calc_budget", "fault_id": "stress-023-f3"}]}
+{"sample_id": "stress-024", "faults": [{"fault_type": "timeout", "target_agent": "researcher", "target": "search_attractions", "fault_id": "stress-024-f1"}, {"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_flights", "fault_id": "stress-024-f2"}, {"fault_type": "duplicate_call", "target_agent": "budget", "target": "calc_budget", "fault_id": "stress-024-f3"}]}
+{"sample_id": "stress-025", "faults": [{"fault_type": "timeout", "target_agent": "researcher", "target": "search_attractions", "fault_id": "stress-025-f1"}, {"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_flights", "fault_id": "stress-025-f2"}, {"fault_type": "duplicate_call", "target_agent": "budget", "target": "calc_budget", "fault_id": "stress-025-f3"}]}
