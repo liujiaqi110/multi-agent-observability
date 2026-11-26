@@ -1,0 +1,472 @@
+ Image mao-prodtest-migrate Building 
+ Image mao-prodtest-api Building 
+ Image mao-prodtest-worker Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.30kB done
+#1 DONE 0.0s
+
+#2 [migrate internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.02kB done
+#2 DONE 0.0s
+
+#3 [migrate internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.2s
+
+#4 [migrate internal] load metadata for docker.io/library/node:22-alpine
+#4 DONE 0.2s
+
+#5 [migrate internal] load .dockerignore
+#5 transferring context: 160B done
+#5 DONE 0.0s
+
+#6 [worker web 1/7] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#6 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a 0.0s done
+#6 DONE 0.0s
+
+#7 [migrate app  1/10] FROM docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
+#7 resolve docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b 0.0s done
+#7 DONE 0.1s
+
+#8 [migrate internal] load build context
+#8 transferring context: 21.59kB 0.0s done
+#8 DONE 0.0s
+
+#9 [api app  2/10] WORKDIR /app
+#9 CACHED
+
+#10 [api web 2/7] WORKDIR /web
+#10 CACHED
+
+#11 [api web 3/7] RUN corepack enable
+#11 CACHED
+
+#12 [api web 5/7] RUN pnpm install --frozen-lockfile
+#12 CACHED
+
+#13 [api web 6/7] COPY frontend/ ./
+#13 CACHED
+
+#14 [api web 4/7] COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
+#14 CACHED
+
+#15 [api web 7/7] RUN pnpm run build
+#15 CACHED
+
+#16 [api app  3/10] COPY pyproject.toml README.md ./
+#16 CACHED
+
+#17 [worker app  4/10] COPY src ./src
+#17 DONE 0.1s
+
+#18 [worker app  5/10] RUN pip install -e ".[dev]"
+#18 1.256 Obtaining file:///app
+#18 1.259   Installing build dependencies: started
+#18 3.328   Installing build dependencies: finished with status 'done'
+#18 3.329   Checking if build backend supports build_editable: started
+#18 3.734   Checking if build backend supports build_editable: finished with status 'done'
+#18 3.735   Getting requirements to build editable: started
+#18 4.187   Getting requirements to build editable: finished with status 'done'
+#18 4.189   Preparing editable metadata (pyproject.toml): started
+#18 4.621   Preparing editable metadata (pyproject.toml): finished with status 'done'
+#18 4.818 Collecting fastapi>=0.115 (from agent-observability==1.4.0)
+#18 4.949   Downloading fastapi-0.165.0-py3-none-any.whl.metadata (27 kB)
+#18 5.019 Collecting uvicorn>=0.30 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 5.054   Downloading uvicorn-0.54.0-py3-none-any.whl.metadata (6.6 kB)
+#18 5.254 Collecting pydantic>=2.7 (from agent-observability==1.4.0)
+#18 5.315   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#18 5.655 Collecting sqlalchemy>=2.0 (from agent-observability==1.4.0)
+#18 5.688   Downloading sqlalchemy-2.1.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (9.7 kB)
+#18 5.775 Collecting psycopg>=3.2 (from psycopg[binary]>=3.2->agent-observability==1.4.0)
+#18 5.817   Downloading psycopg-3.3.9-py3-none-any.whl.metadata (4.4 kB)
+#18 5.871 Collecting opentelemetry-sdk>=1.30 (from agent-observability==1.4.0)
+#18 5.911   Downloading opentelemetry_sdk-1.45.2-py3-none-any.whl.metadata (1.6 kB)
+#18 5.957 Collecting opentelemetry-exporter-otlp-proto-http>=1.30 (from agent-observability==1.4.0)
+#18 5.996   Downloading opentelemetry_exporter_otlp_proto_http-1.45.2-py3-none-any.whl.metadata (3.0 kB)
+#18 6.050 Collecting opentelemetry-proto>=1.30 (from agent-observability==1.4.0)
+#18 6.093   Downloading opentelemetry_proto-1.45.2-py3-none-any.whl.metadata (2.3 kB)
+#18 6.137 Collecting httpx>=0.27 (from agent-observability==1.4.0)
+#18 6.177   Downloading httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+#18 6.237 Collecting pyyaml>=6 (from agent-observability==1.4.0)
+#18 6.286   Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+#18 6.327 Collecting pyjwt>=2.9 (from pyjwt[crypto]>=2.9->agent-observability==1.4.0)
+#18 6.364   Downloading pyjwt-2.15.1-py3-none-any.whl.metadata (3.5 kB)
+#18 6.425 Collecting pytest>=8 (from agent-observability==1.4.0)
+#18 6.463   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+#18 6.518 Collecting pytest-asyncio>=0.23 (from agent-observability==1.4.0)
+#18 6.551   Downloading pytest_asyncio-1.5.0-py3-none-any.whl.metadata (4.4 kB)
+#18 6.874 Collecting ruff>=0.5 (from agent-observability==1.4.0)
+#18 6.909   Downloading ruff-0.17.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (20 kB)
+#18 6.983 Collecting playwright>=1.45 (from agent-observability==1.4.0)
+#18 7.016   Downloading playwright-1.65.2-py3-none-manylinux1_x86_64.whl.metadata (3.3 kB)
+#18 7.057 Collecting pip-audit>=2.7 (from agent-observability==1.4.0)
+#18 7.096   Downloading pip_audit-2.10.1-py3-none-any.whl.metadata (28 kB)
+#18 7.138 Collecting bandit>=1.7 (from agent-observability==1.4.0)
+#18 7.179   Downloading bandit-1.9.4-py3-none-any.whl.metadata (7.1 kB)
+#18 7.228 Collecting cyclonedx-bom>=4 (from agent-observability==1.4.0)
+#18 7.273   Downloading cyclonedx_bom-9.0.0-py3-none-any.whl.metadata (9.4 kB)
+#18 7.324 Collecting stevedore>=1.20.0 (from bandit>=1.7->agent-observability==1.4.0)
+#18 7.357   Downloading stevedore-5.10.0-py3-none-any.whl.metadata (2.3 kB)
+#18 7.413 Collecting rich (from bandit>=1.7->agent-observability==1.4.0)
+#18 7.448   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+#18 7.519 Collecting chardet!=6.*,<8,>=5.1 (from cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 7.614   Downloading chardet-7.7.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (10 kB)
+#18 7.668 Collecting cyclonedx-python-lib<12,>=11.12 (from cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 7.702   Downloading cyclonedx_python_lib-11.13.0-py3-none-any.whl.metadata (6.9 kB)
+#18 7.746 Collecting packageurl-python<2,>=0.11 (from cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 7.778   Downloading packageurl_python-0.17.6-py3-none-any.whl.metadata (5.1 kB)
+#18 7.820 Collecting packaging<27,>=22 (from cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 7.849   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+#18 7.906 Collecting pip-requirements-parser<33,>=32 (from cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 7.957   Downloading pip_requirements_parser-32.0.1-py3-none-any.whl.metadata (9.3 kB)
+#18 8.017 Collecting starlette>=1.6.0 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 8.050   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+#18 8.109 Collecting anyio>=4.1.0 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 8.149   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#18 8.202 Collecting typing-extensions>=4.8.0 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 8.248   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#18 8.284 Collecting typing-inspection>=0.4.2 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 8.323   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#18 8.364 Collecting annotated-doc>=0.0.2 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 8.420   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#18 8.467 Collecting opentelemetry-api>=1.44.0 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 8.504   Downloading opentelemetry_api-1.45.2-py3-none-any.whl.metadata (1.4 kB)
+#18 8.552 Collecting certifi (from httpx>=0.27->agent-observability==1.4.0)
+#18 8.598   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#18 8.639 Collecting httpcore==1.* (from httpx>=0.27->agent-observability==1.4.0)
+#18 8.675   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#18 8.713 Collecting idna (from httpx>=0.27->agent-observability==1.4.0)
+#18 8.748   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+#18 8.791 Collecting h11>=0.16 (from httpcore==1.*->httpx>=0.27->agent-observability==1.4.0)
+#18 8.829   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#18 8.881 Collecting googleapis-common-protos~=1.52 (from opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 8.955   Downloading googleapis_common_protos-1.76.0-py3-none-any.whl.metadata (8.5 kB)
+#18 8.998 Collecting opentelemetry-exporter-http-transport==0.66b2 (from opentelemetry-exporter-http-transport[requests]==0.66b2->opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 9.034   Downloading opentelemetry_exporter_http_transport-0.66b2-py3-none-any.whl.metadata (2.3 kB)
+#18 9.107 Collecting opentelemetry-exporter-otlp-common==0.66b2 (from opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 9.147   Downloading opentelemetry_exporter_otlp_common-0.66b2-py3-none-any.whl.metadata (1.9 kB)
+#18 9.197 Collecting opentelemetry-exporter-otlp-proto-common==1.45.2 (from opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 9.229   Downloading opentelemetry_exporter_otlp_proto_common-1.45.2-py3-none-any.whl.metadata (1.8 kB)
+#18 9.291 Collecting requests~=2.7 (from opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 9.332   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+#18 9.513 Collecting protobuf<8.0,>=5.0 (from opentelemetry-proto>=1.30->agent-observability==1.4.0)
+#18 9.546   Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)
+#18 9.607 Collecting opentelemetry-semantic-conventions==0.66b2 (from opentelemetry-sdk>=1.30->agent-observability==1.4.0)
+#18 9.639   Downloading opentelemetry_semantic_conventions-0.66b2-py3-none-any.whl.metadata (2.4 kB)
+#18 9.681 Collecting CacheControl>=0.13.0 (from CacheControl[filecache]>=0.13.0->pip-audit>=2.7->agent-observability==1.4.0)
+#18 9.712   Downloading cachecontrol-0.15.0-py3-none-any.whl.metadata (2.5 kB)
+#18 9.781 Collecting pip-api>=0.0.28 (from pip-audit>=2.7->agent-observability==1.4.0)
+#18 9.813   Downloading pip_api-0.0.35-py3-none-any.whl.metadata (17 kB)
+#18 9.880 Collecting tomli>=2.2.1 (from pip-audit>=2.7->agent-observability==1.4.0)
+#18 9.915   Downloading tomli-2.5.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (10 kB)
+#18 9.948 Collecting tomli-w>=1.2.0 (from pip-audit>=2.7->agent-observability==1.4.0)
+#18 9.993   Downloading tomli_w-1.2.0-py3-none-any.whl.metadata (5.7 kB)
+#18 10.05 Collecting platformdirs>=4.2.0 (from pip-audit>=2.7->agent-observability==1.4.0)
+#18 10.08   Downloading platformdirs-4.14.8-py3-none-any.whl.metadata (5.7 kB)
+#18 10.21 Collecting greenlet<4.0.0,>=3.1.1 (from playwright>=1.45->agent-observability==1.4.0)
+#18 10.25   Downloading greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+#18 10.40 Collecting psycopg-binary==3.3.9 (from psycopg[binary]>=3.2->agent-observability==1.4.0)
+#18 10.44   Downloading psycopg_binary-3.3.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+#18 10.47 Collecting annotated-types>=0.6.0 (from pydantic>=2.7->agent-observability==1.4.0)
+#18 10.52   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#18 11.09 Collecting pydantic-core==2.50.5 (from pydantic>=2.7->agent-observability==1.4.0)
+#18 11.12   Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#18 11.30 Collecting cryptography>=3.4.0 (from pyjwt[crypto]>=2.9->agent-observability==1.4.0)
+#18 11.33   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+#18 11.37 Collecting iniconfig>=2 (from pytest>=8->agent-observability==1.4.0)
+#18 11.40   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+#18 11.45 Collecting pluggy<2,>=1.6 (from pytest>=8->agent-observability==1.4.0)
+#18 11.48   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+#18 11.53 Collecting pygments>=2.15 (from pytest>=8->agent-observability==1.4.0)
+#18 11.57   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+#18 11.68 Collecting click>=7.0 (from uvicorn>=0.30->uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 11.72   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#18 11.78 Collecting httptools>=0.8.0 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 11.82   Downloading httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (3.5 kB)
+#18 11.86 Collecting python-dotenv>=0.13 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 11.91   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#18 11.97 Collecting uvloop>=0.15.1 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 12.01   Downloading uvloop-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (5.1 kB)
+#18 12.09 Collecting watchfiles>=0.20 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 12.12   Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.9 kB)
+#18 12.24 Collecting websockets>=13.0 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 12.28   Downloading websockets-17.4-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.3 kB)
+#18 12.38 Collecting msgpack<2.0.0,>=0.5.2 (from CacheControl>=0.13.0->CacheControl[filecache]>=0.13.0->pip-audit>=2.7->agent-observability==1.4.0)
+#18 12.42   Downloading msgpack-1.2.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.3 kB)
+#18 12.48 Collecting filelock>=3.8.0 (from CacheControl[filecache]>=0.13.0->pip-audit>=2.7->agent-observability==1.4.0)
+#18 12.53   Downloading filelock-4.3.1-py3-none-any.whl.metadata (2.3 kB)
+#18 12.64 Collecting cffi>=2.0.0 (from cryptography>=3.4.0->pyjwt[crypto]>=2.9->agent-observability==1.4.0)
+#18 12.68   Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+#18 12.72 Collecting license-expression<31,>=30 (from cyclonedx-python-lib<12,>=11.12->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 12.77   Downloading license_expression-30.4.4-py3-none-any.whl.metadata (11 kB)
+#18 12.81 Collecting py-serializable<3,>=2.1.0 (from cyclonedx-python-lib<12,>=11.12->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 12.85   Downloading py_serializable-2.2.0-py3-none-any.whl.metadata (4.5 kB)
+#18 12.89 Collecting sortedcontainers<3,>=2.4.0 (from cyclonedx-python-lib<12,>=11.12->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 12.96   Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl.metadata (10 kB)
+#18 13.01 Collecting jsonschema<5,>=4.25 (from jsonschema[format-nongpl]<5,>=4.25; extra == "validation" or extra == "json-validation"->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 13.04   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+#18 13.34 Collecting lxml<7,>=4 (from cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 13.37   Downloading lxml-6.1.3-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (3.3 kB)
+#18 13.42 Collecting referencing>=0.28.4 (from cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 13.46   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+#18 13.49 Requirement already satisfied: pip in /usr/local/lib/python3.12/site-packages (from pip-api>=0.0.28->pip-audit>=2.7->agent-observability==1.4.0) (25.0.1)
+#18 13.54 Collecting pyparsing (from pip-requirements-parser<33,>=32->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 13.59   Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+#18 13.73 Collecting charset_normalizer<4,>=2 (from requests~=2.7->opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 13.76   Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+#18 13.82 Collecting urllib3<3,>=1.26 (from requests~=2.7->opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 13.85   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+#18 13.90 Collecting markdown-it-py>=2.2.0 (from rich->bandit>=1.7->agent-observability==1.4.0)
+#18 13.94   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+#18 14.02 Collecting pycparser (from cffi>=2.0.0->cryptography>=3.4.0->pyjwt[crypto]>=2.9->agent-observability==1.4.0)
+#18 14.06   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+#18 14.10 Collecting attrs>=22.2.0 (from jsonschema<5,>=4.25->jsonschema[format-nongpl]<5,>=4.25; extra == "validation" or extra == "json-validation"->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 14.15   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+#18 14.20 Collecting jsonschema-specifications>=2023.03.6 (from jsonschema<5,>=4.25->jsonschema[format-nongpl]<5,>=4.25; extra == "validation" or extra == "json-validation"->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 14.24   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+#18 14.45 Collecting rpds-py>=0.25.0 (from jsonschema<5,>=4.25->jsonschema[format-nongpl]<5,>=4.25; extra == "validation" or extra == "json-validation"->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 14.49   Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+#18 14.53 Collecting fqdn (from jsonschema[format-nongpl]<5,>=4.25; extra == "validation" or extra == "json-validation"->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 14.58   Downloading fqdn-1.6.0-py3-none-any.whl.metadata (9.4 kB)
+#18 14.62 Collecting isoduration (from jsonschema[format-nongpl]<5,>=4.25; extra == "validation" or extra == "json-validation"->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 14.66   Downloading isoduration-20.11.0-py3-none-any.whl.metadata (5.7 kB)
+#18 14.70 Collecting jsonpointer>1.13 (from jsonschema[format-nongpl]<5,>=4.25; extra == "validation" or extra == "json-validation"->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 14.74   Downloading jsonpointer-3.12-py3-none-any.whl.metadata (2.7 kB)
+#18 14.78 Collecting rfc3339-validator (from jsonschema[format-nongpl]<5,>=4.25; extra == "validation" or extra == "json-validation"->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 14.81   Downloading rfc3339_validator-0.1.4-py2.py3-none-any.whl.metadata (1.5 kB)
+#18 14.85 Collecting rfc3986-validator>0.1.0 (from jsonschema[format-nongpl]<5,>=4.25; extra == "validation" or extra == "json-validation"->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 14.88   Downloading rfc3986_validator-0.1.1-py2.py3-none-any.whl.metadata (1.7 kB)
+#18 14.92 Collecting rfc3987-syntax>=1.1.0 (from jsonschema[format-nongpl]<5,>=4.25; extra == "validation" or extra == "json-validation"->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 14.98   Downloading rfc3987_syntax-1.1.0-py3-none-any.whl.metadata (7.7 kB)
+#18 15.03 Collecting uri-template (from jsonschema[format-nongpl]<5,>=4.25; extra == "validation" or extra == "json-validation"->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 15.06   Downloading uri_template-1.3.0-py3-none-any.whl.metadata (8.8 kB)
+#18 15.10 Collecting webcolors>=24.6.0 (from jsonschema[format-nongpl]<5,>=4.25; extra == "validation" or extra == "json-validation"->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 15.13   Downloading webcolors-25.10.0-py3-none-any.whl.metadata (2.2 kB)
+#18 15.17 Collecting boolean.py>=4.0 (from license-expression<31,>=30->cyclonedx-python-lib<12,>=11.12->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 15.21   Downloading boolean_py-5.0-py3-none-any.whl.metadata (2.3 kB)
+#18 15.25 Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich->bandit>=1.7->agent-observability==1.4.0)
+#18 15.29   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+#18 15.34 Collecting defusedxml<0.8.0,>=0.7.1 (from py-serializable<3,>=2.1.0->cyclonedx-python-lib<12,>=11.12->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 15.37   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+#18 15.48 Collecting lark>=1.2.2 (from rfc3987-syntax>=1.1.0->jsonschema[format-nongpl]<5,>=4.25; extra == "validation" or extra == "json-validation"->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 15.52   Downloading lark-1.3.1-py3-none-any.whl.metadata (1.8 kB)
+#18 15.57 Collecting arrow>=0.15.0 (from isoduration->jsonschema[format-nongpl]<5,>=4.25; extra == "validation" or extra == "json-validation"->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 15.61   Downloading arrow-1.4.0-py3-none-any.whl.metadata (7.7 kB)
+#18 15.65 Collecting six (from rfc3339-validator->jsonschema[format-nongpl]<5,>=4.25; extra == "validation" or extra == "json-validation"->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 15.70   Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+#18 15.75 Collecting python-dateutil>=2.7.0 (from arrow>=0.15.0->isoduration->jsonschema[format-nongpl]<5,>=4.25; extra == "validation" or extra == "json-validation"->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 15.80   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+#18 15.85 Collecting tzdata (from arrow>=0.15.0->isoduration->jsonschema[format-nongpl]<5,>=4.25; extra == "validation" or extra == "json-validation"->cyclonedx-python-lib[validation]<12,>=11.12->cyclonedx-bom>=4->agent-observability==1.4.0)
+#18 15.89   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+#18 15.94 Downloading bandit-1.9.4-py3-none-any.whl (134 kB)
+#18 15.98 Downloading cyclonedx_bom-9.0.0-py3-none-any.whl (62 kB)
+#18 16.02 Downloading fastapi-0.165.0-py3-none-any.whl (159 kB)
+#18 16.06 Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+#18 16.10 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#18 16.14 Downloading opentelemetry_exporter_otlp_proto_http-1.45.2-py3-none-any.whl (22 kB)
+#18 16.18 Downloading opentelemetry_proto-1.45.2-py3-none-any.whl (72 kB)
+#18 16.22 Downloading opentelemetry_exporter_http_transport-0.66b2-py3-none-any.whl (12 kB)
+#18 16.27 Downloading opentelemetry_exporter_otlp_common-0.66b2-py3-none-any.whl (12 kB)
+#18 16.30 Downloading opentelemetry_exporter_otlp_proto_common-1.45.2-py3-none-any.whl (15 kB)
+#18 16.33 Downloading opentelemetry_sdk-1.45.2-py3-none-any.whl (141 kB)
+#18 16.38 Downloading opentelemetry_api-1.45.2-py3-none-any.whl (60 kB)
+#18 16.42 Downloading opentelemetry_semantic_conventions-0.66b2-py3-none-any.whl (206 kB)
+#18 16.47 Downloading pip_audit-2.10.1-py3-none-any.whl (62 kB)
+#18 16.51 Downloading playwright-1.65.2-py3-none-manylinux1_x86_64.whl (53.5 MB)
+#18 18.34    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 53.5/53.5 MB 29.3 MB/s eta 0:00:00
+#18 18.37 Downloading psycopg-3.3.9-py3-none-any.whl (219 kB)
+#18 18.42 Downloading psycopg_binary-3.3.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
+#18 18.59    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 23.5 MB/s eta 0:00:00
+#18 18.62 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#18 18.68 Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#18 18.77    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 26.4 MB/s eta 0:00:00
+#18 18.80 Downloading pyjwt-2.15.1-py3-none-any.whl (33 kB)
+#18 18.86 Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+#18 18.92 Downloading pytest_asyncio-1.5.0-py3-none-any.whl (17 kB)
+#18 18.95 Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (849 kB)
+#18 18.99    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 849.2/849.2 kB 29.1 MB/s eta 0:00:00
+#18 19.03 Downloading ruff-0.17.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (10.6 MB)
+#18 19.36    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.6/10.6 MB 33.1 MB/s eta 0:00:00
+#18 19.39 Downloading sqlalchemy-2.1.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.7 MB)
+#18 19.59    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.7/4.7 MB 24.4 MB/s eta 0:00:00
+#18 19.62 Downloading uvicorn-0.54.0-py3-none-any.whl (87 kB)
+#18 19.66 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#18 19.69 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#18 19.72 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#18 19.78 Downloading cachecontrol-0.15.0-py3-none-any.whl (22 kB)
+#18 19.82 Downloading chardet-7.7.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.7 MB)
+#18 19.88    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 28.1 MB/s eta 0:00:00
+#18 19.92 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#18 19.96 Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+#18 20.14    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 25.8 MB/s eta 0:00:00
+#18 20.17 Downloading cyclonedx_python_lib-11.13.0-py3-none-any.whl (539 kB)
+#18 20.19    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 539.8/539.8 kB 29.2 MB/s eta 0:00:00
+#18 20.22 Downloading googleapis_common_protos-1.76.0-py3-none-any.whl (307 kB)
+#18 20.27 Downloading greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (621 kB)
+#18 20.30    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 621.4/621.4 kB 22.6 MB/s eta 0:00:00
+#18 20.34 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#18 20.37 Downloading httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (552 kB)
+#18 20.39    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 552.8/552.8 kB 26.4 MB/s eta 0:00:00
+#18 20.43 Downloading idna-3.20-py3-none-any.whl (69 kB)
+#18 20.46 Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+#18 20.49 Downloading packageurl_python-0.17.6-py3-none-any.whl (36 kB)
+#18 20.52 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+#18 20.56 Downloading pip_api-0.0.35-py3-none-any.whl (123 kB)
+#18 20.61 Downloading pip_requirements_parser-32.0.1-py3-none-any.whl (35 kB)
+#18 20.63 Downloading platformdirs-4.14.8-py3-none-any.whl (94 kB)
+#18 20.68 Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+#18 20.71 Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+#18 20.77 Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+#18 20.82    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 32.9 MB/s eta 0:00:00
+#18 20.85 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#18 20.88 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+#18 20.92 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#18 20.96 Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+#18 21.01 Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+#18 21.05 Downloading stevedore-5.10.0-py3-none-any.whl (56 kB)
+#18 21.08 Downloading tomli-2.5.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (286 kB)
+#18 21.13 Downloading tomli_w-1.2.0-py3-none-any.whl (6.7 kB)
+#18 21.16 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#18 21.20 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#18 21.23 Downloading uvloop-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.5 MB)
+#18 21.40    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 27.1 MB/s eta 0:00:00
+#18 21.43 Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (458 kB)
+#18 21.48 Downloading websockets-17.4-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (226 kB)
+#18 21.53 Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+#18 21.57 Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+#18 21.61 Downloading filelock-4.3.1-py3-none-any.whl (244 kB)
+#18 21.66 Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+#18 21.70 Downloading license_expression-30.4.4-py3-none-any.whl (120 kB)
+#18 21.73 Downloading lxml-6.1.3-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.2 MB)
+#18 21.96    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.2/5.2 MB 23.8 MB/s eta 0:00:00
+#18 21.99 Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+#18 22.03 Downloading msgpack-1.2.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (475 kB)
+#18 22.09 Downloading py_serializable-2.2.0-py3-none-any.whl (23 kB)
+#18 22.12 Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+#18 22.15 Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl (29 kB)
+#18 22.19 Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+#18 22.22 Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+#18 22.26 Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+#18 22.30 Downloading boolean_py-5.0-py3-none-any.whl (26 kB)
+#18 22.33 Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+#18 22.36 Downloading jsonpointer-3.12-py3-none-any.whl (10 kB)
+#18 22.39 Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+#18 22.42 Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+#18 22.48 Downloading rfc3986_validator-0.1.1-py2.py3-none-any.whl (4.2 kB)
+#18 22.51 Downloading rfc3987_syntax-1.1.0-py3-none-any.whl (8.0 kB)
+#18 22.53 Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
+#18 22.59 Downloading webcolors-25.10.0-py3-none-any.whl (14 kB)
+#18 22.63 Downloading fqdn-1.6.0-py3-none-any.whl (12 kB)
+#18 22.67 Downloading isoduration-20.11.0-py3-none-any.whl (11 kB)
+#18 22.72 Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+#18 22.77 Downloading rfc3339_validator-0.1.4-py2.py3-none-any.whl (3.5 kB)
+#18 22.80 Downloading uri_template-1.3.0-py3-none-any.whl (11 kB)
+#18 22.85 Downloading arrow-1.4.0-py3-none-any.whl (68 kB)
+#18 22.89 Downloading lark-1.3.1-py3-none-any.whl (113 kB)
+#18 22.93 Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+#18 22.99 Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+#18 23.03 Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+#18 23.16 Building wheels for collected packages: agent-observability
+#18 23.17   Building editable for agent-observability (pyproject.toml): started
+#18 23.66   Building editable for agent-observability (pyproject.toml): finished with status 'done'
+#18 23.66   Created wheel for agent-observability: filename=agent_observability-1.4.0-0.editable-py3-none-any.whl size=1939 sha256=a5f08b30fa6835112e49085bd710b8b7f5804995a7497dae59c673b90cfccf5f
+#18 23.66   Stored in directory: /tmp/pip-ephem-wheel-cache-phayil7e/wheels/54/1b/b7/aa63e25c8f14f4f2ae7b04e6097bdecb770e455c5c1ee0a600
+#18 23.66 Successfully built agent-observability
+#18 23.77 Installing collected packages: sortedcontainers, boolean.py, websockets, webcolors, uvloop, urllib3, uri-template, tzdata, typing-extensions, tomli-w, tomli, stevedore, six, ruff, rpds-py, rfc3986-validator, pyyaml, python-dotenv, pyparsing, pyjwt, pygments, pycparser, psycopg-binary, protobuf, pluggy, platformdirs, pip-api, packaging, packageurl-python, msgpack, mdurl, lxml, license-expression, lark, jsonpointer, iniconfig, idna, httptools, h11, greenlet, fqdn, filelock, defusedxml, click, charset_normalizer, chardet, certifi, attrs, annotated-types, annotated-doc, uvicorn, typing-inspection, sqlalchemy, rfc3987-syntax, rfc3339-validator, requests, referencing, python-dateutil, pytest, pydantic-core, py-serializable, psycopg, playwright, pip-requirements-parser, opentelemetry-proto, opentelemetry-api, markdown-it-py, httpcore, googleapis-common-protos, cffi, anyio, watchfiles, starlette, rich, pytest-asyncio, pydantic, opentelemetry-semantic-conventions, opentelemetry-exporter-otlp-proto-common, opentelemetry-exporter-http-transport, jsonschema-specifications, httpx, cyclonedx-python-lib, cryptography, CacheControl, arrow, opentelemetry-sdk, jsonschema, isoduration, fastapi, bandit, pip-audit, opentelemetry-exporter-otlp-common, opentelemetry-exporter-otlp-proto-http, cyclonedx-bom, agent-observability
+#18 32.06 Successfully installed CacheControl-0.15.0 agent-observability-1.4.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 arrow-1.4.0 attrs-26.1.0 bandit-1.9.4 boolean.py-5.0 certifi-2026.11.20 cffi-2.1.1 chardet-7.7.0 charset_normalizer-3.5.3 click-8.5.1 cryptography-50.0.2 cyclonedx-bom-9.0.0 cyclonedx-python-lib-11.13.0 defusedxml-0.7.1 fastapi-0.165.0 filelock-4.3.1 fqdn-1.6.0 googleapis-common-protos-1.76.0 greenlet-3.5.6 h11-0.16.0 httpcore-1.0.9 httptools-0.9.0 httpx-0.28.1 idna-3.20 iniconfig-2.3.1 isoduration-20.11.0 jsonpointer-3.12 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 lark-1.3.1 license-expression-30.4.4 lxml-6.1.3 markdown-it-py-4.3.0 mdurl-0.1.2 msgpack-1.2.4 opentelemetry-api-1.45.2 opentelemetry-exporter-http-transport-0.66b2 opentelemetry-exporter-otlp-common-0.66b2 opentelemetry-exporter-otlp-proto-common-1.45.2 opentelemetry-exporter-otlp-proto-http-1.45.2 opentelemetry-proto-1.45.2 opentelemetry-sdk-1.45.2 opentelemetry-semantic-conventions-0.66b2 packageurl-python-0.17.6 packaging-26.4 pip-api-0.0.35 pip-audit-2.10.1 pip-requirements-parser-32.0.1 platformdirs-4.14.8 playwright-1.65.2 pluggy-1.7.0 protobuf-7.36.2 psycopg-3.3.9 psycopg-binary-3.3.9 py-serializable-2.2.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pyjwt-2.15.1 pyparsing-3.3.3 pytest-9.2.0 pytest-asyncio-1.5.0 python-dateutil-4.0.0 python-dotenv-1.2.4 pyyaml-6.0.4 referencing-0.37.0 requests-2.34.2 rfc3339-validator-0.1.4 rfc3986-validator-0.1.1 rfc3987-syntax-1.1.0 rich-15.0.0 rpds-py-2026.9.1 ruff-0.17.6 six-1.17.0 sortedcontainers-2.4.0 sqlalchemy-2.1.9 starlette-1.10.0 stevedore-5.10.0 tomli-2.5.0 tomli-w-1.2.0 typing-extensions-4.16.0 typing-inspection-0.4.5 tzdata-2026.6 uri-template-1.3.0 urllib3-2.8.0 uvicorn-0.54.0 uvloop-0.23.0 watchfiles-1.3.0 webcolors-25.10.0 websockets-17.4
+#18 32.06 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#18 32.20 
+#18 32.20 [notice] A new release of pip is available: 25.0.1 -> 26.3
+#18 32.20 [notice] To update, run: pip install --upgrade pip
+#18 DONE 32.7s
+
+#19 [worker app  6/10] COPY datasets ./datasets
+#19 DONE 0.1s
+
+#20 [migrate app  7/10] COPY experiments/gates.yaml ./experiments/gates.yaml
+#20 DONE 0.1s
+
+#21 [migrate app  8/10] COPY tests ./tests
+#21 DONE 0.1s
+
+#22 [api app  9/10] COPY --from=web /web/dist ./frontend/dist
+#22 DONE 0.1s
+
+#23 [migrate app 10/10] RUN useradd -m mao && mkdir -p /app/data /app/experiments/runs && chown -R mao /app
+#23 DONE 0.9s
+
+#24 [migrate] exporting to image
+#24 exporting layers
+#24 ...
+
+#25 [worker] exporting to image
+#25 ...
+
+#26 [api] exporting to image
+#26 ...
+
+#25 [worker] exporting to image
+#25 exporting layers 10.7s done
+#25 exporting manifest sha256:2d97557bcf87529be30697cc66a5279dca0d15cec28989e8f45e12396af3543e 0.1s done
+#25 exporting config sha256:b40f571b37baaff2ec5853b4d664fc3c68facfcdfb3aba384874afff15cb7909 0.1s done
+#25 exporting attestation manifest sha256:1c6ad98eba3c111ec7ebe5ffdb5573eed8cac838a7a6f02b2863d04b78d78793
+#25 exporting attestation manifest sha256:1c6ad98eba3c111ec7ebe5ffdb5573eed8cac838a7a6f02b2863d04b78d78793 0.1s done
+#25 exporting manifest list sha256:6059edaec89ac4459cf4e946deefefc632d4b4446338b341eb78395235988de8 0.1s done
+#25 naming to docker.io/library/mao-prodtest-worker:latest 0.0s done
+#25 unpacking to docker.io/library/mao-prodtest-worker:latest
+#25 unpacking to docker.io/library/mao-prodtest-worker:latest 5.6s done
+#25 DONE 16.7s
+
+#26 [api] exporting to image
+#26 exporting layers 10.6s done
+#26 exporting manifest sha256:f0157dadd897828334382a2ba2ca69f3dd18db27a7803367e2c53d629e4ea31a 0.1s done
+#26 exporting config sha256:bfa37ec40b6b111a00ff0e36d6b5290e711cde0d6c60c311a8102fbf371bab00 0.1s done
+#26 exporting attestation manifest sha256:ab1937cdee21ad3e3fa7c4bc5f4166997a6c399b8f268534970cb71909acc1d3 0.1s done
+#26 exporting manifest list sha256:1b36f49d92718767e3881cacd9c1ddae22b7ab6963ac8ee014be4afbd59bf8fd 0.1s done
+#26 naming to docker.io/library/mao-prodtest-api:latest done
+#26 unpacking to docker.io/library/mao-prodtest-api:latest 5.6s done
+#26 DONE 16.7s
+
+#24 [migrate] exporting to image
+#24 exporting layers 10.6s done
+#24 exporting manifest sha256:3087fb1cbd31902282b52d356951047f814624d53d0b0cd6765e6993f7433dce 0.1s done
+#24 exporting config sha256:721aa3b88434dceaf97a44a1cafd1aef2d1302097b5acaca1998dc60f6957116 0.1s done
+#24 exporting attestation manifest sha256:a53213eb26d542058867792c80fc0840f1cde752884b24c92c596a259df4461e 0.1s done
+#24 exporting manifest list sha256:d12dc83076583db12f51cbeac3fb40832c0ee6c9a05f8e0eb0ebc03c5881c66d 0.1s done
+#24 naming to docker.io/library/mao-prodtest-migrate:latest 0.0s done
+#24 unpacking to docker.io/library/mao-prodtest-migrate:latest 5.6s done
+#24 DONE 16.7s
+
+#27 [api] resolving provenance for metadata file
+#27 DONE 0.1s
+
+#28 [migrate] resolving provenance for metadata file
+#28 DONE 0.1s
+
+#29 [worker] resolving provenance for metadata file
+#29 DONE 0.0s
+ Image mao-prodtest-api Built 
+ Image mao-prodtest-worker Built 
+ Image mao-prodtest-migrate Built 
+ Container mao-prodtest-db-1 Running 
+ Container mao-prodtest-migrate-1 Recreate 
+ Container mao-prodtest-migrate-1 Recreated 
+ Container mao-prodtest-api-1 Recreate 
+ Container mao-prodtest-worker-2 Recreate 
+ Container mao-prodtest-worker-1 Recreate 
+ Container mao-prodtest-worker-2 Recreated 
+ Container mao-prodtest-worker-1 Recreated 
+ Container mao-prodtest-api-1 Recreated 
+ Container mao-prodtest-db-1 Waiting 
+ Container mao-prodtest-db-1 Healthy 
+ Container mao-prodtest-migrate-1 Starting 
+ Container mao-prodtest-migrate-1 Started 
+ Container mao-prodtest-migrate-1 Waiting 
+ Container mao-prodtest-migrate-1 Waiting 
+ Container mao-prodtest-migrate-1 Exited 
+ Container mao-prodtest-api-1 Starting 
+ Container mao-prodtest-migrate-1 Exited 
+ Container mao-prodtest-worker-1 Starting 
+ Container mao-prodtest-api-1 Started 
+ Container mao-prodtest-worker-1 Started 
+ Container mao-prodtest-worker-2 Starting 
+ Container mao-prodtest-worker-2 Started 

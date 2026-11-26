@@ -5,3 +5,4 @@ token revocation check: control removed -> FAILS (test effective) | 1 failed, 1 
 no-escalation grant rule: control removed -> FAILS (test effective) | 1 failed, 1 warning in 0.95s
 queue key namespacing: control removed -> FAILS (test effective) | 1 failed, 1 warning in 0.93s
 RLS context listener: control removed -> FAILS (test effective) | 1 failed in 0.75s
+D-035 OTLP invisible-foreign-trace rejection: control removed -> FAILS (test effective) | 1 failed (tests/security/test_v14_pg_rls.py::test_otlp_into_invisible_foreign_trace_is_rejected_not_an_error)

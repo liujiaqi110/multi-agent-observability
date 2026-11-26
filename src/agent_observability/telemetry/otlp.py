@@ -7,6 +7,7 @@ from typing import Any
 from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
 from opentelemetry.proto.common.v1.common_pb2 import AnyValue
 from opentelemetry.proto.trace.v1.trace_pb2 import Status
+from sqlalchemy.exc import IntegrityError
 
 from ..storage.store import Store
 from ..utils import ns_to_iso
@@ -83,24 +84,32 @@ def ingest_otlp(store: Store, body: bytes, *, source: str = "otlp", tenant_id: s
         if other is not None and other != row["trace_id"]:
             rejected += 1
             continue
-        if existing is None:
-            store.create_trace(
-                {
-                    "trace_id": row["trace_id"],
-                    "task_id": f"{source}:{row['trace_id'][:8]}",
-                    "session_id": source,
-                    "run_id": source,
-                    "scenario_id": "external",
-                    "status": "completed",
-                    "start_ns": row["start_ns"],
-                    "started_at": ns_to_iso(row["start_ns"]),
-                    "config_version": source,
-                    "attributes": {"ingested_via": "otlp_http"},
-                    "tenant_id": tenant_id,
-                    "project_id": project_id,
-                }
-            )
-        if store.insert_span(row, evs):
+        # D-035: under PostgreSQL RLS another tenant's trace/span is INVISIBLE, so the checks above cannot see it and
+        # the insert hits the primary key instead. That conflict is a rejection (same answer as the explicit check),
+        # never an error response that would act as an existence oracle.
+        try:
+            if existing is None:
+                store.create_trace(
+                    {
+                        "trace_id": row["trace_id"],
+                        "task_id": f"{source}:{row['trace_id'][:8]}",
+                        "session_id": source,
+                        "run_id": source,
+                        "scenario_id": "external",
+                        "status": "completed",
+                        "start_ns": row["start_ns"],
+                        "started_at": ns_to_iso(row["start_ns"]),
+                        "config_version": source,
+                        "attributes": {"ingested_via": "otlp_http"},
+                        "tenant_id": tenant_id,
+                        "project_id": project_id,
+                    }
+                )
+            ok = store.insert_span(row, evs)
+        except IntegrityError:
+            rejected += 1
+            continue
+        if ok:
             inserted += 1
         else:
             duplicates += 1

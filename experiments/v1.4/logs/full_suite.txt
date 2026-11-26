@@ -1,0 +1,4 @@
+=========================== short test summary info ===========================
+SKIPPED [1] tests\e2e\test_end_to_end.py:72: frontend not built (run: cd frontend && pnpm build)
+SKIPPED [1] tests\e2e\test_external_otlp.py:33: Jaeger not running
+206 passed, 2 skipped, 13 deselected, 1 warning in 90.03s (0:01:30)

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import secrets
 import time
 from pathlib import Path
 
@@ -46,9 +47,9 @@ def main() -> None:
                             headers=A).json()["token"]
             tok[t + ":op"] = c.post(f"/api/tenants/{t}/tokens", json={"principal_id": op["id"]}, headers=A).json()["token"]
         ha, hb = ({"authorization": f"Bearer {tok[t]}", "content-type": "application/x-protobuf"} for t in tenants)
-        tr_a = "a1" * 16
-        rep["otlp_a"] = dict(c.post("/v1/traces", content=otlp(tr_a, "b2" * 8), headers=ha).headers)
-        rep["otlp_b_into_a"] = c.post("/v1/traces", content=otlp(tr_a, "c3" * 8), headers=hb).headers.get("x-mao-rejected")
+        tr_a = secrets.token_hex(16)  # fresh id per run (ids are global; reusing one would be rejected)
+        rep["otlp_a"] = dict(c.post("/v1/traces", content=otlp(tr_a, secrets.token_hex(8)), headers=ha).headers)
+        rep["otlp_b_into_a"] = c.post("/v1/traces", content=otlp(tr_a, secrets.token_hex(8)), headers=hb).headers.get("x-mao-rejected")
         hoa = {"authorization": f"Bearer {tok[tenants[0] + ':op']}"}
         hob = {"authorization": f"Bearer {tok[tenants[1] + ':op']}"}
         run = c.post("/api/v2/work", json={"kind": "run_task", "payload": {"request": REQ}}, headers=hoa).json()

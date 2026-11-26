@@ -91,3 +91,26 @@ def test_app_role_cannot_rewrite_audit_rows(pg_app):
                 c.execute(text("DELETE FROM audit_log"))
     with tenant_scope("beta"):
         assert AuditLog(st).query(None) == []  # other tenant's audit rows are invisible
+
+
+def test_otlp_into_invisible_foreign_trace_is_rejected_not_an_error(pg_app):
+    """D-035: under RLS the foreign trace is invisible, so the explicit check cannot see it; the PK conflict must be
+    reported as a rejection (no error response that would reveal existence)."""
+    from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
+
+    from agent_observability.telemetry.otlp import ingest_otlp
+
+    _, st, _, _ = pg_app
+    req = ExportTraceServiceRequest()
+    sp = req.resource_spans.add().scope_spans.add().spans.add()
+    sp.trace_id, sp.span_id, sp.name = bytes.fromhex("a" * 32), bytes.fromhex("e" * 16), "x"
+    sp.start_time_unix_nano, sp.end_time_unix_nano = 1, 2
+    collide = ExportTraceServiceRequest()
+    sp2 = collide.resource_spans.add().scope_spans.add().spans.add()
+    sp2.trace_id, sp2.span_id, sp2.name = bytes.fromhex("f" * 32), bytes.fromhex("a" * 16), "x"  # acme's span id
+    sp2.start_time_unix_nano, sp2.end_time_unix_nano = 1, 2
+    with tenant_scope("beta"):
+        assert ingest_otlp(st, req.SerializeToString(), tenant_id="beta")["rejected"] == 1
+        assert ingest_otlp(st, collide.SerializeToString(), tenant_id="beta")["rejected"] == 1
+    with tenant_scope("*"):
+        assert [s["span_id"] for s in st.get_spans("a" * 32)] == ["a" * 16]  # nothing injected

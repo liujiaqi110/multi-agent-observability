@@ -1,0 +1,28 @@
+{
+ "whoami_admin": [
+  "platform_admin"
+ ],
+ "otlp_a": {
+  "date": "Thu, 26 Nov 2026 15:59:18 GMT",
+  "server": "uvicorn",
+  "x-mao-ingested": "1",
+  "x-mao-duplicates": "0",
+  "x-mao-rejected": "0",
+  "content-length": "0",
+  "content-type": "application/x-protobuf",
+  "x-request-id": "b3bf61f9-7914-4708-be64-1311fa82cafc",
+  "vary": "Origin"
+ },
+ "otlp_b_into_a": "1",
+ "worker_run_status": "succeeded",
+ "owner_sees_run_trace": 200,
+ "other_tenant_run_trace": 404,
+ "other_tenant_otlp_trace": 404,
+ "owner_otlp_trace": 200,
+ "list_a": 2,
+ "list_b": 0,
+ "fault_injection_refused": 403,
+ "unauthenticated": 401,
+ "legacy_static_token": 401,
+ "audit_entries_admin": 61
+}
