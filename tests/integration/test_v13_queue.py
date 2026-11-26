@@ -209,6 +209,18 @@ def test_api_ready_body_limit_and_queue_endpoints(tmp_path):
         assert c.get(f"/api/v2/work/{a['id']}").json()["events"][-1]["to_status"] == "cancelled"
 
 
+def test_probes_are_unauthenticated_but_data_is_not(tmp_path):
+    ctx = build_context(Settings(db_url=f"sqlite:///{(tmp_path / 'a.db').as_posix()}",
+                                 ground_truth_db_url=f"sqlite:///{(tmp_path / 'g.db').as_posix()}",
+                                 api_token="t0k", inprocess_worker=False))
+    with TestClient(create_app(ctx)) as c:
+        assert c.get("/api/ready").status_code == 200  # D-028: container health checks carry no token
+        assert c.get("/api/health").status_code == 200
+        assert set(c.get("/api/ready").json()["migrations"]) == {"current", "head", "at_head"}
+        assert c.get("/api/v2/work").status_code == 401
+        assert c.get("/api/v2/work", headers={"x-api-key": "t0k"}).status_code == 200
+
+
 def test_production_profile_refuses_unsafe_configuration(tmp_path):
     s = Settings(db_url=f"sqlite:///{(tmp_path / 'p.db').as_posix()}",
                  ground_truth_db_url=f"sqlite:///{(tmp_path / 'g.db').as_posix()}", env="production",

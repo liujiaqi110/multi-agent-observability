@@ -1,0 +1,4 @@
+D-027 schema lock: fix reverted -> FAILS (test effective) | 1 failed in 52.20s
+fencing on worker writes: fix reverted -> FAILS (test effective) | 1 failed, 1 warning in 6.81s
+claim CAS on version: fix reverted -> STILL PASSES (INEFFECTIVE) | 1 passed, 1 warning in 5.47s
+side-effect-unknown never retried: fix reverted -> FAILS (test effective) | 1 failed, 1 warning in 6.71s

@@ -135,9 +135,6 @@ class QueueStore:
                 if existing["request_hash"] != h or existing["tenant_key"] != tenant_key:
                     raise IdempotencyMismatch("idempotency key reused with a different request")
                 return {**existing, "deduplicated": True}
-        active = sum(v for k, v in self.depth(tenant_key).items() if k not in TERMINAL and k != "dead_letter")
-        if active >= self.max_depth:
-            raise QueueFull(f"tenant {tenant_key} has {active} active items (max {self.max_depth})")
         t = now_ns()
         row = {"id": new_id(), "kind": kind, "tenant_key": tenant_key, "payload": payload, "status": "queued",
                "priority": priority, "attempts": 0, "max_attempts": max_attempts, "run_after_ns": 0,
@@ -145,7 +142,12 @@ class QueueStore:
                "deadline_ns": t + int(deadline_s * 1e9) if deadline_s else None, "version": 0, "created_ns": t,
                "created_at": utc_now_iso(), "updated_at": utc_now_iso()}
         try:
-            with self.engine.begin() as c:
+            with self.engine.begin() as c:  # one transaction: backpressure check + insert + audit event
+                active = c.execute(select(func.count()).select_from(s.work_items).where(and_(
+                    s.work_items.c.tenant_key == tenant_key,
+                    s.work_items.c.status.in_(("queued", "running", "retry_wait"))))).scalar_one()
+                if active >= self.max_depth:
+                    raise QueueFull(f"tenant {tenant_key} has {active} active items (max {self.max_depth})")
                 c.execute(insert(s.work_items).values(**row))
                 self._event(c, row["id"], None, "queued", 0, actor, "enqueued")
         except IntegrityError:
@@ -294,8 +296,11 @@ class QueueStore:
         t = now_ns()
         out = {"lease_expired_retry": 0, "lease_expired_dead_letter": 0, "timed_out": 0}
         with self.engine.begin() as c:
-            rows = [dict(r._mapping) for r in c.execute(select(s.work_items).where(
-                s.work_items.c.status.notin_(list(TERMINAL) + ["dead_letter"])))]
+            # only rows that can actually change: expired leases, or passed deadlines (indexed predicates)
+            rows = [dict(r._mapping) for r in c.execute(select(s.work_items).where(or_(
+                and_(s.work_items.c.status == "running", s.work_items.c.lease_expires_ns <= t),
+                and_(s.work_items.c.status.in_(("queued", "running", "retry_wait")),
+                     s.work_items.c.deadline_ns.is_not(None), s.work_items.c.deadline_ns <= t))))]
             for r in rows:
                 if r["deadline_ns"] and r["deadline_ns"] <= t:
                     to, reason, extra = "timed_out", "deadline exceeded", {"error_code": "deadline_exceeded"}

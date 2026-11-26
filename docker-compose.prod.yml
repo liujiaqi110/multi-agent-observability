@@ -1,0 +1,73 @@
+# Production REFERENCE profile (single host). Not HA: one PostgreSQL instance, no replication (see
+# docs/v1.3/release_report.md). Required secrets come from the environment / an .env file that is never committed:
+#   MAO_PG_PASSWORD, MAO_API_TOKEN   (start is refused when missing)
+# Usage:  docker compose -f docker-compose.prod.yml -p mao-prod up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mao
+      POSTGRES_PASSWORD: ${MAO_PG_PASSWORD:?set MAO_PG_PASSWORD}
+      POSTGRES_DB: mao
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mao -d mao"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    # no host port: only reachable on the compose network
+
+  migrate:  # one-shot, run before api/worker; idempotent; serialised by an advisory lock
+    build: .
+    command: ["python", "-m", "agent_observability", "db", "migrate"]
+    environment: &env
+      MAO_ENV: production
+      MAO_AUTO_MIGRATE: "0"
+      MAO_INPROCESS_WORKER: "0"
+      MAO_DB_URL: postgresql+psycopg://mao:${MAO_PG_PASSWORD}@db:5432/mao
+      MAO_GROUND_TRUTH_DB_URL: postgresql+psycopg://mao:${MAO_PG_PASSWORD}@db:5432/mao_ground_truth
+      MAO_API_TOKEN: ${MAO_API_TOKEN:?set MAO_API_TOKEN}
+      MAO_MODEL_PROVIDER: ${MAO_MODEL_PROVIDER:-mock}
+      MAO_OLLAMA_BASE_URL: ${MAO_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      MAO_RETENTION_DAYS: ${MAO_RETENTION_DAYS:-30}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: .
+    environment: *env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${MAO_HTTP_PORT:-8001}:8000"  # loopback; terminate TLS in a reverse proxy in front
+    healthcheck:  # readiness: DB reachable, schema at head, not draining
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/ready').status==200 else 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["python", "-m", "agent_observability", "worker", "--concurrency", "2", "--lease", "30", "--heartbeat", "5", "--grace", "25"]
+    environment: *env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      disable: true
+    deploy:
+      replicas: 2
+    stop_signal: SIGTERM
+    stop_grace_period: 30s  # > worker --grace so leases are released before SIGKILL
+    restart: unless-stopped
+
+volumes:
+  pgdata:

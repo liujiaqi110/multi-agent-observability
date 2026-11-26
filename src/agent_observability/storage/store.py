@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Iterable
+from contextlib import contextmanager
 from typing import Any
 
 from sqlalchemy import Engine, and_, case, create_engine, event, func, insert, select, update
@@ -31,6 +32,28 @@ def make_engine(url: str) -> Engine:
     return engine
 
 
+SCHEMA_LOCK_KEY = 0x4D414F5343  # "MAOSC": PostgreSQL advisory lock serialising schema creation / migrations
+
+
+@contextmanager
+def schema_lock(engine: Engine):
+    """Serialise DDL across processes (D-027: concurrent create_all on an empty PostgreSQL database raced on
+    pg_type and crashed workers). No-op on SQLite (dev; single file lock already serialises writers)."""
+    if engine.dialect.name != "postgresql":
+        yield
+        return
+    from sqlalchemy import text
+
+    with engine.connect() as c:
+        c.execute(text("SELECT pg_advisory_lock(:k)"), {"k": SCHEMA_LOCK_KEY})
+        c.commit()
+        try:
+            yield
+        finally:
+            c.execute(text("SELECT pg_advisory_unlock(:k)"), {"k": SCHEMA_LOCK_KEY})
+            c.commit()
+
+
 def _row(r) -> dict[str, Any]:
     return dict(r._mapping)
 
@@ -44,9 +67,10 @@ class Store:
         if auto_migrate:  # development default; production runs `mao db migrate` explicitly (ADR-002)
             from . import migrations
 
-            s.metadata.create_all(self.engine)
-            self._migrate()
-            migrations.migrate(self.engine)
+            with schema_lock(self.engine):
+                s.metadata.create_all(self.engine)
+                self._migrate()
+                migrations.migrate(self.engine, locked=True)
         self._lock = threading.Lock()
         self.duplicate_span_exports = 0
 
@@ -376,7 +400,8 @@ class GroundTruthStore:
     def __init__(self, url: str):
         self.url = url
         self.engine = make_engine(url)
-        s.gt_metadata.create_all(self.engine)
+        with schema_lock(self.engine):
+            s.gt_metadata.create_all(self.engine)
 
     def insert(self, rows: list[dict[str, Any]]) -> None:
         if not rows:

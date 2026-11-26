@@ -1,0 +1,19 @@
+2026-11-26T20:25:30+08:00
+ Container mao-prodtest-worker-2 Stopped 
+f780841f906c0537ab5c4fa2d3a3c0e17cbb1985f226fab54549a5591eba0f3b
+item=8416e2af-02a9-4f64-839a-ecaf4c1b74dd
+docker stop took 29s, worker exit code 0
+final retry_wait attempts 0 lease_owner None
+[('queued', 'enqueued'), ('running', 'claim attempt 1'), ('retry_wait', 'worker shutdown')]
+  "worker": "f780841f906c:1:59758",
+  "stats": {
+    "claimed": 2,
+    "succeeded": 0,
+    "failed": 0,
+    "retried": 0,
+    "dead_letter": 0,
+    "cancelled": 0,
+    "stale": 0,
+    "released": 2
+  }
+}

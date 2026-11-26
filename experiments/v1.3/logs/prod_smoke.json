@@ -1,0 +1,33 @@
+{
+ "health": {
+  "status": "ok",
+  "traces": 22,
+  "db": "postgresql",
+  "auth": true,
+  "span_persistence_failures": 0
+ },
+ "ready_status": 200,
+ "unauthenticated_status": 401,
+ "oversized_status": 413,
+ "ground_truth_status": 403,
+ "duplicate_enqueue_deduplicated": true,
+ "workers_before_kill": 2,
+ "killed_worker": "da0b9f3341c9",
+ "completion_s_after_kill": 33.974533796310425,
+ "final_status": {
+  "succeeded": 20
+ },
+ "items_with_lease_takeover": 1,
+ "distinct_traces": 20,
+ "traces_valid": true,
+ "ready_after": {
+  "ready": true,
+  "draining": false,
+  "db": "ok",
+  "migrations": {
+   "current": 3,
+   "head": 3,
+   "at_head": true
+  }
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "items": 80,
+ "pause_s": 6,
+ "result": {
+  "succeeded": 80
+ },
+ "side_effect_rows": 80,
+ "workers_alive_after": [
+  1,
+  1
+ ],
+ "stderr_tail": [
+  "",
+  ""
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "takeover_wait_s": 10.38973617553711,
+ "events": [
+  "queued",
+  "running",
+  "retry_wait",
+  "running",
+  "retry_wait"
+ ],
+ "final": "retry_wait",
+ "rescuer_stdout_tail": "{\n  \"worker\": \"pgw0\",\n  \"stats\": {\n    \"claimed\": 1,\n    \"succeeded\": 0,\n    \"failed\": 0,\n    \"retried\": 0,\n    \"dead_letter\": 0,\n    \"cancelled\": 0,\n    \"stale\": 0,\n    \"released\": 1\n  }\n}\n"
+}

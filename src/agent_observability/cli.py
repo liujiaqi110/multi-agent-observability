@@ -196,7 +196,8 @@ def cmd_worker(args) -> int:
     async def main_loop() -> dict:
         stop = asyncio.Event()
         loop = asyncio.get_running_loop()
-        for sig in (signal.SIGINT, signal.SIGTERM):
+        sigs = [signal.SIGINT, signal.SIGTERM] + ([signal.SIGBREAK] if hasattr(signal, "SIGBREAK") else [])
+        for sig in sigs:  # Windows: CTRL_BREAK_EVENT arrives as SIGBREAK (graceful stop of a console process)
             try:
                 loop.add_signal_handler(sig, stop.set)
             except (NotImplementedError, RuntimeError):  # Windows: fall back to signal.signal

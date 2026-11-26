@@ -1,0 +1,18 @@
+{
+ "items": 1000,
+ "enqueue_s": 40.98926591873169,
+ "enqueue_per_s": 24.396631107828888,
+ "drain_s": 29.737058877944946,
+ "drain_per_s": 33.62807344547678,
+ "queue_wait_s": {
+  "p50": "41.669985",
+  "p95": "52.682275",
+  "p99": "53.610313"
+ },
+ "workers": 4,
+ "concurrency_each": 8,
+ "result": {
+  "succeeded": 1000
+ },
+ "note": "no-op handler: measures queue + worker overhead only; includes worker start-up"
+}

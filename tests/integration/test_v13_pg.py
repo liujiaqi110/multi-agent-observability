@@ -46,24 +46,36 @@ def pg():
     st.engine.dispose()
 
 
+def _graceful_stop(p) -> None:
+    """SIGTERM on POSIX; CTRL_BREAK on Windows (terminate() there is a hard kill like SIGKILL)."""
+    import signal
+
+    if os.name == "nt":
+        p.send_signal(signal.CTRL_BREAK_EVENT)
+    else:
+        p.terminate()
+
+
 def _workers(n: int, seconds: float, extra_env: dict | None = None, concurrency: int = 4):
     env = {**os.environ, "MAO_DB_URL": URL, "MAO_GROUND_TRUTH_DB_URL": URL, "MAO_ENABLE_DIAGNOSTIC_HANDLERS": "1",
            "PYTHONPATH": str(ROOT / "src"), **(extra_env or {})}
     return [subprocess.Popen([sys.executable, "-m", "agent_observability", "worker", "--concurrency", str(concurrency),
                               "--kinds", "diag.sleep", "--lease", "2", "--heartbeat", "0.5", "--poll", "0.05",
                               "--grace", "5", "--max-seconds", str(seconds), "--worker-id", f"pgw{i}"],
-                             env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for i in range(n)]
+                             env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                             creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)) for i in range(n)]
 
 
 def _wait_all(qs: QueueStore, ids: list[str], timeout: float) -> dict[str, int]:
+    """One aggregate query per poll (per-item polling would itself load the database and blur timings)."""
     t0 = time.time()
-    while time.time() - t0 < timeout:
-        st = [qs.get(i)["status"] for i in ids]
-        if all(x in ("succeeded", "failed", "dead_letter", "cancelled", "timed_out") for x in st):
-            break
-        time.sleep(0.2)
-    from collections import Counter
-    return dict(Counter(qs.get(i)["status"] for i in ids))
+    q = text("SELECT status, count(*) FROM work_items WHERE id = ANY(:ids) GROUP BY status")
+    while True:
+        with qs.engine.connect() as c:
+            res = {r[0]: int(r[1]) for r in c.execute(q, {"ids": ids})}
+        if not set(res) & {"queued", "running", "retry_wait"} or time.time() - t0 > timeout:
+            return res
+        time.sleep(0.1)
 
 
 def _record(name: str, data: dict) -> None:
@@ -144,13 +156,16 @@ def test_pg_worker_kill9_lease_takeover_and_fencing(pg):
     assert r["status"] == "running" and r["fencing_token"] == token_before + 1 and r["lease_owner"] == "pgw0"
     with pytest.raises(StaleWorker):  # the killed worker's token can no longer write
         qs.complete(item, token_before, {"by": "zombie"})
-    rescuer.terminate()
-    out = rescuer.communicate(timeout=30)
+    _graceful_stop(rescuer)  # graceful: stop claiming, wait grace_s (5 s) for the 30 s item, then release the lease
+    out = rescuer.communicate(timeout=60)
     ev = [e["to_status"] for e in qs.events(item)]
     _record("pg_kill9", {"takeover_wait_s": takeover_s, "events": ev, "final": qs.get(item)["status"],
                          "rescuer_stdout_tail": out[0][-400:]})
     assert "retry_wait" in ev  # lease expiry recorded by the reaper
-    assert qs.get(item)["status"] in ("retry_wait", "succeeded")  # rescuer drained / released on terminate
+    final = qs.get(item)
+    assert final["status"] == "retry_wait" and final["lease_owner"] is None  # released, not left "running"
+    assert ev[-1] == "retry_wait" and "worker shutdown" in (qs.events(item)[-1]["reason"] or "")
+    assert rescuer.returncode == 0
 
 
 def test_pg_database_outage_workers_recover(pg):

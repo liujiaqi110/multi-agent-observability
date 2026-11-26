@@ -40,6 +40,7 @@ from ..telemetry.validation import validate_trace
 from ..utils import new_id, utc_now_iso
 
 OTLP_MAX_BYTES = 5 * 1024 * 1024
+PROBE_PATHS = {"/api/health", "/api/ready"}
 PROVIDERS = ["mock", "deepseek", "ollama", "openai_compatible"]
 
 
@@ -241,7 +242,9 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
     async def auth(request: Request, call_next):
         token = ctx.settings.api_token
         path = request.url.path
-        if token and (path.startswith("/api/") or path.startswith("/v1/")) and path != "/api/health":
+        # liveness/readiness probes are unauthenticated (orchestrators probe without credentials, D-028);
+        # they expose only coarse status, no data
+        if token and (path.startswith("/api/") or path.startswith("/v1/")) and path not in PROBE_PATHS:
             sent = request.headers.get("authorization", "").removeprefix("Bearer ").strip() or                 request.headers.get("x-api-key", "")
             if not hmac.compare_digest(sent, token):
                 return JSONResponse({"detail": "missing or invalid API token"}, status_code=401)
@@ -276,7 +279,7 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
                 c.exec_driver_sql("SELECT 1")
             checks["db"] = "ok"
             mig = migrations.status(ctx.store.engine)
-            checks["migrations"] = mig
+            checks["migrations"] = {k: mig[k] for k in ("current", "head", "at_head")}
         except Exception as exc:
             checks["db"] = f"error: {type(exc).__name__}"
         draining = bool(getattr(app.state, "draining", False))

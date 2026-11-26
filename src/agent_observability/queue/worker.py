@@ -79,7 +79,7 @@ class Worker:
         while not stop.is_set():
             if time.monotonic() - last_reap > self.reap_every_s:
                 try:
-                    self.qs.reap(actor=f"reaper@{self.id}")
+                    await asyncio.to_thread(self.qs.reap, f"reaper@{self.id}")
                 except Exception:  # DB outage: keep the loop alive; the next tick retries
                     log.exception("reap failed")
                 last_reap = time.monotonic()
@@ -87,7 +87,8 @@ class Worker:
                 await self._wait(stop, self.poll_s)
                 continue
             try:
-                item = self.qs.claim(self.id, list(self.handlers), self.lease_s)
+                # DB calls run in threads so a slow database round trip never blocks heartbeats or other items
+                item = await asyncio.to_thread(self.qs.claim, self.id, list(self.handlers), self.lease_s)
             except Exception:
                 log.exception("claim failed (database unavailable?)")
                 await self._wait(stop, min(5.0, self.poll_s * 4))
@@ -148,12 +149,12 @@ class Worker:
                     work.cancel()
                     break
             await asyncio.gather(work, return_exceptions=True)
-            self._settle(item, work, reason)
+            await asyncio.to_thread(self._settle, item, work, reason)
         except asyncio.CancelledError:  # shutdown after grace period
             work.cancel()
             await asyncio.gather(work, return_exceptions=True)
             try:
-                self.qs.release(item.id, item.fencing_token, actor=self.id)
+                await asyncio.to_thread(self.qs.release, item.id, item.fencing_token, self.id)
                 self.stats["released"] += 1
             except Exception:
                 self.stats["stale"] += 1

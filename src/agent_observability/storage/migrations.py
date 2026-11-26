@@ -74,7 +74,13 @@ def status(engine: Engine) -> dict:
             "checksum_drift": drift}
 
 
-def migrate(engine: Engine, migrations: list | None = None) -> list[int]:
+def migrate(engine: Engine, migrations: list | None = None, locked: bool = False) -> list[int]:
+    """Apply pending migrations. Concurrent callers are serialised by a PostgreSQL advisory lock (D-027)."""
+    if not locked:
+        from .store import schema_lock
+
+        with schema_lock(engine):
+            return migrate(engine, migrations, locked=True)
     done = applied(engine)
     ran = []
     for v, name, fn in migrations or MIGRATIONS:
