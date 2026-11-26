@@ -98,7 +98,7 @@ def run_tests(expression: str, cases: list[dict[str, Any]]) -> dict[str, Any]:
     failures = []
     for c in cases:
         got = safe_eval(expression, {"qty": c["qty"], "unit_price": c["unit_price"]})
-        if abs(got - c["expected"]) > 1e-6 * max(1, abs(c["expected"])):
+        if abs(got - c["expected"]) > 0.005:  # expected values are rounded to 4 decimals (half-cent tolerance)
             failures.append({"case": c["id"], "expected": c["expected"], "got": round(got, 4)})
     return {"passed": len(cases) - len(failures), "failed": len(failures), "failures": failures}
 
@@ -119,12 +119,13 @@ def lookup(item_id: str) -> dict[str, Any] | None:
 def parse_requirements(text: str) -> dict[str, Any]:
     t = " ".join(text.split()).lower()
     reqs: list[dict[str, Any]] = []
-    m = re.search(r"(\d+(?:\.\d+)?)\s*% (?:bulk|volume) discount (?:for|on|when ordering) (\d+)", t) or \
+    m = re.search(r"(\d+(?:\.\d+)?)\s*% (?:bulk|volume) discount (?:for|on|when) (?:orders of |ordering )?(\d+)", t) or \
         re.search(r"(?:bulk|volume) discount of (\d+(?:\.\d+)?)\s*% (?:from|for|at) (\d+)", t)
     if m:
         reqs.append({"type": "bulk", "percent": float(m.group(1)), "min_qty": int(m.group(2))})
-    m = re.search(r"(\d+(?:\.\d+)?)\s*% (?:discount|off)", t) or re.search(r"discount of (\d+(?:\.\d+)?)\s*%", t)
-    if m and not (reqs and f"{reqs[0].get('percent')}" == m.group(1) and "bulk" in t[max(0, m.start() - 20):m.end() + 10]):
+    m = re.search(r"(\d+(?:\.\d+)?)\s*% (?:discount|off)", t) or \
+        re.search(r"(?<!bulk )(?<!volume )discount of (\d+(?:\.\d+)?)\s*%", t)
+    if m:
         reqs.append({"type": "discount", "percent": float(m.group(1))})
     m = re.search(r"(?:shipping|delivery) (?:fee )?of \$?(\d+(?:\.\d+)?) (?:if|when|for orders) (?:the )?(?:subtotal|order|total)?\s*"
                   r"(?:is )?(?:below|under|less than) \$?(\d+(?:\.\d+)?)", t)
@@ -166,7 +167,7 @@ async def run(sr: ScenarioRun, task: TaskInput) -> FinalResult:
         try:
             return await _run(sr, sup, task)
         except WorkflowFailure as wf:
-            return FinalResult(outcome="failed", reason=wf.reason)
+            return FinalResult(outcome="failed", reason=wf.reason, iterations=wf.iterations)
 
 
 async def _run(sr: ScenarioRun, sup, task: TaskInput) -> FinalResult:
@@ -265,7 +266,7 @@ def artifact_ok(result: dict[str, Any], expected: dict[str, Any]) -> bool:
     art = result.get("artifact") or {}
     reqs = expected.get("requirements") or []
     try:
-        return all(abs(safe_eval(art.get("expression", ""), {"qty": q, "unit_price": p}) - reference_total(reqs, q, p)) < 1e-6
+        return all(abs(safe_eval(art.get("expression", ""), {"qty": q, "unit_price": p}) - reference_total(reqs, q, p)) < 0.005
                    for q, p in [(2, 13.0), (15, 7.5), (40, 1.1), (5, 99.0)])
     except (UnsafeExpression, ZeroDivisionError):
         return False

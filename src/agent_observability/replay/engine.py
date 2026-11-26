@@ -114,7 +114,7 @@ async def recorded_replay(tel: Telemetry, store: Store, trace_id: str) -> dict[s
         "source_outcome": src.get("outcome"), "replay_outcome": new.get("outcome"),
         "outputs_equal": _fingerprint(src.get("output")) == _fingerprint(new.get("output")),
         "unconsumed_recorded_calls": res.unconsumed_recorded,
-        "divergence": new.get("error") or next(
+        "divergence": (f"ReplayDivergence: {rec.divergences[0]}" if rec.divergences else None) or new.get("error") or next(
             (r for r in [(new.get("output") or {}).get("reason") or ""] if "ReplayDivergence" in r), None),
     }
     store.insert_replay({"id": new_id(), "source_trace_id": trace_id, "mode": "recorded", "new_trace_id": res.trace_id,
@@ -160,7 +160,9 @@ def _symptom_total(sym: dict[str, Any]) -> int:
 
 
 async def counterfactual(tel: Telemetry, store: Store, trace_id: str, span_id: str, provider: ModelProvider,
-                         persist: bool = True) -> dict[str, Any]:
+                         persist: bool = True, environment: Any = None) -> dict[str, Any]:
+    """``environment`` = interceptor modelling conditions that persist in the world (e.g. a permanently
+    broken tool). Without it the counterfactual assumes every fault was transient (IR-001)."""
     """Intervene on ``span_id`` (re-execute it live) and check whether the symptoms disappear."""
     src = store.get_trace(trace_id)
     spans = store.get_spans(trace_id)
@@ -173,7 +175,7 @@ async def counterfactual(tel: Telemetry, store: Store, trace_id: str, span_id: s
     rec = Recording.from_spans(spans, mode="counterfactual", forced={target["call_key"]})
     res = await run_task(tel, store, _task_of(src), RunOptions(
         provider=provider, config=_cfg_of(src), seed=src.get("seed"), recording=rec, replay_of=trace_id,
-        replay_mode="counterfactual"))
+        replay_mode="counterfactual", interceptor=environment))
     before, after = _symptoms(store, trace_id), _symptoms(store, res.trace_id)
     improved = _symptom_total(after) < _symptom_total(before) or (
         before["status"] == "failed" and after["status"] != "failed")

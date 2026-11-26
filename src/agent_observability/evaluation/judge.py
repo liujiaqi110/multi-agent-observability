@@ -56,6 +56,8 @@ class PlanQualityJudge:
             else:
                 try:
                     obj["score"] = max(0.0, min(1.0, float(obj.get("score"))))
+                    if (obj["verdict"] == "pass" and obj["score"] < 0.5) or (obj["verdict"] == "fail" and obj["score"] > 0.75):
+                        obj, status = None, "verdict_score_inconsistent"  # IR-020
                 except (TypeError, ValueError):
                     obj, status = None, "invalid_score"
         meta = {"model": resp.model, "provider": self.provider.name, "mock": self.provider.is_mock,

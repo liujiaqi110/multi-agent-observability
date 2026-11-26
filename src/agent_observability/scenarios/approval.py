@@ -119,7 +119,7 @@ async def run(sr: ScenarioRun, task: TaskInput) -> FinalResult:
         try:
             return await _run(sr, sup, task)
         except WorkflowFailure as wf:
-            return FinalResult(outcome="failed", reason=wf.reason)
+            return FinalResult(outcome="failed", reason=wf.reason, iterations=wf.iterations)
 
 
 async def _run(sr: ScenarioRun, sup, task: TaskInput) -> FinalResult:

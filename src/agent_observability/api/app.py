@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hmac
 import traceback
 from collections import Counter, defaultdict
 from contextlib import asynccontextmanager
@@ -11,7 +12,7 @@ from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -85,7 +86,7 @@ class CounterfactualIn(BaseModel):
 
 
 class BenchmarkIn(BaseModel):
-    split: Literal["dev", "calibration", "test", "stress"] = "dev"
+    split: Literal["dev", "calibration", "test", "stress", "dev2", "cal2", "eval2"] = "dev"
     seeds: list[int] = Field(default_factory=lambda: [1])
     provider: str = "mock"
     limit: int | None = Field(default=None, ge=1)
@@ -158,21 +159,70 @@ def topology(ctx: AppContext, trace_id: str) -> dict[str, Any]:
 
 def create_app(ctx: AppContext | None = None) -> FastAPI:
     ctx = ctx or build_context()
+    async def run_job(job: dict[str, Any]) -> dict[str, Any]:
+        p = job["params"]
+        provider = make_provider(ctx.settings, p["provider"])
+        if p["split"].endswith("2"):
+            from ..benchmark.runner_v2 import run_v2
+
+            row = await run_v2(ctx.store, ctx.gt_store, ctx.tel, split=p["split"], provider=provider,
+                               seed=(p.get("seeds") or [1])[0], name=p.get("name") or f"ui-{p['split']}",
+                               with_cf=p.get("counterfactual", False), limit=p.get("limit"), progress=False)
+        else:
+            row = await run_benchmark(ctx.store, ctx.gt_store, ctx.tel, split=p["split"], provider=provider,
+                                      seeds=p["seeds"], name=p.get("name") or f"ui-{p['split']}-{provider.name}",
+                                      with_counterfactual=p.get("counterfactual", False), limit=p.get("limit"),
+                                      gates_hash=gates_hash())
+        return {"run_id": row["id"]}
+
+    async def worker(stop: asyncio.Event) -> None:
+        while not stop.is_set():
+            job = ctx.store.claim_next_job()
+            if job is None:
+                try:
+                    await asyncio.wait_for(stop.wait(), timeout=0.5)
+                except TimeoutError:
+                    pass
+                continue
+            try:
+                result = await run_job(job)
+                ctx.store.update_job(job["id"], status="done", result=result)
+            except Exception as exc:  # surfaced in job status
+                ctx.store.update_job(job["id"], status="failed",
+                                     error=f"{type(exc).__name__}: {exc} | {traceback.format_exc()[-1500:]}")
+
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
+        _app.state.recovered_jobs = ctx.store.recover_jobs()
+        if ctx.settings.retention_days:
+            _app.state.retention = ctx.store.apply_retention(ctx.settings.retention_days, ctx.settings.retention_mode)
+        stop = asyncio.Event()
+        task = asyncio.create_task(worker(stop))
         yield
+        stop.set()
+        await task
         ctx.tel.flush()
 
-    app = FastAPI(title="Multi-Agent Observability & Evaluation", version="1.0.0", lifespan=lifespan)
+    app = FastAPI(title="Multi-Agent Observability & Evaluation", version="1.1.0", lifespan=lifespan)
     app.state.ctx = ctx
-    app.state.jobs: dict[str, dict[str, Any]] = {}
+
+    @app.middleware("http")
+    async def auth(request: Request, call_next):
+        token = ctx.settings.api_token
+        path = request.url.path
+        if token and (path.startswith("/api/") or path.startswith("/v1/")) and path != "/api/health":
+            sent = request.headers.get("authorization", "").removeprefix("Bearer ").strip() or                 request.headers.get("x-api-key", "")
+            if not hmac.compare_digest(sent, token):
+                return JSONResponse({"detail": "missing or invalid API token"}, status_code=401)
+        return await call_next(request)
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                        allow_methods=["*"], allow_headers=["*"])
 
     # ------------------------------------------------------------------ meta
     @app.get("/api/health")
     def health() -> dict[str, Any]:
-        return {"status": "ok", "traces": ctx.store.count_traces(), "db": ctx.store.engine.dialect.name}
+        return {"status": "ok", "traces": ctx.store.count_traces(), "db": ctx.store.engine.dialect.name,
+                "auth": bool(ctx.settings.api_token), "span_persistence_failures": len(ctx.tel.store_processor.failures)}
 
     @app.get("/api/meta")
     def meta() -> dict[str, Any]:
@@ -345,8 +395,7 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
     # ------------------------------------------------------------- benchmark
     @app.get("/api/benchmarks")
     def benchmarks() -> dict[str, Any]:
-        jobs = [{k: v for k, v in j.items() if not k.startswith("_")} for j in app.state.jobs.values()]
-        return {"runs": ctx.store.list_benchmark_runs(), "jobs": jobs}
+        return {"runs": ctx.store.list_benchmark_runs(), "jobs": ctx.store.list_jobs()}
 
     @app.get("/api/benchmarks/{run_id}")
     def benchmark(run_id: str) -> dict[str, Any]:
@@ -357,23 +406,20 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
 
     @app.post("/api/benchmarks")
     async def start_benchmark(body: BenchmarkIn) -> dict[str, Any]:
-        provider = _provider(ctx, body.provider)
-        job_id = new_id()
-        job = {"job_id": job_id, "status": "running", "params": body.model_dump(), "started_at": utc_now_iso()}
-        app.state.jobs[job_id] = job
+        _provider(ctx, body.provider)  # validate early
+        job = ctx.store.create_job("benchmark", body.model_dump())
+        return {"job_id": job["id"], "status": job["status"]}
 
-        async def work() -> None:
-            try:
-                row = await run_benchmark(ctx.store, ctx.gt_store, ctx.tel, split=body.split, provider=provider,
-                                          seeds=body.seeds, name=body.name or f"ui-{body.split}-{provider.name}",
-                                          with_counterfactual=body.counterfactual, limit=body.limit,
-                                          gates_hash=gates_hash())
-                job.update(status="done", run_id=row["id"], finished_at=utc_now_iso())
-            except Exception as exc:  # surfaced in job status
-                job.update(status="failed", error=f"{type(exc).__name__}: {exc}", trace=traceback.format_exc()[-2000:])
+    @app.get("/api/jobs/{job_id}")
+    def get_job(job_id: str) -> dict[str, Any]:
+        j = ctx.store.get_job(job_id)
+        if not j:
+            raise HTTPException(404, "job not found")
+        return j
 
-        job["_task"] = asyncio.create_task(work())
-        return {k: v for k, v in job.items() if not k.startswith("_")}
+    @app.post("/api/admin/retention")
+    def retention(older_than_days: float, mode: Literal["payloads", "delete"] = "payloads") -> dict[str, Any]:
+        return ctx.store.apply_retention(older_than_days, mode)
 
     @app.get("/api/gate")
     def gate(baseline: str, candidate: str) -> dict[str, Any]:

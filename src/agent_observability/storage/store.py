@@ -121,6 +121,10 @@ class Store:
                         c.execute(insert(s.events), evs)
                 return True
             except IntegrityError:
+                with self.engine.connect() as c:
+                    exists = c.execute(select(s.spans.c.span_id).where(s.spans.c.span_id == row["span_id"])).first()
+                if exists is None:
+                    raise  # not a duplicate export (e.g. FK / constraint error): surface it (IR-014)
                 self.duplicate_span_exports += 1
                 return False
 
@@ -221,6 +225,77 @@ class Store:
         with self.engine.connect() as c:
             q = select(s.replays).where(s.replays.c.source_trace_id == trace_id).order_by(s.replays.c.created_at)
             return [_row(r) for r in c.execute(q)]
+
+    # ------------------------------------------------------------------- jobs
+    def create_job(self, kind: str, params: dict[str, Any]) -> dict[str, Any]:
+        from ..utils import new_id
+
+        row = {"id": new_id(), "kind": kind, "params": params, "status": "queued", "attempts": 0,
+               "created_at": utc_now_iso(), "updated_at": utc_now_iso()}
+        with self.engine.begin() as c:
+            c.execute(insert(s.jobs).values(**row))
+        return row
+
+    def update_job(self, job_id: str, **values: Any) -> None:
+        values["updated_at"] = utc_now_iso()
+        with self.engine.begin() as c:
+            c.execute(update(s.jobs).where(s.jobs.c.id == job_id).values(**values))
+
+    def claim_next_job(self) -> dict[str, Any] | None:
+        """Atomically move the oldest queued job to running (compare-and-set on status)."""
+        with self._lock:
+            with self.engine.begin() as c:
+                r = c.execute(select(s.jobs).where(s.jobs.c.status == "queued").order_by(s.jobs.c.created_at).limit(1)).first()
+                if r is None:
+                    return None
+                res = c.execute(update(s.jobs).where(and_(s.jobs.c.id == r.id, s.jobs.c.status == "queued"))
+                                .values(status="running", attempts=r.attempts + 1, updated_at=utc_now_iso()))
+                if res.rowcount != 1:
+                    return None
+            return {**_row(r), "status": "running", "attempts": r.attempts + 1}
+
+    def recover_jobs(self, max_attempts: int = 2) -> list[str]:
+        """Jobs left 'running' by a dead process are re-queued (or failed after max_attempts)."""
+        with self.engine.begin() as c:
+            rows = [_row(r) for r in c.execute(select(s.jobs).where(s.jobs.c.status == "running"))]
+            for r in rows:
+                st = "queued" if r["attempts"] < max_attempts else "failed"
+                c.execute(update(s.jobs).where(s.jobs.c.id == r["id"]).values(
+                    status=st, error="interrupted by process restart", updated_at=utc_now_iso()))
+        return [r["id"] for r in rows]
+
+    def list_jobs(self, limit: int = 50) -> list[dict[str, Any]]:
+        with self.engine.connect() as c:
+            return [_row(r) for r in c.execute(select(s.jobs).order_by(s.jobs.c.created_at.desc()).limit(limit))]
+
+    def get_job(self, job_id: str) -> dict[str, Any] | None:
+        with self.engine.connect() as c:
+            r = c.execute(select(s.jobs).where(s.jobs.c.id == job_id)).first()
+            return _row(r) if r else None
+
+    # -------------------------------------------------------------- retention
+    def apply_retention(self, older_than_days: float, mode: str = "payloads") -> dict[str, int]:
+        """mode='payloads': blank span/event/message payloads of old traces (structure kept);
+        mode='delete': delete old traces and everything attached (cascade)."""
+        from ..utils import now_ns
+
+        cutoff = now_ns() - int(older_than_days * 86400 * 1e9)
+        with self.engine.begin() as c:
+            ids = [r[0] for r in c.execute(select(s.traces.c.trace_id).where(s.traces.c.start_ns < cutoff))]
+            if not ids:
+                return {"traces": 0}
+            if mode == "delete":
+                for t in (s.events, s.messages, s.checkpoints, s.evaluations, s.annotations, s.attributions, s.spans):
+                    c.execute(t.delete().where(t.c.trace_id.in_(ids)))
+                c.execute(s.traces.delete().where(s.traces.c.trace_id.in_(ids)))
+            elif mode == "payloads":
+                c.execute(update(s.spans).where(s.spans.c.trace_id.in_(ids)).values(input=None, output=None))
+                c.execute(update(s.messages).where(s.messages.c.trace_id.in_(ids)).values(payload=None))
+                c.execute(update(s.checkpoints).where(s.checkpoints.c.trace_id.in_(ids)).values(state=None))
+                c.execute(update(s.traces).where(s.traces.c.trace_id.in_(ids)).values(input=None, output=None))
+            else:
+                raise ValueError("mode must be payloads|delete")
+        return {"traces": len(ids), "mode": mode}
 
     # ------------------------------------------------------------ side effects
     def get_side_effect(self, key: str) -> dict[str, Any] | None:

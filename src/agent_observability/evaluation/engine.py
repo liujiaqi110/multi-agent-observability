@@ -25,6 +25,8 @@ ALLOWED_HANDOFFS = {
 }
 KNOWN_TOOLS = {"search_flights", "search_hotels", "search_attractions", "calc_budget", "check_constraints",
                "verify_fact", "place_hold"}
+TRANSIENT_ERRORS = {"TimeoutError", "ToolUpstreamError"}
+POLICY_MAX_ATTEMPTS = 3
 RETRYABLE_ERRORS = {"TimeoutError", "ToolUpstreamError", "ToolArgumentError"}
 MAX_TOOL_ATTEMPTS = 3
 
@@ -283,16 +285,22 @@ def retry_policy(b: TraceBundle, expected: dict[str, Any] | None) -> MetricResul
     for s in b.tools:
         groups[(s["parent_span_id"], s["operation"])].append(s)
     bad = []
+    # Policy (defined here, independently of the runtime): transient errors (timeout / upstream) should be
+    # retried at most POLICY_MAX_ATTEMPTS times in total; after an argument error a retry is acceptable only
+    # with DIFFERENT arguments (blindly repeating a rejected call is a violation).
     for s in failed:
-        attempt = int((s.get("attributes") or {}).get("attempt", 1))
-        if s["error_type"] not in RETRYABLE_ERRORS:
-            continue  # non-retryable errors are out of scope of the retry rule
         siblings = sorted(groups[(s["parent_span_id"], s["operation"])], key=lambda x: x["start_ns"])
         later = [x for x in siblings if x["start_ns"] > s["start_ns"]]
-        if attempt > MAX_TOOL_ATTEMPTS:
-            bad.append({"span_id": s["span_id"], "problem": "exceeded_max_attempts"})
-        elif attempt < MAX_TOOL_ATTEMPTS and not later:
-            bad.append({"span_id": s["span_id"], "problem": "retryable_error_not_retried"})
+        nxt = later[0] if later else None
+        run_len = 1 + sum(1 for x in siblings if x["start_ns"] < s["start_ns"])
+        if s["error_type"] in TRANSIENT_ERRORS:
+            if run_len > POLICY_MAX_ATTEMPTS:
+                bad.append({"span_id": s["span_id"], "problem": "exceeded_max_attempts"})
+            elif run_len < POLICY_MAX_ATTEMPTS and nxt is None and b.trace.get("status") != "cancelled":
+                bad.append({"span_id": s["span_id"], "problem": "transient_error_not_retried"})
+        elif s["error_type"] in ("ToolArgumentError", "UnsafeExpression") and nxt is not None:
+            if stable_hash(nxt.get("input")) == stable_hash(s.get("input")):
+                bad.append({"span_id": s["span_id"], "problem": "retried_rejected_arguments_unchanged"})
     return _ratio("retry_policy", len(failed) - len(bad), len(failed), {"violations": bad})
 
 
@@ -303,7 +311,9 @@ def termination(b: TraceBundle, expected: dict[str, Any] | None) -> MetricResult
     checks = {
         "trace_closed": b.trace.get("status") in ("completed", "failed", "cancelled") and b.trace.get("ended_at") is not None,
         "termination_event": len(term) == 1,
-        "iterations_bounded": int(b.result.get("iterations") or 0) <= max_iter,
+        # observed from checkpoint events, not from the self-reported result (IR-003)
+        "iterations_bounded": max([int((e.get("attributes") or {}).get("iteration") or 0) for e in b.events
+                                   if e["event_type"] == "checkpoint"] + [0]) <= max_iter,
         "all_spans_closed": all(s["end_ns"] is not None for s in b.spans),
     }
     return _ratio("termination", sum(checks.values()), len(checks), {"checks": checks})

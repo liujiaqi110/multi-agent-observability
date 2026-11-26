@@ -18,6 +18,46 @@ from .travel import ToolArgumentError, ToolUpstreamError
 SIDE_EFFECT_TOOLS = {"place_hold", "send_notification"}
 
 
+class IdempotencyConflict(ToolArgumentError):
+    """An idempotency key was reused for a different request."""
+
+
+class EnvironmentNoise:
+    """Unlabeled environmental perturbations (robustness condition, IR-005).
+
+    With probability ``rate`` the first attempt of a tool call fails exactly like an injected fault would
+    (same exception type and message, or a timeout of the same length). Decisions are a deterministic
+    function of (seed, task key, call key), so a clean twin run sees identical noise. Fired events are
+    logged to the ground-truth store as ``environment_noise`` so the scorer can tell them apart.
+    """
+
+    def __init__(self, rate: float, seed: int, gt_store: Any = None, delay_s: float = 1.0):
+        self.rate, self.seed, self.gt_store, self.delay_s = rate, seed, gt_store, delay_s
+        self.fired: list[dict[str, Any]] = []
+
+    def _u(self, key: str) -> float:
+        return int(hashlib.sha256(f"{self.seed}|{key}".encode()).hexdigest()[:12], 16) / 16 ** 12
+
+    async def maybe_fail(self, task_key: str, call_key: str, span_id: str, trace_id: str) -> None:
+        u = self._u(f"{task_key}|{call_key}")
+        if u >= self.rate:
+            return
+        kind = "timeout" if self._u(f"kind|{task_key}|{call_key}") < 0.5 else "tool_error"
+        self.fired.append({"trace_id": trace_id, "span_id": span_id, "call_key": call_key, "kind": kind})
+        if kind == "timeout":
+            await asyncio.sleep(self.delay_s)
+        raise ToolUpstreamError("upstream service returned HTTP 503")
+
+    def flush(self, trace_id: str) -> None:
+        rows = [f for f in self.fired if f["trace_id"] == trace_id]
+        if self.gt_store is not None and rows:
+            self.gt_store.insert([{"trace_id": trace_id, "fault_id": f"noise-{i}", "fault_type": "environment_noise",
+                                   "target_agent": None, "target_operation": r["call_key"],
+                                   "injected_span_ids": [r["span_id"]], "root_span_id": r["span_id"],
+                                   "params": {"kind": r["kind"]}, "seed": self.seed} for i, r in enumerate(rows)])
+        self.fired = [f for f in self.fired if f["trace_id"] != trace_id]
+
+
 class ReplayDivergence(RuntimeError):
     """Raised when recorded replay requests a call that was not recorded."""
 
@@ -76,6 +116,7 @@ class Recording:
     forced: set[str] = field(default_factory=set)
     live_keys: list[str] = field(default_factory=list)
     dirty: bool = False
+    divergences: list[str] = field(default_factory=list)  # first entry = root divergence
 
     @classmethod
     def from_spans(cls, spans: list[dict[str, Any]], *, mode: str = "strict", forced: set[str] | None = None) -> Recording:
@@ -87,9 +128,16 @@ class Recording:
                 )
         return rec
 
+    def _diverge(self, msg: str) -> None:
+        self.divergences.append(msg)
+        raise ReplayDivergence(msg)
+
     def take(self, call_key: str) -> RecordedCall:
         if call_key not in self.calls:
-            raise ReplayDivergence(f"no recorded output for {call_key}")
+            self._diverge(f"no recorded output for {call_key}")
+        rc = self.calls[call_key]
+        if isinstance(rc.output, dict) and rc.output.get("_truncated"):
+            self._diverge(f"recording for {call_key} was truncated; cannot replay faithfully")
         self.consumed.add(call_key)
         return self.calls[call_key]
 
@@ -101,7 +149,7 @@ class Recording:
         if call_key in self.forced or rc is None:
             self.live_keys.append(call_key)
             return None
-        if current_input is not None and stable_hash(safe_payload(current_input)) != stable_hash(rc.input):
+        if (current_input is not None and stable_hash(safe_payload(current_input)) != stable_hash(rc.input)) or                 (isinstance(rc.output, dict) and rc.output.get("_truncated")):
             self.live_keys.append(call_key)
             return None
         self.consumed.add(call_key)
@@ -156,7 +204,11 @@ class ToolExecutor:
         recording: Recording | None = None,
         default_timeout_s: float = 0.25,
         extra_tools: dict[str, Callable[..., Any]] | None = None,
+        noise: Any = None,
+        noise_key: str = "",
     ):
+        self.noise = noise
+        self.noise_key = noise_key
         self.tel = tel
         self.store = store
         self.interceptor = interceptor
@@ -224,9 +276,11 @@ class ToolExecutor:
                     raise_recorded(rc)
                 value = rc.output
             else:
-                ctx = CallContext(agent.trace_id, agent.agent_id, tool, call_key, args, sp, attempt)
+                ctx = CallContext(agent.trace_id, agent.agent_id, tool, call_key, dict(args), sp, attempt)  # copy: IR-002
 
                 async def run() -> Any:
+                    if self.noise is not None and attempt == 1:
+                        await self.noise.maybe_fail(self.noise_key, call_key, sp.span_id, sp.trace_id)
                     if self.interceptor is not None:
                         await self.interceptor.before_tool(ctx)
                         if ctx.args != args:
@@ -265,8 +319,10 @@ class ToolExecutor:
             raise ToolArgumentError("recipient and idempotency_key required")
         existing = self.store.get_side_effect(idempotency_key)
         if existing:
+            if (existing["request"] or {}).get("recipient") != recipient:
+                raise IdempotencyConflict(f"idempotency key {idempotency_key} reused with a different request")
             return {**(existing["result"] or {}), "deduplicated": True}
-        result = {"notification_id": f"ntf-{idempotency_key[-12:]}", "recipient": recipient, "created_at": utc_now_iso()}
+        result = {"notification_id": "ntf-" + hashlib.sha256(idempotency_key.encode()).hexdigest()[:16], "recipient": recipient, "created_at": utc_now_iso()}
         if not self.store.put_side_effect({"idempotency_key": idempotency_key, "trace_id": trace_id,
                                            "tool": "send_notification", "request": {"recipient": recipient,
                                                                                     "message": message[:500]},
@@ -279,9 +335,12 @@ class ToolExecutor:
         if not idempotency_key:
             raise ToolArgumentError("idempotency_key required")
         existing = self.store.get_side_effect(idempotency_key)
+        request = {"hotel_id": hotel_id, "nights": nights, "travelers": travelers}
         if existing:
+            if existing["request"] != request:  # IR-016: same key, different request
+                raise IdempotencyConflict(f"idempotency key {idempotency_key} reused with a different request")
             return {**(existing["result"] or {}), "deduplicated": True}
-        result = {"hold_id": f"hold-{idempotency_key[-12:]}", "hotel_id": hotel_id, "nights": nights, "travelers": travelers,
+        result = {"hold_id": "hold-" + hashlib.sha256(idempotency_key.encode()).hexdigest()[:16], "hotel_id": hotel_id, "nights": nights, "travelers": travelers,
                   "created_at": utc_now_iso()}
         created = self.store.put_side_effect(
             {"idempotency_key": idempotency_key, "trace_id": trace_id, "tool": "place_hold", "request":

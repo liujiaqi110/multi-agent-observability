@@ -191,6 +191,20 @@ replays = _Table(
     Column("created_at", String(40), nullable=False),
 )
 
+jobs = _Table(
+    "jobs",
+    metadata,
+    Column("id", String(36), primary_key=True),
+    Column("kind", String(32), nullable=False),
+    Column("params", JSON),
+    Column("status", String(16), nullable=False),  # queued | running | done | failed | interrupted
+    Column("attempts", Integer, nullable=False),
+    Column("result", JSON),
+    Column("error", Text),
+    Column("created_at", String(40), nullable=False),
+    Column("updated_at", String(40), nullable=False),
+)
+
 side_effects = _Table(
     "side_effects",
     metadata,

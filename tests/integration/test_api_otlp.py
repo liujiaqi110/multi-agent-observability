@@ -85,15 +85,15 @@ def test_custom_faults_and_validation_errors(client):
 def test_benchmark_job_and_gate(client):
     job = client.post("/api/benchmarks", json={"split": "dev", "seeds": [1], "limit": 24}).json()
     for _ in range(600):
-        jobs = {j["job_id"]: j for j in client.get("/api/benchmarks").json()["jobs"]}
-        if jobs[job["job_id"]]["status"] != "running":
+        j = client.get(f"/api/jobs/{job['job_id']}").json()
+        if j["status"] not in ("queued", "running"):
             break
         time.sleep(0.1)
-    j = jobs[job["job_id"]]
     assert j["status"] == "done", j
-    run = client.get(f"/api/benchmarks/{j['run_id']}").json()
+    run_id = j["result"]["run_id"]
+    run = client.get(f"/api/benchmarks/{run_id}").json()
     assert run["summary"]["n_records"] == 24
-    g = client.get("/api/gate", params={"baseline": j["run_id"], "candidate": j["run_id"]}).json()
+    g = client.get("/api/gate", params={"baseline": run_id, "candidate": run_id}).json()
     assert g["passed"] and g["claims"] == []
 
 

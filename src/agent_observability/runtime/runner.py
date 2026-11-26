@@ -31,6 +31,7 @@ class RunOptions:
     resume: dict[str, Any] | None = None
     run_id: str | None = None
     attributes: dict[str, Any] = field(default_factory=dict)
+    noise: Any = None  # EnvironmentNoise: unlabeled transient errors (robustness condition)
 
 
 @dataclass
@@ -52,9 +53,10 @@ async def run_task(tel: Telemetry, store: Store, task: TaskInput, opts: RunOptio
 
     spec = get_scenario(task.workflow)
     tools = ToolExecutor(tel, store, interceptor=opts.interceptor, recording=opts.recording,
-                         default_timeout_s=opts.config.tool_timeout_s, extra_tools=spec.tools)
+                         default_timeout_s=opts.config.tool_timeout_s, extra_tools=spec.tools,
+                         noise=opts.noise, noise_key=f"{task.task_id}:{opts.seed}")
     llm = LLMClient(tel, opts.provider, recording=opts.recording, seed=opts.seed if opts.seed is not None else 7,
-                    interceptor=opts.interceptor if opts.recording is None else None, prompts=spec.prompts)
+                    interceptor=opts.interceptor, prompts=spec.prompts)
     messenger = Messenger(tel, store, interceptor=opts.interceptor, recording=opts.recording)
     wf = ScenarioRun(tel, store, tools, llm, messenger, opts.config)
     mono0 = time.perf_counter_ns()
@@ -121,8 +123,10 @@ async def run_task(tel: Telemetry, store: Store, task: TaskInput, opts: RunOptio
                 output=safe_payload(to_jsonable(result)) if result else None,
                 error=err,
             )
-    tel.forget_trace(trace_id)
-    if opts.interceptor is not None and hasattr(opts.interceptor, "finalize"):
-        opts.interceptor.finalize(trace_id)
+            tel.forget_trace(trace_id)  # also on cancellation (IR-013)
+            if opts.noise is not None:
+                opts.noise.flush(trace_id)
+            if opts.interceptor is not None and hasattr(opts.interceptor, "finalize"):
+                opts.interceptor.finalize(trace_id)
     return RunResult(trace_id, result or FinalResult(outcome="failed", reason="cancelled"), status, duration,
                      opts.recording.unconsumed() if opts.recording else [])

@@ -84,7 +84,12 @@ def cmd_gate(args) -> int:
     if not b or not c:
         print("unknown benchmark run id", file=sys.stderr)
         return 2
-    res = compare_runs(b, c, load_gates())
+    from pathlib import Path
+
+    from .benchmark.gate import gates_hash
+    gp = Path(args.gates) if args.gates else None
+    gates = load_gates(gp) if gp else load_gates()
+    res = compare_runs(b, c, gates, expected_gates_hash=gates_hash(gp) if gp else None)
     _print(res)
     return 0 if res["passed"] else 1
 
@@ -162,6 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("gate")
     s.add_argument("--baseline", required=True)
     s.add_argument("--candidate", required=True)
+    s.add_argument("--gates", default=None, help="gates YAML (default experiments/gates.yaml; v2: experiments/gates_v2.yaml)")
     s.set_defaults(fn=cmd_gate)
     s = sub.add_parser("audit")
     s.set_defaults(fn=cmd_audit)

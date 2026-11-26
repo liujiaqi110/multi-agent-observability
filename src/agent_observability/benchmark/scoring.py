@@ -27,6 +27,7 @@ def score_attribution(att: dict[str, Any], gt_rows: list[dict[str, Any]], span_a
     for f in faults:
         for sid in f["injected_span_ids"]:
             fault_of[sid] = f["fault_id"]
+    strict = verdict == "fault"  # IR-012: a ranking only counts when the method actually claims a fault
     rank = None
     found_by_k: dict[int, set[str]] = defaultdict(set)
     for i, c in enumerate(cands, start=1):
@@ -44,12 +45,13 @@ def score_attribution(att: dict[str, Any], gt_rows: list[dict[str, Any]], span_a
         "n_roots": len(faults),
         "fault_types": sorted({f["fault_type"] for f in faults}),
         "verdict": verdict,
-        "rank": rank,
-        "top1": rank == 1,
-        "top3": rank is not None and rank <= 3,
-        "rr": (1.0 / rank) if rank else 0.0,
-        "recall_at_3": len(found_by_k[3]) / len(faults),
-        "agent_top1": top_agent in root_agents if top_agent else False,
+        "rank": rank if strict else None,
+        "rank_lenient": rank,
+        "top1": strict and rank == 1,
+        "top3": strict and rank is not None and rank <= 3,
+        "rr": (1.0 / rank) if (rank and strict) else 0.0,
+        "recall_at_3": (len(found_by_k[3]) / len(faults)) if strict else 0.0,
+        "agent_top1": bool(strict and top_agent and top_agent in root_agents),
         "unknown": verdict == "unknown",
         "missed_as_no_fault": verdict == "no_fault",
     }

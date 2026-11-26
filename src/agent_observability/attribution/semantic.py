@@ -27,7 +27,9 @@ from ..scenarios.base import Finding, find_numbers, grounded
 from ..utils import stable_hash
 from .methods import Attribution, Candidate, TraceData, _ancestors, _descendants, build_graph
 
-SEM_VERSION = "semantic-graph-v1"
+SEM_VERSION = "semantic-graph-v1.1"
+VALUE_KINDS = {"wrong_value_origin", "wrong_value_detected", "hop_alteration", "ungrounded", "omission",
+               "contract_violation_upstream"}
 BASE = {"wrong_value_origin": 1.0, "hop_alteration": 0.95, "ungrounded": 0.9, "omission": 0.9, "error_leaf": 0.9,
         "contract_violation_upstream": 0.8, "duplicate": 0.6, "wrong_value_detected": 0.85, "error_agent": 0.4}
 
@@ -126,21 +128,21 @@ def _facts(obj: Any) -> set[tuple[str, str]]:
     return out
 
 
-def hop_checks(d: TraceData, min_overlap: float = 0.6) -> list[Finding]:
+def hop_checks(d: TraceData) -> list[Finding]:
+    """For handoffs where the sender recorded its output first: every fact of that output must be in the
+    payload it sent (lost or altered facts => hop_alteration at the send span)."""
     by_id = {s["span_id"]: s for s in d.spans}
     out = []
     for s in d.spans:
         if s["span_kind"] != "message.send":
             continue
         agent = by_id.get(s["parent_span_id"] or "")
-        if not agent or agent.get("output") is None:
+        if not agent or agent.get("output") is None or not (s.get("attributes") or {}).get("sender_output_recorded"):
             continue
         a, p = _facts(agent["output"]), _facts(s.get("output"))
-        if not a:
-            continue
         kept = a & p
-        if len(kept) / len(a) < min_overlap or len(kept) == len(a):
-            continue  # not a forwarding hop, or forwarded intact
+        if not a or len(kept) == len(a):
+            continue  # forwarded intact
         lost = sorted(a - p)[:10]
         out.append(Finding("hop_alteration", s["span_id"], None, "payload", None, None,
                            f"{len(a) - len(kept)} fact(s) of the agent output not in the sent payload: {lost}"))
@@ -173,12 +175,14 @@ def semantic_graph(d: TraceData, cfg: SemanticConfig = SemanticConfig()) -> Attr
     g = build_graph(d) if cfg.deps else _tree(d)
     by_id = {s["span_id"]: s for s in d.spans}
     signals: dict[str, list[str]] = defaultdict(list)
+    kinds: dict[str, set[str]] = defaultdict(set)
     base: dict[str, float] = {}
 
     def add(sid: str, kind: str, label: str) -> None:
         if sid not in by_id:
             return
         signals[sid].append(label)
+        kinds[sid].add(kind)
         base[sid] = max(base.get(sid, 0.0), BASE[kind])
 
     findings = semantic_findings(d, cfg)
@@ -240,7 +244,13 @@ def semantic_graph(d: TraceData, cfg: SemanticConfig = SemanticConfig()) -> Attr
     cands = []
     universe = anomalous | symptoms
     for sid in anomalous:
-        propagated = bool(_ancestors(g, sid) & anomalous)
+        anc = _ancestors(g, sid) & anomalous
+        if kinds[sid] <= {"error_agent"}:
+            propagated = bool(anc)  # agent-level failures are explained by any anomalous dependency
+        else:
+            # IR-011: only *value* anomalies flow downstream; an unrelated error/duplicate upstream does not
+            # explain a local anomaly
+            propagated = any(kinds[a] & VALUE_KINDS for a in anc)
         coverage = len(_descendants(g, sid) & universe) / max(len(universe), 1)
         score = base[sid] * (0.2 if (propagated and cfg.suppression) else 1.0) + 0.1 * coverage
         s = by_id[sid]

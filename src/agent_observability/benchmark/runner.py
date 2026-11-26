@@ -30,7 +30,7 @@ from ..telemetry.core import Telemetry
 from ..utils import new_id, stable_hash
 from . import datasets
 from .scoring import aggregate, score_attribution
-from .stats import bootstrap_ci, percentile
+from .stats import bootstrap_ci, percentile, wilson_ci
 
 ATTRIBUTION_METHODS = ["graph", "earliest_error", "last_error"]
 
@@ -163,13 +163,13 @@ def summarize(records: list[dict[str, Any]], methods: list[str]) -> dict[str, An
         metrics[m] = {"category": vals[0]["category"] if vals else None, "n_applicable": len(decided),
                       "n_not_applicable": sum(1 for v in vals if v["verdict"] == "not_applicable"),
                       "n_inconclusive": sum(1 for v in vals if v["verdict"] == "inconclusive"),
-                      "pass_rate": bootstrap_ci(passes, seed=1)}
+                      "pass_rate": wilson_ci(passes)}
     attribution = {}
     for meth in methods:
         scores = [r["attribution"][meth] for r in records if meth in r["attribution"]]
         agg = aggregate(scores)
         faulty = [s for s in scores if s["has_fault"]]
-        agg["top1_ci"] = bootstrap_ci([1.0 if s["top1"] else 0.0 for s in faulty], seed=2)
+        agg["top1_ci"] = wilson_ci([1.0 if s["top1"] else 0.0 for s in faulty])
         agg["mrr_ci"] = bootstrap_ci([s["rr"] for s in faulty], seed=3)
         attribution[meth] = agg
     durs = [r["duration_ms"] for r in records]

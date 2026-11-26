@@ -43,9 +43,10 @@ ROLES = [SUPERVISOR, RESEARCHER, BUDGET, PLANNER, REVIEWER]
 
 
 class WorkflowFailure(RuntimeError):
-    def __init__(self, reason: str):
+    def __init__(self, reason: str, iterations: int = 0):
         super().__init__(reason)
         self.reason = reason
+        self.iterations = iterations
 
 
 @dataclass
@@ -115,9 +116,9 @@ class TravelWorkflow:
             try:
                 result = await self._supervise(sup, task, resume)
             except WorkflowFailure as wf:
-                result = FinalResult(outcome="failed", reason=wf.reason)
+                result = FinalResult(outcome="failed", reason=wf.reason, iterations=wf.iterations)
             except Exception as exc:  # any unhandled agent error still terminates the workflow explicitly
-                result = FinalResult(outcome="failed", reason=f"unhandled_agent_error:{type(exc).__name__}")
+                result = FinalResult(outcome="failed", reason=f"unhandled_agent_error:{type(exc).__name__}: {str(exc)[:200]}")
             sup.event("termination", outcome=result.outcome, reason=result.reason, iterations=result.iterations)
             sup.set_output(result)
             if result.outcome == "failed":
@@ -197,7 +198,7 @@ class TravelWorkflow:
             exclusions = sorted(set(exclusions) | set(review.exclude_ids))
             sup.event("decision", decision="revise", iteration=iteration, exclusions=exclusions,
                       reasons=[v.get("code") for v in review.violations + review.mismatches])
-        raise WorkflowFailure("max_iterations_exceeded")
+        raise WorkflowFailure("max_iterations_exceeded", iterations=self.cfg.max_iterations)
 
     # ----------------------------------------------------------------- roles
     async def _parse(self, sup: SpanHandle, task: TaskInput) -> Constraints:
@@ -304,7 +305,7 @@ class TravelWorkflow:
                     res = await estimate(picks)
                 except RETRYABLE as exc:
                     raise WorkflowFailure(f"budget_tool_failure:{type(exc).__name__}") from exc
-                if c.budget is not None and res.value["total"] > c.budget:
+                if c.budget is not None and res.value["total"] > c.budget and any(a.get("price", 0) > 0 for a in picks):
                     sp.event("decision", decision="downgrade", detail="drop paid attractions", total=res.value["total"])
                     adjustments.append("drop_paid_attractions")
                     picks = [a for a in picks if a.get("price", 0) == 0]

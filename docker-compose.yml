@@ -24,10 +24,12 @@ services:
       # ground truth is isolated in its own database
       MAO_GROUND_TRUTH_DB_URL: postgresql+psycopg://mao:${MAO_PG_PASSWORD:-mao-local-dev}@db:5432/mao_ground_truth
       MAO_MODEL_PROVIDER: ${MAO_MODEL_PROVIDER:-mock}
+      MAO_API_TOKEN: ${MAO_API_TOKEN:-}
+      MAO_RETENTION_DAYS: ${MAO_RETENTION_DAYS:-}
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       MAO_OLLAMA_BASE_URL: ${MAO_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"   # loopback only (IR-015); put a reverse proxy in front for remote access
     volumes:
       - runs:/app/experiments/runs
 

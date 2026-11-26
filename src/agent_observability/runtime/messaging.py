@@ -68,11 +68,16 @@ class Messenger:
             input={"receiver": receiver, "message_type": message_type},
             call_key=call_key,
             depends_on=depends_on or [],
-            attributes={"message_id": message_id, "receiver_agent_id": receiver, "correlation_id": correlation_id},
+            attributes={"message_id": message_id, "receiver_agent_id": receiver, "correlation_id": correlation_id,
+                        # instrumentation fact: the sender declared its output before this handoff
+                        "sender_output_recorded": bool(getattr(sender, "output_recorded", False))},
         ) as sp:
+            live = True
             if self.recording is not None:
+                n_live = len(self.recording.live_keys)
                 data = self.recording.decide_message(call_key, data)
-            elif self.interceptor is not None:
+                live = len(self.recording.live_keys) > n_live
+            if live and self.interceptor is not None:
                 data = self.interceptor.before_send(
                     SendContext(sender.trace_id, sender.agent_id, receiver, message_type, call_key, data, sp.span_id)
                 )

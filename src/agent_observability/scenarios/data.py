@@ -140,7 +140,7 @@ async def run(sr: ScenarioRun, task: TaskInput) -> FinalResult:
         try:
             return await _run(sr, sup, task)
         except WorkflowFailure as wf:
-            return FinalResult(outcome="failed", reason=wf.reason)
+            return FinalResult(outcome="failed", reason=wf.reason, iterations=wf.iterations)
 
 
 async def _run(sr: ScenarioRun, sup, task: TaskInput) -> FinalResult:
@@ -213,7 +213,7 @@ async def _run(sr: ScenarioRun, sup, task: TaskInput) -> FinalResult:
                                artifact={"value": rep["value"], "report": rep["report"]})
         sup.event("decision", decision="revise", iteration=iteration, problems=problems)
         back = sr.send(sup, "loader", "load_request", q, corr)
-    raise WorkflowFailure("max_iterations_exceeded")
+    raise WorkflowFailure("max_iterations_exceeded", iterations=sr.cfg.max_iterations)
 
 
 # ---------------------------------------------------------------- semantic + evaluation

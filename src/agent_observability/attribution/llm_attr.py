@@ -12,13 +12,16 @@ from ..providers.base import ModelProvider
 from ..runtime.llm import parse_json
 from .methods import Attribution, Candidate, TraceData
 
-VERSION = "llm-attr-v1"
+VERSION = "llm-attr-v2"  # v2: fault definition aligned with the benchmark (one revision on dev2)
 SYSTEM = (
     "You are a root-cause analyst for multi-agent system traces. Given spans (id, agent, operation, kind, status, "
     "error, inputs/outputs truncated) and events, identify the span where the FIRST real fault originated (not where "
     "it was detected or propagated). Faults may be tool errors, wrong data returned by tools, wrong or incomplete "
-    "model outputs, corrupted or lossy messages between agents, duplicated calls. If nothing looks wrong answer "
-    "no_fault; if you cannot tell, unknown. Reply ONLY JSON: {\"verdict\": \"fault\"|\"no_fault\"|\"unknown\", "
+    "model outputs, corrupted or lossy messages between agents, duplicated calls. Definition used for grading: "
+    "ANY tool error counts as a fault even if a retry later succeeded; business rules and conventions of the "
+    "system (how totals, nights or decisions are computed) are intended behaviour, not faults; a value is wrong "
+    "only if it contradicts the data it was derived from or an independent check in the trace. If nothing looks "
+    "wrong answer no_fault; if you cannot tell, unknown. Reply ONLY JSON: {\"verdict\": \"fault\"|\"no_fault\"|\"unknown\", "
     "\"root_spans\": [up to 3 span ids, most likely first], \"reason\": \"short\"}."
 )
 

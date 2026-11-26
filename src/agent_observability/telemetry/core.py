@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import itertools
 import json
+import logging
 import threading
 import time
 from collections import defaultdict
@@ -80,11 +81,13 @@ class SpanHandle:
         self.operation = operation
         self.kind = kind
         self.failed = False
+        self.output_recorded = False
         ctx = span.get_span_context()
         self.trace_id = hex_trace(ctx.trace_id)
         self.span_id = hex_span(ctx.span_id)
 
     def set_output(self, output: Any) -> None:
+        self.output_recorded = True
         self.otel.set_attribute(ATTR + "output_json", _dumps(output))
 
     def set_input(self, value: Any) -> None:
@@ -175,6 +178,7 @@ class Telemetry:
         self._seq: dict[str, itertools.count] = defaultdict(lambda: itertools.count(1))
         self._open: dict[str, dict[str, SpanHandle]] = defaultdict(dict)
         self._deps: dict[str, list[str]] = {}
+        self._trace_spans: dict[str, set[str]] = defaultdict(set)
 
     def next_sequence(self, trace_id: str) -> int:
         with self._seq_lock:
@@ -216,6 +220,7 @@ class Telemetry:
         if depends_on:
             handle.add_dependencies(depends_on)
         self._open[handle.trace_id][handle.span_id] = handle
+        self._trace_spans[handle.trace_id].add(handle.span_id)
         mono0 = time.perf_counter_ns()
         token = otel_context.attach(otel_trace.set_span_in_context(span))
         try:
@@ -251,6 +256,8 @@ class Telemetry:
         return len(leftovers)
 
     def forget_trace(self, trace_id: str) -> None:
+        for sid in self._trace_spans.pop(trace_id, set()):
+            self._deps.pop(sid, None)
         self._open.pop(trace_id, None)
         with self._seq_lock:
             self._seq.pop(trace_id, None)
@@ -396,8 +403,9 @@ class StoreSpanProcessor(SpanProcessor):
             row, evs = rows_from_readable(span)
             if self.store.insert_span(row, evs):
                 self.exported += 1
-        except Exception as exc:  # pragma: no cover - surfaced via failures list
+        except Exception as exc:  # surfaced via /api/health and logged (IR-014)
             self.failures.append(f"{type(exc).__name__}: {exc}")
+            logging.getLogger("agent_observability.telemetry").error("span persistence failed: %s", exc)
 
     def shutdown(self) -> None:
         return None

@@ -1,0 +1,27 @@
+# Regression gate thresholds for benchmark v2. FROZEN before the eval2 split was generated.
+# Pairing unit: independent task (seeds averaged).
+min_paired_samples: 100
+bootstrap_seed: 11
+n_boot: 2000
+metrics:
+  - metric: attribution.semantic_graph.top1
+    role: target
+    max_regression: 0.03
+  - metric: attribution.semantic_graph.rr
+    role: target
+    max_regression: 0.03
+  - metric: task_success
+    role: non_target
+    max_regression: 0.03
+  - metric: handoff_compliance
+    role: non_target
+    max_regression: 0.0
+  - metric: termination
+    role: non_target
+    max_regression: 0.0
+  - metric: retry_policy
+    role: info
+latency:
+  max_p95_ratio: 1.5
+cost:
+  max_ratio: 1.2
