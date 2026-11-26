@@ -78,7 +78,8 @@ async def semantic_with_cf(tel: Telemetry, store: Store, trace_id: str, provider
 async def run_v2(store: Store, gt: GroundTruthStore, tel: Telemetry, *, split: str, provider: ModelProvider,
                  seed: int = 1, name: str, with_cf: bool = True, limit: int | None = None,
                  config: RuntimeConfig | None = None, frozen: dict[str, Any] | None = None,
-                 progress: bool = True, noise_rate: float = 0.0) -> dict[str, Any]:
+                 progress: bool = True, noise_rate: float = 0.0,
+                 tenant_id: str = "default") -> dict[str, Any]:  # D-054
     config = config or RuntimeConfig()
     samples, faults = datasets_v2.load(split)
     samples = samples[: limit or None]
@@ -93,14 +94,15 @@ async def run_v2(store: Store, gt: GroundTruthStore, tel: Telemetry, *, split: s
                          session_id=run_id)
         noise = EnvironmentNoise(noise_rate, seed, gt) if noise_rate > 0 else None
         res = await run_task(tel, store, task, RunOptions(provider=provider, config=config, seed=seed, experiment_id=run_id,
-                                                         interceptor=inj, attributes={"split": split}, noise=noise))
+                                                         interceptor=inj, attributes={"split": split}, noise=noise,
+                                                         tenant_id=tenant_id))
         manifested = None
         if specs:
             twin = await run_task(tel, store, task, RunOptions(provider=provider, config=config, seed=seed,
                                                                experiment_id=f"{run_id}-twin",
                                                                attributes={"split": split, "twin": True},
                                                                noise=EnvironmentNoise(noise_rate, seed, None)
-                                                               if noise_rate > 0 else None))
+                                                               if noise_rate > 0 else None, tenant_id=tenant_id))
             tr, tw = store.get_trace(res.trace_id), store.get_trace(twin.trace_id)
             manifested = (_fingerprint(tr["output"]) != _fingerprint(tw["output"]) or
                           trajectory_signature(store, res.trace_id) != trajectory_signature(store, twin.trace_id))
@@ -149,7 +151,7 @@ async def run_v2(store: Store, gt: GroundTruthStore, tel: Telemetry, *, split: s
                       "gates_sha256": gates_hash(PROJECT_ROOT / "experiments" / "gates_v2.yaml"),
                       "benchmark_version": "v2", "evaluation_status": "provisional", "human_approved": False},
            "summary": {"n_records": len(records)}, "samples": records}
-    store.insert_benchmark_run(row)
+    store.insert_benchmark_run({**row, "tenant_id": tenant_id})
     out = PROJECT_ROOT / "experiments" / "runs"
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{run_id}.json").write_text(json.dumps(row, indent=1, default=str), encoding="utf-8", newline="\n")

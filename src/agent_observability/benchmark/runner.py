@@ -86,6 +86,7 @@ async def run_benchmark(
     limit: int | None = None,
     gates_hash: str | None = None,
     progress: bool = False,
+    tenant_id: str = "default",  # D-054: traces and the run row belong to the submitting tenant
 ) -> dict[str, Any]:
     config = config or RuntimeConfig()
     samples = datasets.load_samples(split)[: limit or None]
@@ -103,7 +104,8 @@ async def run_benchmark(
             t0 = time.perf_counter()
             res = await run_task(tel, store, task, RunOptions(provider=provider, config=config, seed=seed,
                                                              experiment_id=run_id, interceptor=inj,
-                                                             attributes={"sample_id": s["sample_id"], "split": split}))
+                                                             attributes={"sample_id": s["sample_id"], "split": split},
+                                                             tenant_id=tenant_id))
             wall = (time.perf_counter() - t0) * 1000
             ev = await evaluate_trace(store, res.trace_id, s["expected"], judges=list(judges))
             spans = store.get_spans(res.trace_id)
@@ -146,7 +148,7 @@ async def run_benchmark(
            "evaluation_status": "provisional", "human_approved": False}
     row = {"id": run_id, "name": name, "split": split, "dataset_version": datasets.dataset_version(split),
            "git_sha": git_sha(), "config": cfg, "summary": summary, "samples": records}
-    store.insert_benchmark_run(row)
+    store.insert_benchmark_run({**row, "tenant_id": tenant_id})
     out = PROJECT_ROOT / "experiments" / "runs"
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{run_id}.json").write_text(json.dumps(row, indent=1, default=str), encoding="utf-8", newline="\n")

@@ -98,6 +98,12 @@ def _symptoms(store: Store, trace_id: str) -> dict[str, Any]:
     }
 
 
+def _owner(src: dict[str, Any]) -> dict[str, Any]:
+    """D-054: a replay belongs to the source trace's tenant/project (it used to be written to tenant 'default';
+    PostgreSQL RLS refused the row, so replay failed with a 500 in production)."""
+    return {"tenant_id": src.get("tenant_id") or "default", "project_id": src.get("project_id")}
+
+
 async def recorded_replay(tel: Telemetry, store: Store, trace_id: str) -> dict[str, Any]:
     src = store.get_trace(trace_id)
     if src is None:
@@ -106,7 +112,7 @@ async def recorded_replay(tel: Telemetry, store: Store, trace_id: str) -> dict[s
     side_effects_before = store.count_side_effects()
     res = await run_task(tel, store, _task_of(src), RunOptions(
         provider=NoModelProvider(), config=_cfg_of(src), seed=src.get("seed"), recording=rec,
-        replay_of=trace_id, replay_mode="recorded"))
+        replay_of=trace_id, replay_mode="recorded", **_owner(src)))
     new = store.get_trace(res.trace_id) or {}
     result = {
         "mode": "recorded", "source_trace_id": trace_id, "new_trace_id": res.trace_id,
@@ -143,7 +149,7 @@ async def reexecute(tel: Telemetry, store: Store, trace_id: str, provider: Model
     side_effects_before = store.count_side_effects()
     res = await run_task(tel, store, _task_of(src), RunOptions(
         provider=provider, config=_cfg_of(src), seed=src.get("seed"), replay_of=trace_id,
-        replay_mode="reexecute" + ("_from_checkpoint" if resume else ""), resume=resume))
+        replay_mode="reexecute" + ("_from_checkpoint" if resume else ""), resume=resume, **_owner(src)))
     new = store.get_trace(res.trace_id) or {}
     hold = (new.get("output") or {}).get("hold") or {}
     result = {
@@ -180,7 +186,7 @@ async def counterfactual(tel: Telemetry, store: Store, trace_id: str, span_id: s
     rec = Recording.from_spans(spans, mode="counterfactual", forced={target["call_key"]})
     res = await run_task(tel, store, _task_of(src), RunOptions(
         provider=provider, config=_cfg_of(src), seed=src.get("seed"), recording=rec, replay_of=trace_id,
-        replay_mode="counterfactual", interceptor=environment))
+        replay_mode="counterfactual", interceptor=environment, **_owner(src)))
     before, after = _symptoms(store, trace_id), _symptoms(store, res.trace_id)
     improved = _symptom_total(after) < _symptom_total(before) or (
         before["status"] == "failed" and after["status"] != "failed")

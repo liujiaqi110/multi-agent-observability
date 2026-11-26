@@ -1,0 +1,164 @@
+ Image mao-bringup-migrate Building 
+ Image mao-bringup-api Building 
+ Image mao-bringup-worker Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.36kB 0.1s done
+#1 DONE 0.1s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.46kB 0.0s done
+#2 DONE 0.1s
+
+#3 [migrate internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.2s
+
+#4 [worker internal] load metadata for docker.io/library/node:22-alpine
+#4 DONE 0.2s
+
+#5 [worker internal] load .dockerignore
+#5 transferring context: 242B 0.0s done
+#5 DONE 0.1s
+
+#6 [api internal] load build context
+#6 DONE 0.0s
+
+#7 [api web 1/7] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#7 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#7 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a 0.2s done
+#7 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a 0.2s done
+#7 DONE 0.2s
+
+#8 [api app  1/10] FROM docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
+#8 resolve docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b 0.2s done
+#8 DONE 0.2s
+
+#6 [migrate internal] load build context
+#6 transferring context: 10.32kB 0.1s done
+#6 transferring context: 10.32kB 0.1s done
+#6 DONE 0.1s
+
+#9 [api web 2/7] WORKDIR /web
+#9 CACHED
+
+#10 [api app  8/10] COPY configs ./configs
+#10 CACHED
+
+#11 [api app  6/10] COPY datasets ./datasets
+#11 CACHED
+
+#12 [api app  5/10] RUN pip install -e .
+#12 CACHED
+
+#13 [api app  9/10] COPY --from=web /web/dist ./frontend/dist
+#13 CACHED
+
+#14 [api web 6/7] COPY frontend/ ./
+#14 CACHED
+
+#15 [api web 5/7] RUN pnpm install --frozen-lockfile
+#15 CACHED
+
+#16 [api web 3/7] RUN corepack enable
+#16 CACHED
+
+#17 [api app  7/10] COPY experiments/gates.yaml ./experiments/gates.yaml
+#17 CACHED
+
+#18 [api app  2/10] WORKDIR /app
+#18 CACHED
+
+#19 [api app  4/10] COPY src ./src
+#19 CACHED
+
+#20 [api web 7/7] RUN pnpm run build
+#20 CACHED
+
+#21 [api web 4/7] COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
+#21 CACHED
+
+#22 [api app  3/10] COPY pyproject.toml README.md ./
+#22 CACHED
+
+#23 [api app 10/10] RUN useradd -m mao && mkdir -p /app/data /app/experiments/runs && chown -R mao /app
+#23 CACHED
+
+#24 [migrate] exporting to image
+#24 exporting layers
+#24 exporting layers 0.0s done
+#24 exporting manifest sha256:d9dd4d86f80935282c1f8d48d88473363b6159967756451bfa11de020d005f95
+#24 exporting manifest sha256:d9dd4d86f80935282c1f8d48d88473363b6159967756451bfa11de020d005f95 0.2s done
+#24 exporting config sha256:5c058a1a08e234b88a9cac76be103bb3bb2a6916c51fd87ccd1f039ab5dcc054
+#24 exporting config sha256:5c058a1a08e234b88a9cac76be103bb3bb2a6916c51fd87ccd1f039ab5dcc054 0.2s done
+#24 exporting attestation manifest sha256:857895b4059675d55e327d172fe901ef7a9dd25d2a5d09ba213155d22113cb7a
+#24 exporting attestation manifest sha256:857895b4059675d55e327d172fe901ef7a9dd25d2a5d09ba213155d22113cb7a 0.4s done
+#24 exporting manifest list sha256:20be1ee44a9c317bbc215683c53beb76d5640c6c561be8ec0b819762ef855534
+#24 exporting manifest list sha256:20be1ee44a9c317bbc215683c53beb76d5640c6c561be8ec0b819762ef855534 0.2s done
+#24 naming to docker.io/library/mao-bringup-migrate:latest 0.0s done
+#24 unpacking to docker.io/library/mao-bringup-migrate:latest
+#24 unpacking to docker.io/library/mao-bringup-migrate:latest 0.1s done
+#24 ...
+
+#25 [worker] exporting to image
+#25 exporting layers 0.0s done
+#25 exporting manifest sha256:a04318c1d8351142684ddadf65eb168a78d3f3ac1dc0300976a98d8b775b18c0 0.2s done
+#25 exporting config sha256:8b6ca1717aa6ae898deed62f4e1835f3db7ba2e61de12fd66d0ae18389ada0de 0.2s done
+#25 exporting attestation manifest sha256:5e88f24e9799c56ca4db96698e3db8954769a0860e67f774d4da7ea2f2b7622a 0.4s done
+#25 exporting manifest list sha256:10464698d96d0ee0a805f4a4d5c0d696702c21ecc3864bf9a6e2df0796e7d51c 0.2s done
+#25 naming to docker.io/library/mao-bringup-worker:latest 0.0s done
+#25 unpacking to docker.io/library/mao-bringup-worker:latest 0.1s done
+#25 DONE 1.7s
+
+#26 [api] exporting to image
+#26 exporting layers 0.0s done
+#26 exporting manifest sha256:fbcfa0098a3bb7c9f1c14fa8599c4c6e73cf8e2918288cb67f12d414d18d345c 0.2s done
+#26 exporting config sha256:8f4d16bf0a16813204874b0ffed661ccff4b4811681db71818c58ecf9629a762 0.2s done
+#26 exporting attestation manifest sha256:8c047d39abc65ae864af008bb3969d01d6ff18577044c83848f728d90fc1a958 0.4s done
+#26 exporting manifest list sha256:137460d7b32d7d7a167bd34c9a6cac50f324dc5279522011e1fa87bc6339a333 0.2s done
+#26 naming to docker.io/library/mao-bringup-api:latest 0.1s done
+#26 unpacking to docker.io/library/mao-bringup-api:latest 0.1s done
+#26 DONE 1.7s
+
+#24 [migrate] exporting to image
+#24 DONE 1.7s
+
+#27 [api] resolving provenance for metadata file
+#27 DONE 0.5s
+
+#28 [worker] resolving provenance for metadata file
+#28 DONE 0.4s
+
+#29 [migrate] resolving provenance for metadata file
+#29 DONE 0.1s
+ Image mao-bringup-migrate Built 
+ Image mao-bringup-api Built 
+ Image mao-bringup-worker Built 
+ Network mao-bringup_default Creating 
+ Network mao-bringup_default Created 
+ Volume mao-bringup_pgdata Creating 
+ Volume mao-bringup_pgdata Created 
+ Container mao-bringup-db-1 Creating 
+ Container mao-bringup-db-1 Created 
+ Container mao-bringup-migrate-1 Creating 
+ Container mao-bringup-migrate-1 Created 
+ Container mao-bringup-worker-2 Creating 
+ Container mao-bringup-worker-1 Creating 
+ Container mao-bringup-api-1 Creating 
+ Container mao-bringup-worker-2 Created 
+ Container mao-bringup-api-1 Created 
+ Container mao-bringup-worker-1 Created 
+ Container mao-bringup-db-1 Starting 
+ Container mao-bringup-db-1 Started 
+ Container mao-bringup-db-1 Waiting 
+ Container mao-bringup-db-1 Healthy 
+ Container mao-bringup-migrate-1 Starting 
+ Container mao-bringup-migrate-1 Started 
+ Container mao-bringup-migrate-1 Waiting 
+ Container mao-bringup-migrate-1 Waiting 
+ Container mao-bringup-migrate-1 Exited 
+ Container mao-bringup-api-1 Starting 
+ Container mao-bringup-migrate-1 Exited 
+ Container mao-bringup-worker-2 Starting 
+ Container mao-bringup-api-1 Started 
+ Container mao-bringup-worker-2 Started 
+ Container mao-bringup-worker-1 Starting 
+ Container mao-bringup-worker-1 Started 

@@ -72,12 +72,13 @@ def make_handlers(ctx: AppContext) -> dict[str, Any]:
 
             row = await run_v2(ctx.store, ctx.gt_store, ctx.tel, split=p["split"], provider=provider,
                                seed=(p.get("seeds") or [1])[0], name=p.get("name") or f"ui-{p['split']}",
-                               with_cf=p.get("counterfactual", False), limit=p.get("limit"), progress=False)
+                               with_cf=p.get("counterfactual", False), limit=p.get("limit"), progress=False,
+                               tenant_id=item.tenant_key)
         else:
             row = await run_benchmark(ctx.store, ctx.gt_store, ctx.tel, split=p["split"], provider=provider,
                                       seeds=p["seeds"], name=p.get("name") or f"ui-{p['split']}-{provider.name}",
                                       with_counterfactual=p.get("counterfactual", False), limit=p.get("limit"),
-                                      gates_hash=gates_hash())
+                                      gates_hash=gates_hash(), tenant_id=item.tenant_key)
         ctx.store.set_benchmark_tenant(row["id"], item.tenant_key)
         return {"run_id": row["id"]}
 

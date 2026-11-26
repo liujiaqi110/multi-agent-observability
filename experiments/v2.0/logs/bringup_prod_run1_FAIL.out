@@ -1,0 +1,75 @@
+[PASS] readiness (unauthenticated probe) at migration head: {'ready': True, 'draining': False, 'db': 'ok', 'migrations': {'current': 6, 'head': 6, 'at_head': True}}
+[PASS] unauthenticated API call refused: 401
+[PASS] garbage token refused: 401
+[PASS] bootstrap admin is platform_admin: ['platform_admin']
+[PASS] tenant operator token bound to its tenant only: {'id': 'sa-4380e564bb184aec', 'kind': 'service_account', 'tenant_id': 'acme-e5e96a', 'roles': ['operator'], 'permissions': ['attribution:run', 'benchmark:read',
+[PASS] tenant admin cannot create tenants: 403
+[PASS] SDK export accepted (acme-e5e96a): {'exported': 2, 'failed_batches': 0, 'failed_spans': 0}
+[PASS] SDK export accepted (beta-e5e96a): {'exported': 2, 'failed_batches': 0, 'failed_spans': 0}
+[PASS] tenant acme-e5e96a sees its external traces: {'n': 3, 'frameworks': ['langgraph']}
+[PASS] tenant beta-e5e96a sees its external traces: {'n': 3, 'frameworks': ['openai-agents']}
+[PASS] queued platform task executed by a worker: succeeded
+[PASS] evaluation of the run trace: {'outcome': {'task_success': {'verdict': 'not_applicable', 'score': None}, 'constraint_satisfaction': {'verdict': 'pass', 'score': 1.0}, 'factual_correctness': 
+[PASS] rule evaluation of an external trace: {'outcome': {'task_success': {'verdict': 'not_applicable', 'score': None}}, 'trajectory': {'error_free_execution': {'verdict': 'pass', 'score': 1.0}, 'handoff_c
+[FAIL] recorded (sandbox) replay: 500
+Traceback (most recent call last):
+  File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpx\_transports\default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpx\_transports\default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpcore\_sync\connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpcore\_sync\connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpcore\_sync\connection.py", line 103, in handle_request
+    return self._connection.handle_request(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpcore\_sync\http11.py", line 136, in handle_request
+    raise exc
+  File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpcore\_sync\http11.py", line 106, in handle_request
+    ) = self._receive_response_headers(**kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpcore\_sync\http11.py", line 177, in _receive_response_headers
+    event = self._receive_event(timeout=timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpcore\_sync\http11.py", line 231, in _receive_event
+    raise RemoteProtocolError(msg)
+httpcore.RemoteProtocolError: Server disconnected without sending a response.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "E:\AI\mao-v13\experiments\v2.0\bringup.py", line 232, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "E:\AI\mao-v13\experiments\v2.0\bringup.py", line 159, in main
+    rx = c.post(f"/api/traces/{run_trace}/replay", json={"mode": "reexecute"}, headers=hdr(T[ta]["evaluator"]))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpx\_client.py", line 1144, in post
+    return self.request(
+           ^^^^^^^^^^^^^
+  File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpx\_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpx\_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpx\_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpx\_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpx\_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpx\_transports\default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpx\_transports\default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.RemoteProtocolError: Server disconnected without sending a response.
