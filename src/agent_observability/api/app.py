@@ -11,10 +11,11 @@ from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.exc import TimeoutError as PoolTimeout
 from starlette.concurrency import run_in_threadpool
 
@@ -105,6 +106,26 @@ class BlindLabelIn(BaseModel):
     rationale: str = Field(default="", max_length=4000)
 
 
+PAYLOAD_MAX_DEPTH, PAYLOAD_MAX_NODES = 32, 20_000
+
+
+def json_shape_problem(obj: Any, *, max_depth: int, max_nodes: int) -> str | None:
+    """Iterative (no recursion) depth / size check of a parsed JSON value."""
+    stack, nodes = [(obj, 1)], 0
+    while stack:
+        cur, depth = stack.pop()
+        nodes += 1
+        if depth > max_depth:
+            return f"payload nested deeper than {max_depth} levels"
+        if nodes > max_nodes:
+            return f"payload has more than {max_nodes} values"
+        if isinstance(cur, dict):
+            stack.extend((x, depth + 1) for x in cur.values())
+        elif isinstance(cur, list):
+            stack.extend((x, depth + 1) for x in cur)
+    return None
+
+
 class WorkIn(BaseModel):
     kind: str
     payload: dict[str, Any] = Field(default_factory=dict)
@@ -112,6 +133,16 @@ class WorkIn(BaseModel):
     max_attempts: int = Field(default=3, ge=1, le=20)
     idempotency_key: str | None = Field(default=None, max_length=200)
     deadline_s: float | None = Field(default=None, gt=0, le=7 * 86400)
+
+    @field_validator("payload")
+    @classmethod
+    def _bounded_shape(cls, v: dict[str, Any]) -> dict[str, Any]:
+        # D-052: an explicit limit instead of relying on the JSON parser's recursion limit, which differs between
+        # platforms / Python builds (a 3000-level payload was rejected on Windows and ACCEPTED on Linux)
+        problem = json_shape_problem(v, max_depth=PAYLOAD_MAX_DEPTH, max_nodes=PAYLOAD_MAX_NODES)
+        if problem:
+            raise ValueError(problem)
+        return v
 
 
 class RequeueIn(BaseModel):
@@ -267,6 +298,15 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
     @app.exception_handler(PoolTimeout)
     async def _pool_timeout(request: Request, exc: PoolTimeout):
         return _busy()
+
+    @app.exception_handler(RequestValidationError)
+    async def _validation_error(request: Request, exc: RequestValidationError):
+        # D-052: never echo the submitted input back (FastAPI's default includes it: information exposure, and
+        # serialising a deeply nested input recursed until it failed with a 500)
+        errs = [{"type": str(e.get("type", ""))[:64], "loc": [str(x)[:64] for x in e.get("loc", ())][:8],
+                 "msg": str(e.get("msg", ""))[:300]} for e in exc.errors()[:20]]
+        return JSONResponse({"error": {"code": "validation_error", "message": "request validation failed"},
+                             "detail": errs}, status_code=422)
 
     # ------------------------------------------------------------- authentication
     def resolve(request: Request) -> Principal | None:

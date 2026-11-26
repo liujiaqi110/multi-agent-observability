@@ -262,25 +262,35 @@ class QueueStore:
 
     # ------------------------------------------------------------------ control plane
     def cancel(self, item_id: str, actor: str) -> str:
-        with self.engine.begin() as c:
-            r = c.execute(select(s.work_items).where(s.work_items.c.id == item_id)).first()
-            if r is None:
-                raise QueueError(f"unknown item {item_id}")
-            r = dict(r._mapping)
-            if r["status"] in ("queued", "retry_wait"):
-                res = c.execute(update(s.work_items).where(and_(s.work_items.c.id == item_id,
-                                                                s.work_items.c.version == r["version"])).values(
-                    status="cancelled", version=r["version"] + 1, error_code="cancelled", updated_at=utc_now_iso()))
+        """Cancel a queued item, or request cancellation of a running one.
+
+        D-053: the former read-then-CAS-on-version raised "concurrent change" whenever a claim or a heartbeat bumped
+        the version in between (seen as HTTP 409 for 13 of 3200 API cancels and as a flaky test on Linux). Each step is
+        now one conditional UPDATE on the *status* (heartbeats do not change it); if the status moved between steps
+        (e.g. queued -> running) the next round sees the new state. Bounded: 5 rounds."""
+        for _ in range(5):
+            with self.engine.begin() as c:
+                w = s.work_items.c
+                for frm in ("queued", "retry_wait"):
+                    res = c.execute(update(s.work_items).where(and_(w.id == item_id, w.status == frm))
+                                    .values(status="cancelled", version=w.version + 1, error_code="cancelled",
+                                            updated_at=utc_now_iso()))
+                    if res.rowcount == 1:
+                        r = c.execute(select(w.fencing_token).where(w.id == item_id)).first()
+                        self._event(c, item_id, frm, "cancelled", r[0] if r else None, actor, "cancelled before run")
+                        return "cancelled"
+                res = c.execute(update(s.work_items).where(and_(w.id == item_id, w.status == "running"))
+                                .values(cancel_requested=True, updated_at=utc_now_iso()))
                 if res.rowcount == 1:
-                    self._event(c, item_id, r["status"], "cancelled", r["fencing_token"], actor, "cancelled before run")
-                    return "cancelled"
-                raise InvalidTransition("concurrent change; retry")
-            if r["status"] == "running":
-                c.execute(update(s.work_items).where(s.work_items.c.id == item_id).values(
-                    cancel_requested=True, updated_at=utc_now_iso()))
-                self._event(c, item_id, "running", "running", r["fencing_token"], actor, "cancel requested")
-                return "cancel_requested"
-            raise InvalidTransition(f"cannot cancel an item in state {r['status']}")
+                    r = c.execute(select(w.fencing_token).where(w.id == item_id)).first()
+                    self._event(c, item_id, "running", "running", r[0] if r else None, actor, "cancel requested")
+                    return "cancel_requested"
+                r = c.execute(select(w.status).where(w.id == item_id)).first()
+                if r is None:
+                    raise QueueError(f"unknown item {item_id}")
+                if r[0] not in ("queued", "retry_wait", "running"):
+                    raise InvalidTransition(f"cannot cancel an item in state {r[0]}")
+        raise InvalidTransition("item state kept changing; retry")
 
     def requeue_dead_letter(self, item_id: str, actor: str, reason: str) -> None:
         """Manual, audited replay of a dead-lettered item (e.g. after verifying an unknown side effect)."""

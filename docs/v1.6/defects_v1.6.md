@@ -50,3 +50,19 @@ single 20-span OTLP batch ≈ 1000 ms → 400 ms → 135 ms (idle).
 3. Three `BaseHTTPMiddleware` layers per request (measurable overhead); a pure ASGI rewrite.
 4. Docker Desktop (WSL2) adds ≈ 1.6 ms per DB round trip and ≈ 4 ms per fsync; a Linux host would be the real
    reference profile. Not measured.
+
+## Found by the local Linux CI replica (test image on Linux/WSL2, Python 3.12.16)
+Remote CI (GitHub Actions) is **NOT RUN** (no push authorised); the replica runs the same lint/test steps in the
+`test` image. Runs kept: `logs/ci_replica_linux.txt`, `_full.txt`, `_run2.txt`, `_run3.txt`, `_run4.txt`.
+
+| ID | Found by | Defect | Fix | Evidence |
+|---|---|---|---|---|
+| D-049 | backup drill run 1 | drill sent `CREATE ROLE; CREATE DATABASE` in one `psql -c` (CREATE DATABASE cannot run in its implicit transaction) and did not check the exit code | one statement per call, every step asserted; run 1 kept as FAIL | backup_restore.md |
+| D-050 | fault drills | abandoned attempts after a lease takeover left traces `running` forever and were indistinguishable | `work_attempt` / `fencing_token` trace attributes; reaper marks the expired attempt's running trace `abandoned` | tests/unit/test_abandoned_attempts.py + mutation |
+| D-051 | review while building the CI replica | the production image installed `.[dev]` and the test suite (pytest, ruff, bandit, playwright) | `app` stage runtime-only, separate `test` stage; compose pins `target: app`; CI asserts `import pytest` fails in the production image; image 695 → 343 MB | logs/ci_replica_image_job.txt |
+| D-052 | Linux replica run 1 | a 3000-level JSON payload was rejected on Windows but **accepted** on Linux (protection relied on the parser's recursion limit); after an explicit limit, FastAPI's default 422 **echoed the input back** and serialising it failed with a 500 | explicit iterative depth (32) / size (20 000) check on work payloads; validation errors return type/loc/msg only, never the input | tests/security/test_payload_shape.py + mutation |
+| D-053 | Linux replica run 3 (flaky test) | cancel read the item, then CAS-updated on `version`; a concurrent claim or heartbeat made it fail with "concurrent change" (also the 13 HTTP 409s among 3200 API cancels after the soak) | conditional updates on status (heartbeats do not change it), bounded retry, correct source state in the event | tests/integration/test_cancel_races.py (old code fails 3/3) |
+
+Final state of the replica (run 4 + lint fix): 253 passed, 2 skipped (langgraph not in the test image — CI installs
+it separately; Jaeger not running); Windows: 253 passed, 2 skipped; PostgreSQL suite 10 passed; ruff clean on all CI
+paths.

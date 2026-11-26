@@ -61,7 +61,9 @@ jobs:
     needs: [lint-test]
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t mao:ci .
+      - run: docker build --target app -t mao:ci .   # production stage only (D-051)
+      - name: production image carries no dev/test tooling (D-051)
+        run: "! docker run --rm --entrypoint python mao:ci -c 'import pytest'"
       - name: image runs as non-root and contains no .env / dumps
         run: |
           test "$(docker run --rm --entrypoint id mao:ci -u)" != "0"

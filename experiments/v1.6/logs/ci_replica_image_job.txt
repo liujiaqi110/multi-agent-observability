@@ -1,0 +1,7 @@
+build_app=0
+uid=1000
+env_or_dump_found_rc=1 (1 = none found)
+import_pytest_rc=1 (non-zero = absent)
+unsafe_prod_start_rc=1 (non-zero = refused)
+size=343MB
+old_prod_image_size=695MB

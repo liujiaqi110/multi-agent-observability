@@ -9,3 +9,7 @@ experiments/runs
 .ruff_cache
 *.db
 .env
+*.dump
+experiments/v1.6/backups
+experiments/**/*.db-shm
+experiments/**/*.db-wal
