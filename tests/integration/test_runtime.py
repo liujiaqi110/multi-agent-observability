@@ -210,3 +210,16 @@ async def test_budget_tool_failure_terminates_explicitly(ctx, mock, attempts):
     assert sum(e["event_type"] == "termination" for e in events) == 1
     ev = await evaluate_trace(ctx.store, res.trace_id, sample["expected"])
     assert {r["metric"]: r["verdict"] for r in ev["results"]}["termination"] == "pass"
+
+
+async def test_counterfactual_never_creates_side_effects(ctx, mock):
+    """Regression (D-008): a counterfactual that changes the chosen hotel must not place a real hold."""
+    sample = next(s for s in DEV if s["scenario_id"] == "corrupt_message")
+    res = await _run(ctx, mock, sample)
+    n = ctx.store.count_side_effects()
+    root = ctx.gt_store.get(res.trace_id)[0]["root_span_id"]
+    cf = await counterfactual(ctx.tel, ctx.store, res.trace_id, root, mock)
+    assert cf["symptoms_resolved"]
+    assert ctx.store.count_side_effects() == n
+    hold = (ctx.store.get_trace(cf["new_trace_id"])["output"] or {}).get("hold") or {}
+    assert hold.get("dry_run") is True

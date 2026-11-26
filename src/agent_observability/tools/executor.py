@@ -230,6 +230,9 @@ class ToolExecutor:
                     await asyncio.sleep(_latency_s(call_key))
                     fn = self.registry[tool]
                     if tool in SIDE_EFFECT_TOOLS:
+                        if self.recording is not None:
+                            # analysis replays (counterfactual) never perform external side effects
+                            return {"dry_run": True, "tool": tool, "request": dict(ctx.args)}
                         return fn(agent.trace_id, **ctx.args)
                     try:
                         return fn(**ctx.args)

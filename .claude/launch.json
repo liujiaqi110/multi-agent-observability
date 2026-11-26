@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mao",
+      "runtimeExecutable": "E:/AI/multi-agent-observability/.venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "agent_observability", "serve", "--port", "8000"],
+      "port": 8000
+    }
+  ]
+}
