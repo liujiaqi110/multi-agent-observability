@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hmac
+import time
 from collections import Counter, defaultdict
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -26,6 +27,7 @@ from ..evaluation.calibration import agreement_report
 from ..evaluation.engine import METRIC_RUBRICS, evaluate_trace, summarize
 from ..evaluation.judge import PlanQualityJudge
 from ..fault_injection.injector import FAULT_TYPES, FaultInjector, FaultSpec
+from ..observability.metrics import PlatformMetrics
 from ..providers import ProviderError, make_provider
 from ..queue.handlers import make_handlers
 from ..queue.store import IdempotencyMismatch, InvalidTransition, QueueError, QueueFull, QueueStore
@@ -221,6 +223,7 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
         verifier = OIDCVerifier(OIDCConfig(settings.oidc_issuer, settings.oidc_audience, settings.oidc_jwks_url))
     auth_configured = bool(settings.api_token) or settings.auth_mode in ("token", "oidc")
     otlp_limiter = TokenBucket(settings.otlp_rate_per_s, settings.otlp_burst)
+    metrics = PlatformMetrics()
 
     def migrate_legacy_jobs() -> list[str]:
         """v1.1 jobs left queued/running are moved into the durable queue (idempotent by legacy id)."""
@@ -298,7 +301,7 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
     async def security(request: Request, call_next):
         path = request.url.path
         rid = (request.headers.get("x-request-id") or new_id())[:64]
-        if not (path.startswith("/api/") or path.startswith("/v1/")) or path in PROBE_PATHS:
+        if not (path.startswith("/api/") or path.startswith("/v1/") or path == "/metrics") or path in PROBE_PATHS:
             resp = await call_next(request)
             resp.headers["x-request-id"] = rid
             return resp
@@ -312,6 +315,7 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
             auditlog.write(action="authenticate", result="deny", actor_id=None, actor_kind=None, tenant_id=None,
                            request_id=rid, object_type="path", object_id=path, status_code=401,
                            detail={"reason": why[:200]})
+            metrics.auth_denials.labels("unauthenticated").inc()
             return JSONResponse({"error": {"code": "unauthenticated", "message": "missing or invalid credentials"},
                                  "detail": "missing or invalid API token"}, status_code=401,
                                 headers={"x-request-id": rid})
@@ -343,6 +347,17 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
                                                "message": f"body {n} > {settings.max_request_bytes} bytes"}},
                                     status_code=413)
         return await call_next(request)
+
+    @app.middleware("http")
+    async def timing(request: Request, call_next):  # outermost: measures the full request incl. auth
+        t0 = time.perf_counter()
+        resp = await call_next(request)
+        route = getattr(request.scope.get("route"), "path", None) or ("spa" if not request.url.path.startswith(
+            ("/api/", "/v1/")) else "unmatched")
+        metrics.observe_request(request.method, route, resp.status_code, time.perf_counter() - t0)
+        if resp.status_code == 403:
+            metrics.auth_denials.labels("forbidden").inc()
+        return resp
 
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                        allow_methods=["*"], allow_headers=["*"])
@@ -399,6 +414,12 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
         draining = bool(getattr(app.state, "draining", False))
         ok = checks["db"] == "ok" and mig["at_head"] and not draining
         return JSONResponse({"ready": ok, "draining": draining, **checks}, status_code=200 if ok else 503)
+
+    @app.get("/metrics", include_in_schema=False)
+    def prometheus_metrics(request: Request) -> Response:
+        need(request, "metrics:read")
+        metrics.collect_db(ctx.store, ctx.tel)
+        return Response(metrics.render(), media_type="text/plain; version=0.0.4")
 
     @app.get("/api/whoami")
     def whoami(request: Request) -> dict[str, Any]:
@@ -843,6 +864,8 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
                 raise HTTPException(422, "unknown project for this tenant")
         try:
             res = ingest_otlp(ctx.store, body, tenant_id=write_tenant(p), project_id=project)
+            for k in ("inserted", "duplicates", "rejected"):
+                metrics.otlp_spans.labels(k).inc(res[k])
         except Exception as exc:  # malformed payload
             raise HTTPException(400, "invalid OTLP payload") from exc
         return Response(content=b"", media_type="application/x-protobuf",

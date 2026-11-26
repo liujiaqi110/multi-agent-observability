@@ -1,0 +1,30 @@
+# v1.6 SLO / load profile -- FROZEN before any load measurement (commit precedes experiments/v1.6/logs/load_*).
+profile: single-host-reference
+environment: >
+  Windows 11 workstation, Docker Desktop (WSL2 VM 32 vCPU / 15.2 GB), docker-compose.prod.yml:
+  1 API container (uvicorn, 1 process), 2 worker containers (--concurrency 2), PostgreSQL 16 single instance,
+  mock model provider (no LLM inference in the measured path).
+target_load_rps:            # open-loop arrival rates at 100 % load
+  list_traces: 20           # GET /api/traces?limit=20
+  get_work: 10              # GET /api/v2/work/{id}
+  enqueue_work: 5           # POST /api/v2/work (run_task, mock provider)
+  otlp_batch: 5             # POST /v1/traces, 20 spans per batch
+phases:                     # [name, seconds, load fraction]
+  - [warmup, 30, 0.5]
+  - [step_25, 60, 0.25]
+  - [step_50, 60, 0.5]
+  - [step_100, 120, 1.0]
+  - [step_150, 60, 1.5]
+  - [burst_300, 20, 3.0]
+  - [recovery_50, 60, 0.5]
+soak_minutes: 20            # target 168 h is NOT executed in this release; actual duration is reported
+slo:
+  control_plane_p95_ms: 200          # list_traces, get_work, enqueue_work at step_100
+  control_plane_5xx_rate: 0.001      # at step_100 and during soak
+  otlp_p95_ms: 500                   # recorded objective for ingest at step_100
+  trace_completeness: 0.999          # spans stored / spans accepted (x-mao-ingested) and enqueued tasks completed
+  overload_no_crash: true            # burst_300: process stays up; 429/backpressure allowed, 5xx rate < 1 %
+  recovery_p95_ms: 200               # recovery_50
+  p99_ms: record_only                # baseline, no threshold in v1.6
+  rpo_minutes: 5
+  rto_minutes: 60

@@ -11,7 +11,7 @@ PERMISSIONS = {
     "replay:reexecute",  # real re-execution / counterfactual (live model + tool calls): privileged, audited
     "benchmark:run", "benchmark:read", "queue:read", "queue:manage", "annotation:label", "annotation:manage",
     "token:manage", "member:manage", "audit:read", "retention:manage", "groundtruth:read", "tenant:manage",
-    "dataset:read", "leakage_audit:read",
+    "dataset:read", "leakage_audit:read", "metrics:read",
 }
 ROLES: dict[str, set[str]] = {
     "viewer": {"trace:read", "benchmark:read", "queue:read", "dataset:read"},
