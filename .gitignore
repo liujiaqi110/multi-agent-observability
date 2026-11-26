@@ -15,3 +15,4 @@ experiments/runs/
 .coverage
 experiments/*.log
 experiments/gate_*.json
+.claude/
