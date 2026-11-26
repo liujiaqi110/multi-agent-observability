@@ -1,0 +1,296 @@
+"""Persistence layer for traces, spans, events, messages and evaluation artefacts."""
+
+from __future__ import annotations
+
+import threading
+from collections.abc import Iterable
+from typing import Any
+
+from sqlalchemy import Engine, and_, case, create_engine, event, func, insert, select, update
+from sqlalchemy.exc import IntegrityError
+
+from ..utils import ns_to_iso, utc_now_iso
+from . import schema as s
+
+
+def make_engine(url: str) -> Engine:
+    kwargs: dict[str, Any] = {"future": True}
+    if url.startswith("sqlite"):
+        kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30}
+    engine = create_engine(url, **kwargs)
+    if url.startswith("sqlite"):
+
+        @event.listens_for(engine, "connect")
+        def _pragma(dbapi_conn, _rec):  # pragma: no cover - trivial
+            cur = dbapi_conn.cursor()
+            cur.execute("PRAGMA journal_mode=WAL")
+            cur.execute("PRAGMA foreign_keys=ON")
+            cur.execute("PRAGMA busy_timeout=30000")
+            cur.close()
+
+    return engine
+
+
+def _row(r) -> dict[str, Any]:
+    return dict(r._mapping)
+
+
+class Store:
+    """Thread-safe facade over the platform database."""
+
+    def __init__(self, url: str):
+        self.url = url
+        self.engine = make_engine(url)
+        s.metadata.create_all(self.engine)
+        self._lock = threading.Lock()
+        self.duplicate_span_exports = 0
+
+    # ------------------------------------------------------------------ traces
+    def create_trace(self, row: dict[str, Any]) -> None:
+        row = dict(row)
+        row.setdefault("started_at", ns_to_iso(row["start_ns"]))
+        with self.engine.begin() as c:
+            c.execute(insert(s.traces).values(**row))
+
+    def finish_trace(self, trace_id: str, **values: Any) -> None:
+        if "end_ns" in values and "ended_at" not in values:
+            values["ended_at"] = ns_to_iso(values["end_ns"])
+        with self.engine.begin() as c:
+            c.execute(update(s.traces).where(s.traces.c.trace_id == trace_id).values(**values))
+
+    def trace_exists(self, trace_id: str) -> bool:
+        with self.engine.connect() as c:
+            return c.execute(select(s.traces.c.trace_id).where(s.traces.c.trace_id == trace_id)).first() is not None
+
+    def get_trace(self, trace_id: str) -> dict[str, Any] | None:
+        with self.engine.connect() as c:
+            r = c.execute(select(s.traces).where(s.traces.c.trace_id == trace_id)).first()
+            return _row(r) if r else None
+
+    def list_traces(
+        self,
+        *,
+        status: str | None = None,
+        scenario_id: str | None = None,
+        experiment_id: str | None = None,
+        limit: int = 100,
+        offset: int = 0,
+    ) -> list[dict[str, Any]]:
+        q = select(s.traces).order_by(s.traces.c.start_ns.desc()).limit(limit).offset(offset)
+        conds = []
+        if status:
+            conds.append(s.traces.c.status == status)
+        if scenario_id:
+            conds.append(s.traces.c.scenario_id == scenario_id)
+        if experiment_id:
+            conds.append(s.traces.c.experiment_id == experiment_id)
+        if conds:
+            q = q.where(and_(*conds))
+        with self.engine.connect() as c:
+            return [_row(r) for r in c.execute(q)]
+
+    def count_traces(self) -> int:
+        with self.engine.connect() as c:
+            return int(c.execute(select(func.count()).select_from(s.traces)).scalar_one())
+
+    # ------------------------------------------------------------------- spans
+    def insert_span(self, row: dict[str, Any], events: Iterable[dict[str, Any]] = ()) -> bool:
+        """Insert a span and its events. Returns False (and counts) on duplicate export."""
+        with self._lock:
+            try:
+                with self.engine.begin() as c:
+                    c.execute(insert(s.spans).values(**row))
+                    evs = list(events)
+                    if evs:
+                        c.execute(insert(s.events), evs)
+                return True
+            except IntegrityError:
+                self.duplicate_span_exports += 1
+                return False
+
+    def get_spans(self, trace_id: str) -> list[dict[str, Any]]:
+        with self.engine.connect() as c:
+            q = select(s.spans).where(s.spans.c.trace_id == trace_id).order_by(s.spans.c.start_ns, s.spans.c.span_id)
+            return [_row(r) for r in c.execute(q)]
+
+    def get_events(self, trace_id: str) -> list[dict[str, Any]]:
+        with self.engine.connect() as c:
+            q = select(s.events).where(s.events.c.trace_id == trace_id).order_by(s.events.c.sequence)
+            return [_row(r) for r in c.execute(q)]
+
+    # ---------------------------------------------------------------- messages
+    def insert_message(self, row: dict[str, Any]) -> None:
+        with self.engine.begin() as c:
+            c.execute(insert(s.messages).values(**row))
+
+    def mark_message_received(self, message_id: str, receive_span_id: str, received_at: str) -> None:
+        with self.engine.begin() as c:
+            c.execute(
+                update(s.messages)
+                .where(s.messages.c.message_id == message_id)
+                .values(receive_span_id=receive_span_id, received_at=received_at)
+            )
+
+    def get_messages(self, trace_id: str) -> list[dict[str, Any]]:
+        with self.engine.connect() as c:
+            q = select(s.messages).where(s.messages.c.trace_id == trace_id).order_by(s.messages.c.sent_at)
+            return [_row(r) for r in c.execute(q)]
+
+    # ------------------------------------------------------------- checkpoints
+    def insert_checkpoint(self, row: dict[str, Any]) -> None:
+        with self.engine.begin() as c:
+            c.execute(insert(s.checkpoints).values(**row))
+
+    def get_checkpoints(self, trace_id: str) -> list[dict[str, Any]]:
+        with self.engine.connect() as c:
+            q = select(s.checkpoints).where(s.checkpoints.c.trace_id == trace_id).order_by(s.checkpoints.c.sequence)
+            return [_row(r) for r in c.execute(q)]
+
+    # ------------------------------------------------------------- evaluations
+    def insert_evaluations(self, rows: list[dict[str, Any]]) -> None:
+        if not rows:
+            return
+        with self.engine.begin() as c:
+            c.execute(insert(s.evaluations), rows)
+
+    def get_evaluations(self, trace_id: str, evaluation_run_id: str | None = None) -> list[dict[str, Any]]:
+        q = select(s.evaluations).where(s.evaluations.c.trace_id == trace_id)
+        if evaluation_run_id:
+            q = q.where(s.evaluations.c.evaluation_run_id == evaluation_run_id)
+        with self.engine.connect() as c:
+            return [_row(r) for r in c.execute(q.order_by(s.evaluations.c.id))]
+
+    def latest_evaluation_run(self, trace_id: str) -> str | None:
+        with self.engine.connect() as c:
+            r = c.execute(
+                select(s.evaluations.c.evaluation_run_id)
+                .where(s.evaluations.c.trace_id == trace_id)
+                .order_by(s.evaluations.c.id.desc())
+                .limit(1)
+            ).first()
+            return r[0] if r else None
+
+    def insert_annotation(self, row: dict[str, Any]) -> int:
+        row = {**row, "created_at": row.get("created_at") or utc_now_iso()}
+        with self.engine.begin() as c:
+            res = c.execute(insert(s.annotations).values(**row))
+            return int(res.inserted_primary_key[0])
+
+    def get_annotations(self, trace_id: str | None = None) -> list[dict[str, Any]]:
+        q = select(s.annotations)
+        if trace_id:
+            q = q.where(s.annotations.c.trace_id == trace_id)
+        with self.engine.connect() as c:
+            return [_row(r) for r in c.execute(q.order_by(s.annotations.c.id))]
+
+    # ------------------------------------------------------------ attributions
+    def insert_attribution(self, row: dict[str, Any]) -> int:
+        row = {**row, "created_at": row.get("created_at") or utc_now_iso()}
+        with self.engine.begin() as c:
+            res = c.execute(insert(s.attributions).values(**row))
+            return int(res.inserted_primary_key[0])
+
+    def get_attributions(self, trace_id: str) -> list[dict[str, Any]]:
+        with self.engine.connect() as c:
+            q = select(s.attributions).where(s.attributions.c.trace_id == trace_id).order_by(s.attributions.c.id)
+            return [_row(r) for r in c.execute(q)]
+
+    # ----------------------------------------------------------------- replays
+    def insert_replay(self, row: dict[str, Any]) -> None:
+        row = {**row, "created_at": row.get("created_at") or utc_now_iso()}
+        with self.engine.begin() as c:
+            c.execute(insert(s.replays).values(**row))
+
+    def get_replays(self, trace_id: str) -> list[dict[str, Any]]:
+        with self.engine.connect() as c:
+            q = select(s.replays).where(s.replays.c.source_trace_id == trace_id).order_by(s.replays.c.created_at)
+            return [_row(r) for r in c.execute(q)]
+
+    # ------------------------------------------------------------ side effects
+    def get_side_effect(self, key: str) -> dict[str, Any] | None:
+        with self.engine.connect() as c:
+            r = c.execute(select(s.side_effects).where(s.side_effects.c.idempotency_key == key)).first()
+            return _row(r) if r else None
+
+    def put_side_effect(self, row: dict[str, Any]) -> bool:
+        row = {**row, "created_at": row.get("created_at") or utc_now_iso()}
+        try:
+            with self.engine.begin() as c:
+                c.execute(insert(s.side_effects).values(**row))
+            return True
+        except IntegrityError:
+            return False
+
+    def count_side_effects(self) -> int:
+        with self.engine.connect() as c:
+            return int(c.execute(select(func.count()).select_from(s.side_effects)).scalar_one())
+
+    # --------------------------------------------------------------- benchmark
+    def insert_benchmark_run(self, row: dict[str, Any]) -> None:
+        row = {**row, "created_at": row.get("created_at") or utc_now_iso()}
+        with self.engine.begin() as c:
+            c.execute(insert(s.benchmark_runs).values(**row))
+
+    def get_benchmark_run(self, run_id: str) -> dict[str, Any] | None:
+        with self.engine.connect() as c:
+            r = c.execute(select(s.benchmark_runs).where(s.benchmark_runs.c.id == run_id)).first()
+            return _row(r) if r else None
+
+    def list_benchmark_runs(self) -> list[dict[str, Any]]:
+        cols = [c for c in s.benchmark_runs.c if c.name != "samples"]
+        with self.engine.connect() as c:
+            return [_row(r) for r in c.execute(select(*cols).order_by(s.benchmark_runs.c.created_at.desc()))]
+
+    # ------------------------------------------------------------------- stats
+    def agent_stats(self, trace_id: str | None = None, experiment_id: str | None = None) -> list[dict[str, Any]]:
+        sp = s.spans
+        q = select(
+            sp.c.agent_id,
+            sp.c.span_kind,
+            func.count().label("span_count"),
+            func.sum(case((sp.c.status == "error", 1), else_=0)).label("error_count"),
+            func.avg(sp.c.duration_ms).label("avg_duration_ms"),
+            func.max(sp.c.duration_ms).label("max_duration_ms"),
+            func.sum(sp.c.input_tokens).label("input_tokens"),
+            func.sum(sp.c.output_tokens).label("output_tokens"),
+            func.sum(sp.c.cost).label("cost"),
+            func.count(sp.c.cost).label("cost_known_spans"),
+            func.count(sp.c.input_tokens).label("token_known_spans"),
+        ).group_by(sp.c.agent_id, sp.c.span_kind)
+        if trace_id:
+            q = q.where(sp.c.trace_id == trace_id)
+        if experiment_id:
+            q = q.where(sp.c.trace_id.in_(select(s.traces.c.trace_id).where(s.traces.c.experiment_id == experiment_id)))
+        with self.engine.connect() as c:
+            return [_row(r) for r in c.execute(q)]
+
+    def trace_durations(self, limit: int = 1000) -> list[dict[str, Any]]:
+        t = s.traces
+        q = (
+            select(t.c.trace_id, t.c.scenario_id, t.c.status, t.c.outcome, t.c.duration_ms, t.c.provider)
+            .order_by(t.c.start_ns.desc())
+            .limit(limit)
+        )
+        with self.engine.connect() as c:
+            return [_row(r) for r in c.execute(q)]
+
+
+class GroundTruthStore:
+    """Separate store for fault-injection ground truth (never read by attribution code)."""
+
+    def __init__(self, url: str):
+        self.url = url
+        self.engine = make_engine(url)
+        s.gt_metadata.create_all(self.engine)
+
+    def insert(self, rows: list[dict[str, Any]]) -> None:
+        if not rows:
+            return
+        rows = [{**r, "created_at": r.get("created_at") or utc_now_iso()} for r in rows]
+        with self.engine.begin() as c:
+            c.execute(insert(s.ground_truth), rows)
+
+    def get(self, trace_id: str) -> list[dict[str, Any]]:
+        with self.engine.connect() as c:
+            q = select(s.ground_truth).where(s.ground_truth.c.trace_id == trace_id).order_by(s.ground_truth.c.id)
+            return [_row(r) for r in c.execute(q)]

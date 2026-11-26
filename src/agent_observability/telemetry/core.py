@@ -1,0 +1,412 @@
+"""Trace SDK built on the OpenTelemetry Python SDK.
+
+* Spans are real OTel spans (context propagation via contextvars => asyncio-safe).
+* Platform contract fields travel as ``mao.*`` span attributes; complex values are
+  JSON encoded so they survive OTLP export unchanged.
+* ``StoreSpanProcessor`` persists finished spans + events into the platform store.
+* Cross-agent propagation uses W3C ``traceparent`` carried in message envelopes and
+  span links (see ``runtime/messaging.py``).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import itertools
+import json
+import threading
+import time
+from collections import defaultdict
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
+from typing import Any
+
+from opentelemetry import context as otel_context
+from opentelemetry import trace as otel_trace
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.sdk.trace import ReadableSpan, SpanProcessor, TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor, SimpleSpanProcessor, SpanExporter
+from opentelemetry.trace import Link, SpanContext, SpanKind, Status, StatusCode, TraceFlags
+
+from ..storage.store import Store
+from ..utils import new_id, ns_to_iso, safe_payload
+
+ATTR = "mao."
+KIND_MAP = {
+    "agent": SpanKind.INTERNAL,
+    "tool": SpanKind.CLIENT,
+    "llm": SpanKind.CLIENT,
+    "message.send": SpanKind.PRODUCER,
+    "message.receive": SpanKind.CONSUMER,
+    "internal": SpanKind.INTERNAL,
+    "run": SpanKind.SERVER,
+}
+EVENT_TYPES = {
+    "agent.start",
+    "agent.end",
+    "handoff",
+    "tool.call",
+    "tool.result",
+    "retry",
+    "error",
+    "checkpoint",
+    "message.send",
+    "message.receive",
+    "validation.failed",
+    "fact.mismatch",
+    "termination",
+    "decision",
+}
+
+
+def hex_trace(tid: int) -> str:
+    return format(tid, "032x")
+
+
+def hex_span(sid: int) -> str:
+    return format(sid, "016x")
+
+
+def _dumps(obj: Any) -> str:
+    return json.dumps(safe_payload(obj), ensure_ascii=False, default=str)
+
+
+class SpanHandle:
+    """Wrapper exposing platform-level helpers over an OTel span."""
+
+    def __init__(self, tel: Telemetry, span: otel_trace.Span, agent_id: str, operation: str, kind: str):
+        self._tel = tel
+        self.otel = span
+        self.agent_id = agent_id
+        self.operation = operation
+        self.kind = kind
+        self.failed = False
+        ctx = span.get_span_context()
+        self.trace_id = hex_trace(ctx.trace_id)
+        self.span_id = hex_span(ctx.span_id)
+
+    def set_output(self, output: Any) -> None:
+        self.otel.set_attribute(ATTR + "output_json", _dumps(output))
+
+    def set_input(self, value: Any) -> None:
+        self.otel.set_attribute(ATTR + "input_json", _dumps(value))
+
+    def set_attr(self, key: str, value: Any) -> None:
+        if isinstance(value, (str, bool, int, float)):
+            self.otel.set_attribute(ATTR + key, value)
+        else:
+            self.otel.set_attribute(ATTR + key + "_json", _dumps(value))
+
+    def add_dependencies(self, span_ids: Sequence[str]) -> None:
+        current = list(self._tel._deps.get(self.span_id, []))
+        for sid in span_ids:
+            if sid and sid not in current and sid != self.span_id:
+                current.append(sid)
+        self._tel._deps[self.span_id] = current
+        self.otel.set_attribute(ATTR + "depends_on", current)
+
+    def set_usage(
+        self,
+        model: str | None,
+        input_tokens: int | None,
+        output_tokens: int | None,
+        cost: float | None,
+    ) -> None:
+        # Missing values are simply not set => persisted as NULL (never fabricated as 0).
+        if model:
+            self.otel.set_attribute(ATTR + "model", model)
+        if input_tokens is not None:
+            self.otel.set_attribute(ATTR + "input_tokens", int(input_tokens))
+        if output_tokens is not None:
+            self.otel.set_attribute(ATTR + "output_tokens", int(output_tokens))
+        if cost is not None:
+            self.otel.set_attribute(ATTR + "cost", float(cost))
+
+    def event(self, event_type: str, **attributes: Any) -> str:
+        if event_type not in EVENT_TYPES:
+            raise ValueError(f"unknown event type: {event_type}")
+        seq = self._tel.next_sequence(self.trace_id)
+        event_id = new_id()
+        self.otel.add_event(
+            event_type,
+            attributes={
+                ATTR + "event_id": event_id,
+                ATTR + "sequence": seq,
+                ATTR + "attrs_json": _dumps(attributes),
+            },
+        )
+        return event_id
+
+    def fail(self, error_type: str, message: str) -> None:
+        self.failed = True
+        self.otel.set_attribute(ATTR + "error_type", error_type)
+        self.otel.set_attribute(ATTR + "error_message", message[:2000])
+        self.otel.set_status(Status(StatusCode.ERROR, f"{error_type}: {message}"[:500]))
+        self.event("error", error_type=error_type, message=message[:2000])
+
+    def link_context(self) -> SpanContext:
+        return self.otel.get_span_context()
+
+
+class Telemetry:
+    """Owns a private TracerProvider (not the global one) so tests and runs are isolated."""
+
+    def __init__(
+        self,
+        store: Store,
+        *,
+        otlp_endpoint: str | None = None,
+        extra_exporters: Sequence[SpanExporter] = (),
+        service_name: str = "mao-runtime",
+    ):
+        self.store = store
+        self.provider = TracerProvider(resource=Resource.create({"service.name": service_name}))
+        self.store_processor = StoreSpanProcessor(store)
+        self.provider.add_span_processor(self.store_processor)
+        self._otlp_processor = None
+        if otlp_endpoint:
+            from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+
+            self._otlp_processor = BatchSpanProcessor(OTLPSpanExporter(endpoint=otlp_endpoint))
+            self.provider.add_span_processor(self._otlp_processor)
+        for exp in extra_exporters:
+            self.provider.add_span_processor(SimpleSpanProcessor(exp))
+        self.tracer = self.provider.get_tracer("agent_observability", "1.0.0")
+        self._seq_lock = threading.Lock()
+        self._seq: dict[str, itertools.count] = defaultdict(lambda: itertools.count(1))
+        self._open: dict[str, dict[str, SpanHandle]] = defaultdict(dict)
+        self._deps: dict[str, list[str]] = {}
+
+    def next_sequence(self, trace_id: str) -> int:
+        with self._seq_lock:
+            return next(self._seq[trace_id])
+
+    def open_spans(self, trace_id: str) -> list[SpanHandle]:
+        return list(self._open.get(trace_id, {}).values())
+
+    @contextmanager
+    def span(
+        self,
+        name: str,
+        *,
+        agent_id: str,
+        operation: str,
+        kind: str = "internal",
+        input: Any = None,
+        call_key: str | None = None,
+        depends_on: Sequence[str] = (),
+        links: Sequence[tuple[SpanContext, dict[str, Any]]] = (),
+        attributes: dict[str, Any] | None = None,
+        new_trace: bool = False,
+    ) -> Iterator[SpanHandle]:
+        attrs: dict[str, Any] = {
+            ATTR + "agent_id": agent_id,
+            ATTR + "operation": operation,
+            ATTR + "span_kind": kind,
+        }
+        if call_key:
+            attrs[ATTR + "call_key"] = call_key
+        if input is not None:
+            attrs[ATTR + "input_json"] = _dumps(input)
+        for k, v in (attributes or {}).items():
+            attrs[ATTR + k] = v if isinstance(v, (str, bool, int, float)) else _dumps(v)
+        otel_links = [Link(ctx, {k: str(v) for k, v in la.items()}) for ctx, la in links]
+        ctx = otel_context.Context() if new_trace else None
+        span = self.tracer.start_span(name, context=ctx, kind=KIND_MAP.get(kind, SpanKind.INTERNAL), attributes=attrs, links=otel_links)
+        handle = SpanHandle(self, span, agent_id, operation, kind)
+        if depends_on:
+            handle.add_dependencies(depends_on)
+        self._open[handle.trace_id][handle.span_id] = handle
+        mono0 = time.perf_counter_ns()
+        token = otel_context.attach(otel_trace.set_span_in_context(span))
+        try:
+            if kind == "agent":
+                handle.event("agent.start", agent_id=agent_id, operation=operation)
+            yield handle
+            if kind == "agent":
+                handle.event("agent.end", agent_id=agent_id, status="error" if handle.failed else "ok")
+            if not handle.failed:
+                span.set_status(Status(StatusCode.OK))
+        except asyncio.CancelledError:
+            handle.fail("Cancelled", "task was cancelled")
+            raise
+        except BaseException as exc:  # noqa: BLE001 - re-raised
+            if not handle.failed:
+                handle.fail(type(exc).__name__, str(exc))
+            raise
+        finally:
+            span.set_attribute(ATTR + "duration_ms", (time.perf_counter_ns() - mono0) / 1e6)
+            otel_context.detach(token)
+            self._open[handle.trace_id].pop(handle.span_id, None)
+            span.end()
+
+    def close_unfinished(self, trace_id: str, exclude: set[str] | frozenset[str] = frozenset()) -> int:
+        """Force-close spans left open (abnormal termination). Returns count."""
+        leftovers = [h for h in self.open_spans(trace_id) if h.span_id not in exclude]
+        for h in leftovers:
+            try:
+                h.fail("Unclosed", "span was not closed before trace end")
+            finally:
+                h.otel.end()
+                self._open[trace_id].pop(h.span_id, None)
+        return len(leftovers)
+
+    def forget_trace(self, trace_id: str) -> None:
+        self._open.pop(trace_id, None)
+        with self._seq_lock:
+            self._seq.pop(trace_id, None)
+
+    def flush(self, timeout_ms: int = 10_000) -> bool:
+        return self.provider.force_flush(timeout_ms)
+
+    def shutdown(self) -> None:
+        self.provider.shutdown()
+
+
+# ---------------------------------------------------------------------------------------
+# Conversion from OTel span (SDK ReadableSpan or OTLP proto) to platform rows
+# ---------------------------------------------------------------------------------------
+
+
+def _loads(value: Any) -> Any:
+    if value is None:
+        return None
+    try:
+        return json.loads(value)
+    except (TypeError, ValueError):
+        return value
+
+
+def build_rows(
+    *,
+    trace_id: str,
+    span_id: str,
+    parent_span_id: str | None,
+    name: str,
+    start_ns: int,
+    end_ns: int | None,
+    status_code: str,
+    status_message: str | None,
+    attributes: dict[str, Any],
+    events: list[tuple[str, int, dict[str, Any]]],
+    links: list[dict[str, Any]],
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    a = attributes
+    extra = {
+        k[len(ATTR):]: v
+        for k, v in a.items()
+        if k.startswith(ATTR)
+        and k[len(ATTR):]
+        not in {
+            "agent_id", "operation", "span_kind", "call_key", "input_json", "output_json", "depends_on",
+            "model", "input_tokens", "output_tokens", "cost", "error_type", "error_message", "duration_ms",
+        }
+    }
+    extra = {k: (_loads(v) if k.endswith("_json") else v) for k, v in extra.items()}
+    non_mao = {k: v for k, v in a.items() if not k.startswith(ATTR)}
+    if non_mao:
+        extra["otel"] = {k: (list(v) if isinstance(v, tuple) else v) for k, v in non_mao.items()}
+    status = {"OK": "ok", "ERROR": "error"}.get(status_code, "unset")
+    error_type = a.get(ATTR + "error_type")
+    if status == "error" and not error_type:
+        error_type = "Error"
+    row = {
+        "span_id": span_id,
+        "trace_id": trace_id,
+        "parent_span_id": parent_span_id,
+        "name": name,
+        "agent_id": a.get(ATTR + "agent_id"),
+        "operation": a.get(ATTR + "operation", name),
+        "span_kind": a.get(ATTR + "span_kind", "internal"),
+        "call_key": a.get(ATTR + "call_key"),
+        "started_at": ns_to_iso(start_ns),
+        "ended_at": ns_to_iso(end_ns),
+        "start_ns": start_ns,
+        "end_ns": end_ns,
+        "duration_ms": a.get(ATTR + "duration_ms", ((end_ns - start_ns) / 1e6) if end_ns else None),
+        "status": status,
+        "error_type": error_type,
+        "error_message": a.get(ATTR + "error_message") or (status_message if status == "error" else None),
+        "model": a.get(ATTR + "model"),
+        "input_tokens": a.get(ATTR + "input_tokens"),
+        "output_tokens": a.get(ATTR + "output_tokens"),
+        "cost": a.get(ATTR + "cost"),
+        "input": _loads(a.get(ATTR + "input_json")),
+        "output": _loads(a.get(ATTR + "output_json")),
+        "depends_on": list(a.get(ATTR + "depends_on") or []),
+        "links": links,
+        "attributes": extra,
+    }
+    ev_rows = []
+    for ev_name, ts, ev_attrs in events:
+        ev_rows.append(
+            {
+                "event_id": ev_attrs.get(ATTR + "event_id") or new_id(),
+                "trace_id": trace_id,
+                "span_id": span_id,
+                "event_type": ev_name,
+                "timestamp": ns_to_iso(ts),
+                "ts_ns": ts,
+                "sequence": int(ev_attrs.get(ATTR + "sequence", 0)),
+                "attributes": _loads(ev_attrs.get(ATTR + "attrs_json")) or {
+                    k: v for k, v in ev_attrs.items() if not k.startswith(ATTR)
+                },
+            }
+        )
+    return row, ev_rows
+
+
+def rows_from_readable(span: ReadableSpan) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    ctx = span.context
+    parent = span.parent
+    return build_rows(
+        trace_id=hex_trace(ctx.trace_id),
+        span_id=hex_span(ctx.span_id),
+        parent_span_id=hex_span(parent.span_id) if parent else None,
+        name=span.name,
+        start_ns=span.start_time,
+        end_ns=span.end_time,
+        status_code=span.status.status_code.name,
+        status_message=span.status.description,
+        attributes=dict(span.attributes or {}),
+        events=[(e.name, e.timestamp, dict(e.attributes or {})) for e in span.events],
+        links=[
+            {
+                "trace_id": hex_trace(lk.context.trace_id),
+                "span_id": hex_span(lk.context.span_id),
+                "attributes": dict(lk.attributes or {}),
+            }
+            for lk in span.links
+        ],
+    )
+
+
+class StoreSpanProcessor(SpanProcessor):
+    """Synchronously persists each finished span into the platform store."""
+
+    def __init__(self, store: Store):
+        self.store = store
+        self.exported = 0
+        self.failures: list[str] = []
+
+    def on_start(self, span, parent_context=None) -> None:  # noqa: D401
+        return None
+
+    def on_end(self, span: ReadableSpan) -> None:
+        try:
+            row, evs = rows_from_readable(span)
+            if self.store.insert_span(row, evs):
+                self.exported += 1
+        except Exception as exc:  # pragma: no cover - surfaced via failures list
+            self.failures.append(f"{type(exc).__name__}: {exc}")
+
+    def shutdown(self) -> None:
+        return None
+
+    def force_flush(self, timeout_millis: int = 30000) -> bool:
+        return True
+
+
+def context_from_ids(trace_id: str, span_id: str) -> SpanContext:
+    return SpanContext(
+        trace_id=int(trace_id, 16), span_id=int(span_id, 16), is_remote=True, trace_flags=TraceFlags(TraceFlags.SAMPLED)
+    )

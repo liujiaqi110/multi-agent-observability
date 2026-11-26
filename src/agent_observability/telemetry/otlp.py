@@ -1,0 +1,93 @@
+"""OTLP/HTTP (protobuf) ingestion: converts ExportTraceServiceRequest into platform rows."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
+from opentelemetry.proto.common.v1.common_pb2 import AnyValue
+from opentelemetry.proto.trace.v1.trace_pb2 import Status
+
+from ..storage.store import Store
+from ..utils import ns_to_iso
+from .core import build_rows
+
+_STATUS = {Status.STATUS_CODE_OK: "OK", Status.STATUS_CODE_ERROR: "ERROR", Status.STATUS_CODE_UNSET: "UNSET"}
+
+
+def _any(v: AnyValue) -> Any:
+    kind = v.WhichOneof("value")
+    if kind == "string_value":
+        return v.string_value
+    if kind == "bool_value":
+        return v.bool_value
+    if kind == "int_value":
+        return int(v.int_value)
+    if kind == "double_value":
+        return float(v.double_value)
+    if kind == "array_value":
+        return [_any(x) for x in v.array_value.values]
+    if kind == "kvlist_value":
+        return {kv.key: _any(kv.value) for kv in v.kvlist_value.values}
+    if kind == "bytes_value":
+        return v.bytes_value.hex()
+    return None
+
+
+def _attrs(kvs) -> dict[str, Any]:
+    return {kv.key: _any(kv.value) for kv in kvs}
+
+
+def parse_otlp(body: bytes) -> list[tuple[dict[str, Any], list[dict[str, Any]]]]:
+    req = ExportTraceServiceRequest()
+    req.ParseFromString(body)
+    out = []
+    for rs in req.resource_spans:
+        for ss in rs.scope_spans:
+            for sp in ss.spans:
+                out.append(
+                    build_rows(
+                        trace_id=sp.trace_id.hex(),
+                        span_id=sp.span_id.hex(),
+                        parent_span_id=sp.parent_span_id.hex() or None,
+                        name=sp.name,
+                        start_ns=int(sp.start_time_unix_nano),
+                        end_ns=int(sp.end_time_unix_nano) or None,
+                        status_code=_STATUS.get(sp.status.code, "UNSET"),
+                        status_message=sp.status.message or None,
+                        attributes=_attrs(sp.attributes),
+                        events=[(e.name, int(e.time_unix_nano), _attrs(e.attributes)) for e in sp.events],
+                        links=[
+                            {"trace_id": lk.trace_id.hex(), "span_id": lk.span_id.hex(), "attributes": _attrs(lk.attributes)}
+                            for lk in sp.links
+                        ],
+                    )
+                )
+    return out
+
+
+def ingest_otlp(store: Store, body: bytes, *, source: str = "otlp") -> dict[str, int]:
+    """Persist OTLP spans. Unknown traces get a placeholder trace row (scenario 'external')."""
+    rows = parse_otlp(body)
+    inserted = duplicates = 0
+    for row, evs in rows:
+        if not store.trace_exists(row["trace_id"]):
+            store.create_trace(
+                {
+                    "trace_id": row["trace_id"],
+                    "task_id": f"{source}:{row['trace_id'][:8]}",
+                    "session_id": source,
+                    "run_id": source,
+                    "scenario_id": "external",
+                    "status": "completed",
+                    "start_ns": row["start_ns"],
+                    "started_at": ns_to_iso(row["start_ns"]),
+                    "config_version": source,
+                    "attributes": {"ingested_via": "otlp_http"},
+                }
+            )
+        if store.insert_span(row, evs):
+            inserted += 1
+        else:
+            duplicates += 1
+    return {"received": len(rows), "inserted": inserted, "duplicates": duplicates}
