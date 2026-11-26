@@ -21,3 +21,32 @@ recovery < 1 s, but OTLP P95 18–30 s from the warm-up on, and real 5xx appeare
 |---|---|---|---|---|
 | D-047 | attempt 4 analysis: `remaining connection slots are reserved` | 4 API processes × 2 engines × (20 + 20) connections + workers ≫ PostgreSQL `max_connections` = 100; requests waited the 30 s pool timeout (= the observed P95) | per-process pools from env (main default 5+5, aux/ground-truth 1+2, `pool_timeout` 10 s), compose sizes API 8+4 and worker 4+2 (budget 83 ≤ 97); pool exhaustion → 503 + `Retry-After` instead of 500 | tests/unit/test_connection_budget.py (budget + negative control + 503 on both paths) |
 | D-048 | attempt 4 analysis: one 20-span batch ≈ 1 s, 122 statements, 20 transactions, under a process-wide lock | per-span transaction + per-span trace and span-owner lookups | one transaction per batch (savepoint per span), one trace lookup and one span-owner lookup per batch; per-span outcomes unchanged | tests/unit/test_otlp_batch_ingest.py; PG RLS suite 10/10 |
+
+## Load attempt 5 (after D-047, D-048, D-048b) — final measured result for v1.6
+`logs/load_phases_20261127T035627.json`. Verdict per the frozen SLO: **FAIL**.
+
+| phase (load) | list_traces P95 | get_work P95 | enqueue P95 | OTLP P95 | shed |
+|---|---|---|---|---|---|
+| step_25 (25 %) | 196 ms | 144 ms | 176 ms | 229 ms | 0 |
+| step_50 (50 %) | 403 ms | 363 ms | 506 ms | 617 ms | 0 |
+| step_100 (100 %) | 9.9 s | 7.0 s | 9.3 s | 29.2 s | 989 of the offered requests |
+| recovery_50 | 1.4 s | 1.2 s | 1.5 s | 5.8 s | 0 |
+
+* control-plane P95 ≤ 200 ms: FAIL (met only at 25 % load); 5xx+shed ≤ 0.1 %: FAIL (20.9 % of control-plane requests at step_100, all shed by the in-flight cap; 0 server 5xx, 0 client timeouts. OTLP, not part of this rate, had 227 client timeouts);
+  OTLP P95 ≤ 500 ms: FAIL; overload without crash: PASS; recovery: FAIL.
+* trace completeness: OTLP 100 %, work **77.7 % within the 600 s drain window: FAIL**. No item was lost: afterwards
+  0 failed / 0 dead-lettered, the backlog drained completely (verified by querying `work_items`).
+* Capacity finding: the 4 worker slots (2 containers × concurrency 2) execute ≈ 1.2 mock tasks/s against an offered
+  5 tasks/s at 100 % load. Native span persistence is synchronous, one transaction per span, on the worker's event
+  loop (`StoreSpanProcessor`).
+
+Progress over the attempts (same frozen load and SLO): step_100 control-plane P95 30 s → 15 s → 25 s → 9.9 s;
+single 20-span OTLP batch ≈ 1000 ms → 400 ms → 135 ms (idle).
+
+### Not fixed in v1.6 (next optimisation items, require design work)
+1. Native span persistence: batch per trace / asynchronous writer with an explicit durability contract (today:
+   synchronous per span, which is what makes trace completeness easy to prove).
+2. Several async route handlers (evaluate, replay, counterfactual) still call the synchronous store on the event loop.
+3. Three `BaseHTTPMiddleware` layers per request (measurable overhead); a pure ASGI rewrite.
+4. Docker Desktop (WSL2) adds ≈ 1.6 ms per DB round trip and ≈ 4 ms per fsync; a Linux host would be the real
+   reference profile. Not measured.
