@@ -103,7 +103,7 @@ def catalog_path() -> Path:
 def main() -> None:
     path = catalog_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(generate(), indent=1, ensure_ascii=False), encoding="utf-8")
+    path.write_text(json.dumps(generate(), indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
     print(f"wrote {path}")
 
 

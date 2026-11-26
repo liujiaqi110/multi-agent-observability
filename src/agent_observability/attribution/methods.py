@@ -1,7 +1,7 @@
 """Root-cause attribution over observable trace data.
 
-IMPORTANT: this module must never import the ground-truth store or the fault
-injector (enforced by tests/unit/test_isolation.py). It sees only spans, events,
+IMPORTANT: this module must never import the label store or the code that
+injects faults (enforced by tests/unit/test_isolation.py and the leakage audit). It sees only spans, events,
 messages and the trace row.
 
 Methods

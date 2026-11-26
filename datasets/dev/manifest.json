@@ -4,8 +4,8 @@
   "catalog_version": "catalog-v1",
   "seed": 101,
   "samples": 24,
-  "samples_sha256": "5d3987766b32336a34e74dda58fa488e8e5aaad9d643bc8e9d066b1a9889369a",
-  "faults_sha256": "5ada0d53faea7c486abf43799b90d49dd254b94e14e1b18ba8836b4d3ec0ae99",
+  "samples_sha256": "e7789d24a1e6091bcd6db8b5d0fa5a4f213d53c90601524e92363326f77bb77a",
+  "faults_sha256": "c587165757ff3ae5ea03af5c43f8b1aa8a2fe278aa937a03e102eb898adb5dad",
   "scenarios": {
     "normal": 5,
     "budget_conflict": 2,

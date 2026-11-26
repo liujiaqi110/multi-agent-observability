@@ -76,7 +76,8 @@ async def run_task(tel: Telemetry, store: Store, task: TaskInput, opts: RunOptio
                 "replay_of": opts.replay_of,
                 "replay_mode": opts.replay_mode,
                 "input": safe_payload(task),
-                "attributes": {"runtime_config": opts.config.as_dict(), "mock_provider": opts.provider.is_mock},
+                "attributes": {"runtime_config": opts.config.as_dict(), "mock_provider": opts.provider.is_mock,
+                               **opts.attributes},
             })
             if opts.interceptor is not None and hasattr(opts.interceptor, "bind_trace"):
                 opts.interceptor.bind_trace(trace_id)

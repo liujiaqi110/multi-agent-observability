@@ -212,7 +212,8 @@ def dataset_dir(split: str) -> Path:
 
 
 def _sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # newline-normalised so the hash is identical on Windows and Linux checkouts
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def write_split(split: str) -> dict[str, Any]:
@@ -220,8 +221,8 @@ def write_split(split: str) -> dict[str, Any]:
     d = dataset_dir(split)
     d.mkdir(parents=True, exist_ok=True)
     sp, fp = d / "samples.jsonl", d / "faults.jsonl"
-    sp.write_text("".join(json.dumps(s, ensure_ascii=False) + "\n" for s in samples), encoding="utf-8")
-    fp.write_text("".join(json.dumps(f, ensure_ascii=False) + "\n" for f in faults), encoding="utf-8")
+    sp.write_text("".join(json.dumps(s, ensure_ascii=False) + "\n" for s in samples), encoding="utf-8", newline="\n")
+    fp.write_text("".join(json.dumps(f, ensure_ascii=False) + "\n" for f in faults), encoding="utf-8", newline="\n")
     manifest = {
         "split": split,
         "generator_version": GENERATOR_VERSION,
@@ -233,7 +234,7 @@ def write_split(split: str) -> dict[str, Any]:
         "scenarios": {sc: sum(1 for s in samples if s["scenario_id"] == sc) for sc, _ in SCENARIOS},
         "note": "Synthetic development data. Not statistically representative of real travel requests.",
     }
-    (d / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    (d / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8", newline="\n")
     return manifest
 
 

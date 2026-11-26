@@ -1,0 +1,36 @@
+# Regression gate thresholds. FROZEN before the formal test-split runs (2026-11-26).
+# The sha256 of this file is recorded in every benchmark run config.
+min_paired_samples: 20
+bootstrap_seed: 11
+n_boot: 2000
+metrics:
+  # target capability: root-cause attribution of the graph method
+  - metric: attribution.graph.top1
+    role: target
+    max_regression: 0.05
+  - metric: attribution.graph.rr
+    role: target
+    max_regression: 0.05
+  # non-target capabilities must not regress
+  - metric: task_success
+    role: non_target
+    max_regression: 0.05
+  - metric: constraint_satisfaction
+    role: non_target
+    max_regression: 0.05
+  - metric: factual_correctness
+    role: non_target
+    max_regression: 0.05
+  - metric: handoff_compliance
+    role: non_target
+    max_regression: 0.0
+  - metric: termination
+    role: non_target
+    max_regression: 0.0
+  # informational: reported, never fails the gate
+  - metric: efficiency
+    role: info
+latency:
+  max_p95_ratio: 1.5
+cost:
+  max_ratio: 1.2
