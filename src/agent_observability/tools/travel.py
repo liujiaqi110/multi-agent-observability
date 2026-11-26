@@ -17,6 +17,14 @@ class ToolUpstreamError(RuntimeError):
     """Raised when the (simulated) upstream service fails."""
 
 
+class ToolRateLimited(ToolUpstreamError):
+    """HTTP 429 from the (simulated) upstream; retryable."""
+
+
+class DatabaseUnavailable(ToolUpstreamError):
+    """Transient database connection failure behind a tool; retryable."""
+
+
 @lru_cache(maxsize=1)
 def load_catalog() -> dict[str, Any]:
     return json.loads(catalog_path().read_text(encoding="utf-8"))

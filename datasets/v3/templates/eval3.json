@@ -1,0 +1,36 @@
+{
+  "data": [
+    {"id": "e-d1", "text": "What's the total {metric} for {product} in the {region} region during {period}?", "agg": "sum", "region_scope": "one", "period_scope": "period"},
+    {"id": "e-d2", "text": "how much {metric} did {product} do across all regions in {period}", "agg": "sum", "region_scope": "all", "period_scope": "period"},
+    {"id": "e-d3", "text": "Could you pull the average {metric} per month for {product} in {region} over the whole year? Thanks in advance.", "agg": "avg_per_month", "region_scope": "one", "period_scope": "year"},
+    {"id": "e-d4", "text": "{product} / {region} / {period} - avg {metric} per month?", "agg": "avg_per_month", "region_scope": "one", "period_scope": "period"},
+    {"id": "e-d5", "text": "Hi! Quick one for you: I need the sum of {metric} for {product} for the full year, all regions combined.", "agg": "sum", "region_scope": "all", "period_scope": "year"},
+    {"id": "e-d6", "text": "What was the mean monthly {metric} of {product} in {region} for {period}?", "agg": "avg_per_month", "region_scope": "one", "period_scope": "period"},
+    {"id": "e-d7", "text": "Give me {product}'s total {metric} in {region}, {period} please.", "agg": "sum", "region_scope": "one", "period_scope": "period"},
+    {"id": "e-d8", "text": "For the board deck I need the average {metric} per month of {product} across every region in {period}.", "agg": "avg_per_month", "region_scope": "all", "period_scope": "period"},
+    {"id": "e-d9", "text": "What's the total {metric} for that new product we launched, in the {region} region for {period}?", "agg": "sum", "region_scope": "one", "period_scope": "period", "omits": ["product"]},
+    {"id": "e-d10", "text": "Can you tell me the average {metric} per month in {period} across all regions for, um, the one we talked about yesterday?", "agg": "avg_per_month", "region_scope": "all", "period_scope": "period", "omits": ["product"]}
+  ],
+  "approval": [
+    {"id": "e-a1", "text": "Please approve a {category} purchase of ${amount} from {vendor} for the {dept} department."},
+    {"id": "e-a2", "text": "Hi, {dept} here. We'd like to spend ${amount} on {category} with {vendor}. Can this go through?"},
+    {"id": "e-a3", "text": "Requesting sign-off: {vendor}, ${amount}, {category}, requested by {dept}."},
+    {"id": "e-a4", "text": "Could you check whether our team in {dept} is allowed to buy ${amount} worth of {category} from {vendor}? Our manager asked me to get approval before the end of the week."},
+    {"id": "e-a5", "text": "new {category} request - ${amount} - vendor {vendor} - dept {dept}"},
+    {"id": "e-a6", "text": "I'm submitting a purchase request on behalf of {dept}: {category} services from {vendor}, total cost ${amount}. Let me know if anything else is needed."},
+    {"id": "e-a7", "text": "{dept} needs ${amount} for {category}; supplier still to be decided. Can you approve it?", "omits": ["vendor"]},
+    {"id": "e-a8", "text": "Hello, our {dept} group wants to spend about ${amount} on {category}. We haven't picked a vendor yet - is that ok to approve?", "omits": ["vendor"]}
+  ],
+  "rag": [
+    {"id": "e-r1", "text": "When was {company} founded?", "attributes": ["founded"]},
+    {"id": "e-r2", "text": "Where is {company} headquartered, and how many employees do they have?", "attributes": ["hq", "employees"]},
+    {"id": "e-r3", "text": "Who is the CEO of {company}?", "attributes": ["ceo"]},
+    {"id": "e-r4", "text": "I'm prepping for a meeting with {company} tomorrow. Could you tell me what industry they're in, what their annual revenue looks like, and who runs the place?", "attributes": ["sector", "revenue", "ceo"]},
+    {"id": "e-r5", "text": "{company}: founding year and head office city?", "attributes": ["founded", "hq"]},
+    {"id": "e-r6", "text": "what's the headcount at {company}", "attributes": ["employees"]},
+    {"id": "e-r7", "text": "Can you look up {company}'s turnover for me, please?", "attributes": ["revenue"]},
+    {"id": "e-r8", "text": "Which sector does {company} operate in, and when was it established?", "attributes": ["sector", "founded"]},
+    {"id": "e-r9", "text": "Remind me where that supplier we met last month is based and how big their workforce is?", "attributes": ["hq", "employees"], "omits": ["company"]},
+    {"id": "e-r10", "text": "Who's the chief executive over there, and what are their sales like? You know, the firm from the conference.", "attributes": ["ceo", "revenue"], "omits": ["company"]}
+  ]
+}

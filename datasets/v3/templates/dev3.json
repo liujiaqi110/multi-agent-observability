@@ -1,0 +1,23 @@
+{
+  "data": [
+    {"id": "d1", "text": "How much {metric} did {product} make in the {region} region in {period}? I need the total.", "agg": "sum", "region_scope": "one", "period_scope": "period"},
+    {"id": "d2", "text": "Total {metric} for {product}, {region} region, {period} please.", "agg": "sum", "region_scope": "one", "period_scope": "period"},
+    {"id": "d3", "text": "What is the average monthly {metric} of {product} across all regions for {period}?", "agg": "avg_per_month", "region_scope": "all", "period_scope": "period"},
+    {"id": "d4", "text": "Average {metric} per month for {product} in the {region} region during {period}.", "agg": "avg_per_month", "region_scope": "one", "period_scope": "period"},
+    {"id": "d5", "text": "Give the total {metric} of {product} over the whole year across all regions.", "agg": "sum", "region_scope": "all", "period_scope": "year"},
+    {"id": "d6", "text": "What was the total {metric} of our flagship item in the {region} region in {period}?", "agg": "sum", "region_scope": "one", "period_scope": "period", "omits": ["product"]}
+  ],
+  "approval": [
+    {"id": "a1", "text": "Purchase request from the {dept} team: {category} from {vendor}, total ${amount}."},
+    {"id": "a2", "text": "Can {dept} spend ${amount} on {category} with vendor {vendor}?"},
+    {"id": "a3", "text": "{dept} department wants to order {category} worth ${amount} from {vendor}. Please decide."},
+    {"id": "a4", "text": "We need {category} for ${amount}, charged to the {dept} budget; supplier not chosen yet.", "omits": ["vendor"]}
+  ],
+  "rag": [
+    {"id": "r1", "text": "In what year was {company} established and how large is its headcount?", "attributes": ["founded", "employees"]},
+    {"id": "r2", "text": "Which city is {company} based in, and which industry is it in?", "attributes": ["hq", "sector"]},
+    {"id": "r3", "text": "Who is the chief executive of {company} and what is its revenue?", "attributes": ["ceo", "revenue"]},
+    {"id": "r4", "text": "What is the turnover of {company}?", "attributes": ["revenue"]},
+    {"id": "r5", "text": "Tell me the founding year and the sector of that company we discussed.", "attributes": ["founded", "sector"], "omits": ["company"]}
+  ]
+}

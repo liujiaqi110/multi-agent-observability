@@ -1,0 +1,38 @@
+{
+  "split": "dev3",
+  "generator_version": "datasets-v3.0",
+  "world_version": "world-v3.0",
+  "n_tasks": 150,
+  "per_domain": {
+    "data": 50,
+    "approval": 50,
+    "rag": 50
+  },
+  "categories": {
+    "omission": 13,
+    "wrong_tool_data": 18,
+    "reasoning": 9,
+    "normal": 23,
+    "propagation": 13,
+    "message": 11,
+    "multi_root": 13,
+    "env_transient_recovered": 22,
+    "injected_tool_error": 6,
+    "env_persistent": 14,
+    "env_transient_fatal": 6,
+    "unidentifiable": 2
+  },
+  "reference_modes": {
+    "stale": 76,
+    "verified": 1364,
+    "conflict": 117,
+    "missing": 183,
+    "uncertain": 128,
+    "wrong": 47
+  },
+  "samples_sha256": "3805522f6184947b57084e6597ba79005f986af8ecddb7a6ba6e8bb41e825a33",
+  "faults_sha256": "d51a20a1dc6b224847451578d8c4f80f1a5261b7a25b8e68936e5ce41dce051b",
+  "references_sha256": "5c924085820cc012f45f65b56f5f104040bd3e61329e4d49ce2b77be99695102",
+  "templates_sha256": "355cd40b38c763e850f06e16c041c7e897a8bcd16bfbdca3bd3773eb5cb20587",
+  "note": "procedurally isolated SYNTHETIC benchmark; references are a synthetic fact source; one record per task, seeds are not tasks"
+}

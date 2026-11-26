@@ -13,7 +13,7 @@ from ..storage.store import Store
 from ..telemetry.core import SpanHandle, Telemetry
 from ..utils import safe_payload, stable_hash, utc_now_iso
 from . import travel
-from .travel import ToolArgumentError, ToolUpstreamError
+from .travel import DatabaseUnavailable, ToolArgumentError, ToolRateLimited, ToolUpstreamError
 
 SIDE_EFFECT_TOOLS = {"place_hold", "send_notification"}
 
@@ -180,6 +180,8 @@ ERROR_CLASSES: dict[str, type[BaseException]] = {
     "TimeoutError": TimeoutError,
     "ToolUpstreamError": ToolUpstreamError,
     "ToolArgumentError": ToolArgumentError,
+    "ToolRateLimited": ToolRateLimited,
+    "DatabaseUnavailable": DatabaseUnavailable,
 }
 
 
