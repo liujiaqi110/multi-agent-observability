@@ -1,0 +1,1331 @@
+{
+ "id": "bm3-20261126T192256-d30664",
+ "name": "eval3-deepseek-smoke",
+ "split": "eval3",
+ "dataset_version": "v3/eval3@a33dacc7cb17+d24f8b9d8e68+7064437cb965",
+ "git_sha": "c45478d0f5b37bf6f65003fe23b613d1590488b5-dirty",
+ "config": {
+  "provider": "deepseek",
+  "model": "deepseek-chat",
+  "mock": false,
+  "seed": 1,
+  "runtime_config": {
+   "max_iterations": 3,
+   "max_tool_attempts": 3,
+   "max_parse_attempts": 2,
+   "tool_timeout_s": 0.25,
+   "attractions_per_day": 2,
+   "daily_food_per_person": 35.0,
+   "place_hold": true,
+   "version": "runtime-v1"
+  },
+  "interventions": false,
+  "twin_repeats": 2,
+  "limit": 3,
+  "subset_seed": 1202,
+  "robust_cfg": {
+   "tau_conf": 0.5,
+   "tau_margin": 0.0,
+   "ref_strong_score": 0.4,
+   "random_p_fault": 0.32
+  },
+  "fact_provider": {
+   "provider": "snapshot",
+   "path": "E:/AI/multi-agent-observability/datasets/v3/eval3/references.jsonl",
+   "sha256": "7064437cb965909df064a4aae662c135e672f94484e282e3f93e51a36742af49",
+   "synthetic": true,
+   "n_keys": 1200
+  },
+  "harness_db": "sqlite:///E%3A/AI/multi-agent-observability/experiments/v1.2/harness/bm3-20261126T192256-d30664.db",
+  "benchmark_version": "v3",
+  "evaluation_status": "provisional",
+  "human_approved": false
+ },
+ "summary": {
+  "n_records": 3
+ },
+ "samples": [
+  {
+   "sample_id": "eval3-approval-019",
+   "task_id": "t-f2a9bea72b21",
+   "workflow": "approval",
+   "template_id": "eval3-approval-e-a4",
+   "trace_id": "e72d4990d476c6aca81b365ed4e22508",
+   "category": "env_transient_fatal",
+   "gt": {
+    "task_class": "faulty",
+    "anomalies": [
+     {
+      "id": "t-f2a9bea72b21-e1",
+      "origin": "environment",
+      "type": "env_db_reset",
+      "persistent": false,
+      "applied_spans": [
+       "38f26b8a5da77b16",
+       "a0cd5e5646e94c58",
+       "b3ab2d769138498d"
+      ],
+      "component": [
+       "policy",
+       "check_policy"
+      ],
+      "class": "environment_error",
+      "sufficient": true
+     }
+    ],
+    "roots": [
+     "t-f2a9bea72b21-e1"
+    ],
+    "joint": false,
+    "outcome_affected": true,
+    "twin_stable": true,
+    "designed_identifiable": true
+   },
+   "outcome": "failed",
+   "expected_outcome": "approved",
+   "status": "failed",
+   "main_ms": 4801.598199999944,
+   "input_tokens": 129,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9500000000000001,
+     "top": [
+      {
+       "span_id": "38f26b8a5da77b16",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "a0cd5e5646e94c58",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "b3ab2d769138498d",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9500000000000001,
+     "top": [
+      {
+       "span_id": "38f26b8a5da77b16",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "a0cd5e5646e94c58",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "b3ab2d769138498d",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9500000000000001,
+     "top": [
+      {
+       "span_id": "38f26b8a5da77b16",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "a0cd5e5646e94c58",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "b3ab2d769138498d",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B4_earliest_error": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "38f26b8a5da77b16",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 1.0,
+       "cause_class": "environment_error",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "a0cd5e5646e94c58",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.8333333333333334,
+       "cause_class": "environment_error",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "b3ab2d769138498d",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.6666666666666667,
+       "cause_class": "environment_error",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "0b33967d97b52eba",
+       "agent_id": "orchestrator",
+       "operation": "run",
+       "score": 1.0,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "a9d037d219198569",
+       "agent_id": "supervisor",
+       "operation": "coordinate",
+       "score": 0.8333333333333334,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "6e167e572ebe14c9",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.6666666666666667,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "38f26b8a5da77b16",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 1.04,
+       "cause_class": "environment_error",
+       "signals": [
+        "backtrack"
+       ]
+      },
+      {
+       "span_id": "a0cd5e5646e94c58",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 1.04,
+       "cause_class": "environment_error",
+       "signals": [
+        "backtrack"
+       ]
+      },
+      {
+       "span_id": "b3ab2d769138498d",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 1.04,
+       "cause_class": "environment_error",
+       "signals": [
+        "backtrack"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.54889,
+     "top": [
+      {
+       "span_id": "c5c6c290accdd77e",
+       "agent_id": "intake",
+       "operation": "send:policy_request",
+       "score": 0.54889,
+       "cause_class": "message",
+       "signals": [
+        "ppr"
+       ]
+      },
+      {
+       "span_id": "f712355f3fefd33b",
+       "agent_id": "supervisor",
+       "operation": "send:request",
+       "score": 0.126284,
+       "cause_class": "message",
+       "signals": [
+        "ppr"
+       ]
+      },
+      {
+       "span_id": "a9d037d219198569",
+       "agent_id": "supervisor",
+       "operation": "coordinate",
+       "score": 0.0925,
+       "cause_class": "agent",
+       "signals": [
+        "ppr"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "38f26b8a5da77b16",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "a0cd5e5646e94c58",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "b3ab2d769138498d",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T0": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "38f26b8a5da77b16",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "a0cd5e5646e94c58",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "b3ab2d769138498d",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "38f26b8a5da77b16",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "a0cd5e5646e94c58",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "b3ab2d769138498d",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "38f26b8a5da77b16",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "a0cd5e5646e94c58",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "b3ab2d769138498d",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "38f26b8a5da77b16",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "a0cd5e5646e94c58",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "b3ab2d769138498d",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T0_forced": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "38f26b8a5da77b16",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "a0cd5e5646e94c58",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      },
+      {
+       "span_id": "b3ab2d769138498d",
+       "agent_id": "policy",
+       "operation": "check_policy",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9500000000000001,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9500000000000001,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9500000000000001,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "B4_earliest_error": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "B5_last_error": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "agent",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.25,
+     "rank_lenient": 4,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "X_dep_backtrack": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "X_error_propagation": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.54889,
+     "top_class": "message",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.16666666666666666,
+     "rank_lenient": 6,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_robust_T0": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_T0_forced": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    }
+   },
+   "latency": {
+    "all_sync_ms": 23.1240999999045
+   },
+   "interventions": null
+  },
+  {
+   "sample_id": "eval3-approval-126",
+   "task_id": "t-0d0787bc996d",
+   "workflow": "approval",
+   "template_id": "eval3-approval-e-a6",
+   "trace_id": "f08ddd68b32276215ab89541d4f74943",
+   "category": "unidentifiable",
+   "gt": {
+    "task_class": "nonfatal",
+    "anomalies": [
+     {
+      "id": "t-0d0787bc996d-e1",
+      "origin": "environment",
+      "type": "env_stale_cache",
+      "persistent": true,
+      "applied_spans": [
+       "aa2923e55d627c30"
+      ],
+      "component": [
+       "budget",
+       "get_budget"
+      ],
+      "class": "data_error",
+      "sufficient": false
+     }
+    ],
+    "roots": [],
+    "joint": false,
+    "outcome_affected": false,
+    "twin_stable": true,
+    "designed_identifiable": false
+   },
+   "outcome": "approved",
+   "expected_outcome": "approved",
+   "status": "completed",
+   "main_ms": 9670.863999999938,
+   "input_tokens": 193,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "aa2923e55d627c30",
+       "agent_id": "budget",
+       "operation": "get_budget",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "wrong_value:dept-research.remaining:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_recovery": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_gcov": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": true
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "M_robust_T1": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "M_T1_no_recovery": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "M_T1_forced": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "M_T1_no_gcov": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    }
+   },
+   "latency": {
+    "all_sync_ms": 19.5306000000528
+   },
+   "interventions": null
+  },
+  {
+   "sample_id": "eval3-approval-183",
+   "task_id": "t-cb278d5b0689",
+   "workflow": "approval",
+   "template_id": "eval3-approval-e-a4",
+   "trace_id": "ec49bc13524562fc5406b8953ced194f",
+   "category": "omission",
+   "gt": {
+    "task_class": "clean",
+    "anomalies": [],
+    "roots": [],
+    "joint": false,
+    "outcome_affected": false,
+    "twin_stable": true,
+    "designed_identifiable": true
+   },
+   "outcome": "rejected",
+   "expected_outcome": "rejected",
+   "status": "completed",
+   "main_ms": 8828.004599999986,
+   "input_tokens": 205,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_recovery": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_gcov": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "B1_semantic_v1.1": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_robust_T1": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_T1_no_recovery": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_T1_forced": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_T1_no_gcov": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    }
+   },
+   "latency": {
+    "all_sync_ms": 20.308900000145513
+   },
+   "interventions": null
+  }
+ ]
+}

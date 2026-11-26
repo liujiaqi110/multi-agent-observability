@@ -1,0 +1,154 @@
+{
+ "tests": {
+  "H1": {
+   "population": "mock eval3, faulty & designed-identifiable",
+   "a": "M_robust_T0",
+   "b": "B0_graph_v1.0",
+   "n_tasks": 129,
+   "n_clusters": 22,
+   "diff": 0.03875968992248062,
+   "ci95": [
+    0.0,
+    0.08661417322834646
+   ],
+   "p_cluster_bootstrap": 0.0894,
+   "only_a": 7,
+   "only_b": 2,
+   "p_mcnemar_exact": 0.1796875,
+   "p_holm": 0.0894
+  },
+  "H3": {
+   "population": "mock eval3, non-fatal tasks",
+   "a": "M_T1_no_recovery",
+   "b": "M_robust_T1",
+   "metric": "misattribution (a - b > 0 means noise handling reduces it)",
+   "n_tasks": 526,
+   "n_clusters": 22,
+   "diff": 0.2661596958174905,
+   "ci95": [
+    0.1969111969111969,
+    0.3340471092077088
+   ],
+   "p_cluster_bootstrap": 0.0,
+   "only_a": 140,
+   "only_b": 0,
+   "p_mcnemar_exact": 1.4349296274686127e-42,
+   "p_holm": 0.0
+  },
+  "H3_noninferiority": {
+   "population": "mock faulty identifiable",
+   "a": "M_robust_T1",
+   "b": "M_T1_no_recovery",
+   "margin": -0.05,
+   "n_tasks": 129,
+   "n_clusters": 22,
+   "diff": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "p_cluster_bootstrap": 1.0,
+   "only_a": 0,
+   "only_b": 0,
+   "p_mcnemar_exact": 1.0
+  },
+  "H4a": {
+   "population": "mock faulty with a persistent root",
+   "a": "A (repair M top-1)",
+   "b": "C (no repair)",
+   "n_tasks": 69,
+   "n_clusters": 22,
+   "diff": 0.8405797101449275,
+   "ci95": [
+    0.7454545454545455,
+    0.925
+   ],
+   "p_cluster_bootstrap": 0.0,
+   "only_a": 58,
+   "only_b": 0,
+   "p_mcnemar_exact": 6.938893903907228e-18,
+   "p_holm": 0.0
+  },
+  "H4b": {
+   "population": "same",
+   "a": "A",
+   "b": "B (repair downstream symptom)",
+   "n_tasks": 69,
+   "n_clusters": 22,
+   "diff": 0.8405797101449275,
+   "ci95": [
+    0.7454545454545455,
+    0.925
+   ],
+   "p_cluster_bootstrap": 0.0,
+   "only_a": 58,
+   "only_b": 0,
+   "p_mcnemar_exact": 6.938893903907228e-18,
+   "p_holm": 0.0
+  },
+  "H4_placebo": {
+   "population": "same (secondary)",
+   "a": "A",
+   "b": "D (placebo)",
+   "n_tasks": 69,
+   "n_clusters": 22,
+   "diff": 0.8405797101449275,
+   "ci95": [
+    0.7454545454545455,
+    0.925
+   ],
+   "p_cluster_bootstrap": 0.0,
+   "only_a": 58,
+   "only_b": 0,
+   "p_mcnemar_exact": 6.938893903907228e-18
+  },
+  "H5": {
+   "population": "mock eval3, all usable tasks",
+   "a": "M_T1_forced",
+   "b": "M_robust_T1",
+   "metric": "wrong claim rate (a - b > 0 means abstention avoids wrong claims)",
+   "n_tasks": 900,
+   "n_clusters": 28,
+   "diff": 0.2577777777777778,
+   "ci95": [
+    0.18572927597061908,
+    0.3428246013667426
+   ],
+   "p_cluster_bootstrap": 0.0,
+   "only_a": 232,
+   "only_b": 0,
+   "p_mcnemar_exact": 2.897817305224548e-70,
+   "p_holm": 0.0
+  },
+  "H5_coverage_cost": {
+   "population": "mock faulty identifiable",
+   "a": "M_robust_T1",
+   "b": "M_T1_forced",
+   "margin": -0.05,
+   "n_tasks": 129,
+   "n_clusters": 22,
+   "diff": -0.06201550387596899,
+   "ci95": [
+    -0.10294117647058823,
+    -0.024193548387096774
+   ],
+   "p_cluster_bootstrap": 0.0004,
+   "only_a": 0,
+   "only_b": 8,
+   "p_mcnemar_exact": 0.0078125
+  }
+ },
+ "verdicts": {
+  "H1": "NOT SUPPORTED",
+  "H1_promotion_+10pp": "FAIL",
+  "H2": "NOT RUN",
+  "H3": "SUPPORTED",
+  "noise_misattribution<=5%": "FAIL",
+  "clean_fpr<=5%": "FAIL",
+  "coverage_floor": "PASS",
+  "H4": "SUPPORTED",
+  "H5": "NOT SUPPORTED",
+  "HUMAN_ANNOTATION": "NOT RUN",
+  "G-ALG": "FAIL"
+ }
+}
