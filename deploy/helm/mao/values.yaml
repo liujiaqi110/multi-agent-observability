@@ -1,0 +1,25 @@
+image:
+  repository: registry.example.internal/mao   # placeholder: push the built image to your registry
+  tag: "1.6.0"
+  pullPolicy: IfNotPresent
+api:
+  replicas: 2
+  resources: {requests: {cpu: 250m, memory: 512Mi}, limits: {cpu: "2", memory: 2Gi}}
+worker:
+  replicas: 2
+  concurrency: 2
+  resources: {requests: {cpu: 250m, memory: 512Mi}, limits: {cpu: "2", memory: 2Gi}}
+  terminationGracePeriodSeconds: 40   # > worker --grace (25 s): leases are released before SIGKILL
+pdb:
+  minAvailable: 1
+# External PostgreSQL (managed / HA is the operator's responsibility). Secrets are referenced, never inlined:
+existingSecret: mao-secrets   # keys: app-db-url, owner-db-url, gt-db-url
+env:
+  MAO_AUTH_MODE: oidc
+  MAO_OIDC_ISSUER: ""
+  MAO_OIDC_AUDIENCE: ""
+  MAO_OIDC_JWKS_URL: ""
+  MAO_RETENTION_DAYS: "30"
+networkPolicy:
+  enabled: true
+  ingressFromNamespaceLabel: {kubernetes.io/metadata.name: ingress-nginx}

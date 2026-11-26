@@ -1,0 +1,51 @@
+# Prometheus alerting rules for the MAO platform (v1.6). Labels carry no tenant/user/trace ids.
+# Each alert has: severity, owner (team routing key), runbook (docs/v1.6/runbooks.md#<anchor>).
+# Validation: structure checked by tests/unit/test_v16_ops_artifacts.py; promtool NOT RUN (not installed).
+groups:
+  - name: mao-platform
+    rules:
+      - alert: MaoApiHighErrorRate
+        expr: sum(rate(mao_http_requests_total{status_class="5xx"}[5m])) / clamp_min(sum(rate(mao_http_requests_total[5m])), 1e-9) > 0.01
+        for: 5m
+        labels: {severity: page, owner: platform-oncall}
+        annotations: {summary: "API 5xx rate above 1% for 5 minutes", runbook: "docs/v1.6/runbooks.md#api-errors"}
+      - alert: MaoApiLatencyP95High
+        expr: histogram_quantile(0.95, sum by (le) (rate(mao_http_request_duration_seconds_bucket{route=~"/api/traces|/api/v2/work.*"}[5m]))) > 0.2
+        for: 10m
+        labels: {severity: ticket, owner: platform-oncall}
+        annotations: {summary: "control-plane P95 above the 200 ms SLO", runbook: "docs/v1.6/runbooks.md#latency"}
+      - alert: MaoQueueBacklogOld
+        expr: mao_queue_oldest_queued_age_seconds > 600
+        for: 5m
+        labels: {severity: page, owner: platform-oncall}
+        annotations: {summary: "oldest claimable work item waits > 10 min", runbook: "docs/v1.6/runbooks.md#queue-backlog"}
+      - alert: MaoDeadLetterGrowing
+        expr: increase(mao_queue_items{status="dead_letter"}[30m]) > 0
+        for: 0m
+        labels: {severity: ticket, owner: platform-oncall}
+        annotations: {summary: "new dead-lettered work items (manual review needed)", runbook: "docs/v1.6/runbooks.md#dead-letter"}
+      - alert: MaoExpiredLeases
+        expr: mao_queue_running_with_expired_lease > 0
+        for: 2m
+        labels: {severity: ticket, owner: platform-oncall}
+        annotations: {summary: "running items with expired leases: workers dead or partitioned", runbook: "docs/v1.6/runbooks.md#workers"}
+      - alert: MaoDatabaseDown
+        expr: mao_db_up == 0
+        for: 1m
+        labels: {severity: page, owner: platform-oncall}
+        annotations: {summary: "database unreachable from the API", runbook: "docs/v1.6/runbooks.md#database"}
+      - alert: MaoOtlpRejectionsHigh
+        expr: sum(rate(mao_otlp_spans_total{result="rejected"}[10m])) > 1
+        for: 10m
+        labels: {severity: ticket, owner: platform-oncall}
+        annotations: {summary: "OTLP spans rejected (cross-tenant ids / collisions)", runbook: "docs/v1.6/runbooks.md#otlp"}
+      - alert: MaoAuthDenialsSpike
+        expr: sum(rate(mao_auth_denials_total[5m])) > 5
+        for: 10m
+        labels: {severity: ticket, owner: security-oncall}
+        annotations: {summary: "authentication / authorization denials spike", runbook: "docs/v1.6/runbooks.md#auth"}
+      - alert: MaoSpanPersistenceFailures
+        expr: increase(mao_span_persistence_failures[15m]) > 0
+        for: 0m
+        labels: {severity: page, owner: platform-oncall}
+        annotations: {summary: "spans failed to persist (trace completeness at risk)", runbook: "docs/v1.6/runbooks.md#trace-completeness"}

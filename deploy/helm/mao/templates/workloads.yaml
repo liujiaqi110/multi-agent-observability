@@ -1,0 +1,102 @@
+{{- $img := printf "%s:%s" .Values.image.repository .Values.image.tag }}
+{{- define "mao.env" }}
+            - {name: MAO_ENV, value: production}
+            - {name: MAO_AUTO_MIGRATE, value: "0"}
+            - {name: MAO_INPROCESS_WORKER, value: "0"}
+            - {name: MAO_ALLOW_FAULT_INJECTION, value: "0"}
+{{- range $k, $v := .Values.env }}
+            - {name: {{ $k }}, value: {{ $v | quote }}}
+{{- end }}
+{{- end }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-migrate-{{ .Release.Revision }}
+  annotations: {"helm.sh/hook": pre-install,pre-upgrade, "helm.sh/hook-delete-policy": before-hook-creation}
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext: {runAsNonRoot: true}
+      containers:
+        - name: migrate
+          image: {{ $img }}
+          command: ["python", "-m", "agent_observability", "db", "migrate"]
+          env:
+{{- include "mao.env" . }}
+            - {name: MAO_DB_URL, valueFrom: {secretKeyRef: {name: {{ .Values.existingSecret }}, key: owner-db-url}}}
+            - {name: MAO_GROUND_TRUTH_DB_URL, valueFrom: {secretKeyRef: {name: {{ .Values.existingSecret }}, key: gt-db-url}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: {{ .Release.Name }}-api, labels: {app: mao, component: api}}
+spec:
+  replicas: {{ .Values.api.replicas }}
+  strategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  selector: {matchLabels: {app: mao, component: api}}
+  template:
+    metadata: {labels: {app: mao, component: api}}
+    spec:
+      securityContext: {runAsNonRoot: true}
+      containers:
+        - name: api
+          image: {{ $img }}
+          ports: [{containerPort: 8000}]
+          env:
+{{- include "mao.env" . }}
+            - {name: MAO_DB_URL, valueFrom: {secretKeyRef: {name: {{ .Values.existingSecret }}, key: app-db-url}}}
+            - {name: MAO_GROUND_TRUTH_DB_URL, valueFrom: {secretKeyRef: {name: {{ .Values.existingSecret }}, key: gt-db-url}}}
+          readinessProbe: {httpGet: {path: /api/ready, port: 8000}, periodSeconds: 5, failureThreshold: 3}
+          livenessProbe: {httpGet: {path: /api/health, port: 8000}, periodSeconds: 10, failureThreshold: 6}
+          resources: {{- toYaml .Values.api.resources | nindent 12 }}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: false, capabilities: {drop: [ALL]}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: {{ .Release.Name }}-worker, labels: {app: mao, component: worker}}
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  selector: {matchLabels: {app: mao, component: worker}}
+  template:
+    metadata: {labels: {app: mao, component: worker}}
+    spec:
+      terminationGracePeriodSeconds: {{ .Values.worker.terminationGracePeriodSeconds }}
+      securityContext: {runAsNonRoot: true}
+      containers:
+        - name: worker
+          image: {{ $img }}
+          command: ["python", "-m", "agent_observability", "worker", "--concurrency", "{{ .Values.worker.concurrency }}",
+                    "--lease", "30", "--heartbeat", "5", "--grace", "25"]
+          env:
+{{- include "mao.env" . }}
+            - {name: MAO_DB_URL, valueFrom: {secretKeyRef: {name: {{ .Values.existingSecret }}, key: app-db-url}}}
+            - {name: MAO_GROUND_TRUTH_DB_URL, valueFrom: {secretKeyRef: {name: {{ .Values.existingSecret }}, key: gt-db-url}}}
+          resources: {{- toYaml .Values.worker.resources | nindent 12 }}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: {{ .Release.Name }}-api}
+spec:
+  selector: {app: mao, component: api}
+  ports: [{port: 80, targetPort: 8000}]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: {{ .Release.Name }}-api}
+spec:
+  minAvailable: {{ .Values.pdb.minAvailable }}
+  selector: {matchLabels: {app: mao, component: api}}
+{{- if .Values.networkPolicy.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: {{ .Release.Name }}-api}
+spec:
+  podSelector: {matchLabels: {app: mao, component: api}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{namespaceSelector: {matchLabels: {{- toYaml .Values.networkPolicy.ingressFromNamespaceLabel | nindent 14 }}}}]
+      ports: [{port: 8000}]
+{{- end }}
