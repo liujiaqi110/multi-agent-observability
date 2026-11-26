@@ -66,8 +66,8 @@ def compare_runs(baseline: dict[str, Any], candidate: dict[str, Any], gates: dic
         fatal.append("sample limits differ")
     for name, cfg in (("baseline", bc), ("candidate", cc)):
         gh = cfg.get("gates_sha256")
-        if expected_gates_hash and gh and gh != expected_gates_hash:
-            fatal.append(f"{name} was produced under different gate thresholds ({gh[:12]})")
+        if expected_gates_hash and gh != expected_gates_hash:
+            fatal.append(f"{name} was produced under different or unrecorded gate thresholds ({(gh or 'none')[:12]})")
     tasks_b = {r["sample_id"] for r in baseline["samples"]}
     tasks_c = {r["sample_id"] for r in candidate["samples"]}
     common_tasks = sorted(tasks_b & tasks_c)

@@ -27,7 +27,8 @@ from ..scenarios.base import Finding, find_numbers, grounded
 from ..utils import stable_hash
 from .methods import Attribution, Candidate, TraceData, _ancestors, _descendants, build_graph
 
-SEM_VERSION = "semantic-graph-v1.1"
+SEM_VERSION = "semantic-graph-v1.1.1"  # v1.1.1: transient errors never suppressed (post-evaluation fix)
+TRANSIENT = {"TimeoutError", "ToolUpstreamError"}
 VALUE_KINDS = {"wrong_value_origin", "wrong_value_detected", "hop_alteration", "ungrounded", "omission",
                "contract_violation_upstream"}
 BASE = {"wrong_value_origin": 1.0, "hop_alteration": 0.95, "ungrounded": 0.9, "omission": 0.9, "error_leaf": 0.9,
@@ -40,10 +41,18 @@ class SemanticConfig:
     lineage: bool = True
     semantic: bool = True
     suppression: bool = True
+    # finer switches added AFTER the v1.1 evaluation for an exploratory decomposition (independent review
+    # R2-001/002/004). Defaults keep the frozen behaviour exactly.
+    fact_check: bool = True  # canonical lookup (in this benchmark: the same in-memory data the tools read)
+    coverage: bool = True  # extraction coverage (reference = the deterministic parser also used by the mock model)
+    grounding: bool = True  # numbers in LLM outputs must appear in their inputs
+    validators: bool = True  # scenario recomputation validators
+    hop: bool = True  # sender output vs sent payload
 
     @property
     def name(self) -> str:
-        off = [k for k in ("deps", "lineage", "semantic", "suppression") if not getattr(self, k)]
+        off = [k for k in ("deps", "lineage", "semantic", "suppression", "fact_check", "coverage", "grounding",
+                           "validators", "hop") if not getattr(self, k)]
         return "semantic_graph" + "".join(f"-no_{k}" for k in off)
 
 
@@ -153,10 +162,13 @@ def semantic_findings(d: TraceData, cfg: SemanticConfig) -> list[Finding]:
     spec = get_scenario(d.trace.get("workflow") or "travel")
     out: list[Finding] = []
     if cfg.semantic:
-        out += fact_check(d, spec.lookup)
-        out += llm_checks(d, spec)
-        out += spec.validate(d.spans)
-    if cfg.lineage:
+        if cfg.fact_check:
+            out += fact_check(d, spec.lookup)
+        out += [f for f in llm_checks(d, spec)
+                if (f.kind == "omission" and cfg.coverage) or (f.kind == "ungrounded" and cfg.grounding)]
+        if cfg.validators:
+            out += spec.validate(d.spans)
+    if cfg.lineage and cfg.hop:
         out += hop_checks(d)
     return out
 
@@ -247,6 +259,9 @@ def semantic_graph(d: TraceData, cfg: SemanticConfig = SemanticConfig()) -> Attr
         anc = _ancestors(g, sid) & anomalous
         if kinds[sid] <= {"error_agent"}:
             propagated = bool(anc)  # agent-level failures are explained by any anomalous dependency
+        elif by_id[sid]["status"] == "error" and by_id[sid].get("error_type") in TRANSIENT and \
+                kinds[sid] <= {"error_leaf"}:
+            propagated = False  # v1.1.1 (R2-011): a timeout / upstream 5xx is not caused by bad upstream data
         else:
             # IR-011: only *value* anomalies flow downstream; an unrelated error/duplicate upstream does not
             # explain a local anomaly

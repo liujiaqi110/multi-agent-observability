@@ -114,10 +114,9 @@ def cmd_gate(args) -> int:
         return 2
     from pathlib import Path
 
-    from .benchmark.gate import gates_hash
-    gp = Path(args.gates) if args.gates else None
-    gates = load_gates(gp) if gp else load_gates()
-    res = compare_runs(b, c, gates, expected_gates_hash=gates_hash(gp) if gp else None)
+    from .benchmark.gate import GATES_PATH, gates_hash
+    gp = Path(args.gates) if args.gates else GATES_PATH
+    res = compare_runs(b, c, load_gates(gp), expected_gates_hash=gates_hash(gp))  # always enforced (R2-009)
     _print(res)
     return 0 if res["passed"] else 1
 

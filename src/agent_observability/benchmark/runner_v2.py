@@ -37,6 +37,7 @@ from ..telemetry.core import Telemetry
 from ..tools.executor import EnvironmentNoise
 from ..utils import new_id, stable_hash
 from . import datasets_v2
+from .gate import gates_hash
 from .runner import git_sha
 from .scoring import score_attribution
 
@@ -145,6 +146,7 @@ async def run_v2(store: Store, gt: GroundTruthStore, tel: Telemetry, *, split: s
            "config": {"provider": provider.name, "model": provider.model, "mock": provider.is_mock, "seeds": [seed],
                       "runtime_config": config.as_dict(), "with_cf": with_cf, "limit": limit, "frozen": frozen,
                       "noise_rate": noise_rate,
+                      "gates_sha256": gates_hash(PROJECT_ROOT / "experiments" / "gates_v2.yaml"),
                       "benchmark_version": "v2", "evaluation_status": "provisional", "human_approved": False},
            "summary": {"n_records": len(records)}, "samples": records}
     store.insert_benchmark_run(row)
@@ -170,7 +172,8 @@ async def llm_pass(store: Store, gt: GroundTruthStore, run_id: str, provider: Mo
                 a, usage = await llm_attribution(data, provider)
             except Exception as exc:  # provider failure is recorded, never counted as a hit
                 a, usage = Attribution("llm", "llm-attr-v1", "unknown", [], {}), {"error": f"{type(exc).__name__}: {exc}"}
-            rec["attribution"]["llm"] = {**score_attribution(a.as_dict(), gt.get(rec["trace_id"]), span_agent),
+            gt_rows = [g for g in gt.get(rec["trace_id"]) if g["fault_type"] != "environment_noise"]
+            rec["attribution"]["llm"] = {**score_attribution(a.as_dict(), gt_rows, span_agent),
                                          "latency_ms": usage.get("latency_ms"), "n_candidates": len(a.candidates),
                                          "input_tokens": usage.get("input_tokens"), "output_tokens": usage.get("output_tokens"),
                                          "parse_status": usage.get("parse_status"), "model": usage.get("model"),

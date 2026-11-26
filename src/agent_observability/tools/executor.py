@@ -319,7 +319,7 @@ class ToolExecutor:
             raise ToolArgumentError("recipient and idempotency_key required")
         existing = self.store.get_side_effect(idempotency_key)
         if existing:
-            if (existing["request"] or {}).get("recipient") != recipient:
+            if existing["request"] != {"recipient": recipient, "message": message[:500]}:
                 raise IdempotencyConflict(f"idempotency key {idempotency_key} reused with a different request")
             return {**(existing["result"] or {}), "deduplicated": True}
         result = {"notification_id": "ntf-" + hashlib.sha256(idempotency_key.encode()).hexdigest()[:16], "recipient": recipient, "created_at": utc_now_iso()}

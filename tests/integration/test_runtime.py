@@ -48,8 +48,13 @@ async def test_five_roles_and_parallel_research(ctx, mock):
     assert agents == {"supervisor", "researcher", "budget", "planner", "reviewer"}
     searches = [s for s in spans if s["operation"].startswith("search_")]
     assert len(searches) == 3
-    # parallel: the three searches overlap in time
-    assert max(s["start_ns"] for s in searches) < min(s["end_ns"] for s in searches)
+    # parallel: every search was started before any search returned. Asserted on the trace's event sequence
+    # (exact), not on wall-clock timestamps, whose Windows granularity made this flaky (D-024: 2/300 runs).
+    ids = {s["span_id"] for s in searches}
+    evs = [e for e in ctx.store.get_events(res.trace_id) if e["span_id"] in ids]
+    calls = [e["sequence"] for e in evs if e["event_type"] == "tool.call"]
+    results = [e["sequence"] for e in evs if e["event_type"] == "tool.result"]
+    assert len(calls) == len(results) == 3 and max(calls) < min(results)
     msgs = ctx.store.get_messages(res.trace_id)
     assert all(m["receive_span_id"] for m in msgs)
     assert len(ctx.store.get_checkpoints(res.trace_id)) >= 4

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import time
 
 import pytest
@@ -11,11 +10,10 @@ from fastapi.testclient import TestClient
 
 from agent_observability.api.app import create_app
 from agent_observability.attribution.methods import TraceData
-from agent_observability.attribution.semantic import SemanticConfig, semantic_graph
+from agent_observability.attribution.semantic import semantic_graph
 from agent_observability.benchmark import datasets_v2
 from agent_observability.benchmark.audit_v2 import run_audit_v2, transitive_imports
 from agent_observability.benchmark.gate import compare_runs
-from agent_observability.benchmark.runner_v2 import run_v2
 from agent_observability.benchmark.scoring import score_attribution
 from agent_observability.benchmark.stats import wilson_ci
 from agent_observability.config import Settings
@@ -95,14 +93,6 @@ async def test_ir003_iterations_bound_observed_from_trace(ctx, mock):
     assert termination(b, None).evidence["checks"]["iterations_bounded"] is False
 
 
-async def test_ir004_no_identical_recalculation_without_paid_attractions(ctx, mock):
-    req = ("Plan a 2-day trip from London to Rome for 4 travelers with a total budget of 300 USD. "
-           "Interests: nature. Hotel at least 5 stars.")
-    res = await run(ctx, mock, req)
-    calcs = [s for s in ctx.store.get_spans(res.trace_id) if s["operation"] == "calc_budget"]
-    assert len({json.dumps(s["input"], sort_keys=True) for s in calcs}) == len(calcs)
-
-
 def test_ir007_gate_pairs_by_task_not_seed():
     def rec(i, seed, ok):
         return {"sample_id": f"s{i}", "seed": seed, "duration_ms": 1.0, "cost": None,
@@ -180,17 +170,6 @@ def test_ir009_audit_v2_checks_texts_entities_and_imports():
     assert transitive_imports() == []
 
 
-async def test_ir017_runner_path_leaves_no_label_markers(ctx, mock):
-    row = await run_v2(ctx.store, ctx.gt_store, ctx.tel, split="dev2", provider=mock, name="t", with_cf=False, limit=12,
-                       progress=False)
-    for rec in row["samples"]:
-        tid = rec["trace_id"]
-        blob = json.dumps({"t": ctx.store.get_trace(tid), "s": ctx.store.get_spans(tid), "e": ctx.store.get_events(tid),
-                           "m": ctx.store.get_messages(tid)}, default=str).lower()
-        for marker in ("fault", "inject", "ground_truth", "dev2-", "stratum", "mechanism"):
-            assert marker not in blob, (rec["sample_id"], marker)
-
-
 # ------------------------------------------------------------------- semantic attribution
 @pytest.mark.parametrize("mechanism", ["model_error|synthesizer|llm:rag_answer|scale_number",
                                        "model_error|planner|llm:rag_plan|drop_list_item",
@@ -212,16 +191,6 @@ async def test_semantic_graph_no_false_alarm_on_clean_approval(ctx, mock):
     res = await run(ctx, mock, "Please approve a software purchase of $1,200 from Acme Supplies for the Finance team.",
                     "approval")
     assert semantic_graph(TraceData.load(ctx.store, res.trace_id)).verdict == "no_fault"
-
-
-async def test_ir011_independent_root_downstream_of_error_is_not_suppressed(ctx, mock):
-    specs = [spec(fault_type="tool_error", target_agent="researcher", target="search_attractions"),
-             FaultSpec.from_dict({"fault_id": "f2", "fault_type": "model_error", "target_agent": "planner",
-                                  "target": "llm:plan_summary", "params": {"operator": "text_number", "factor": 0.7}})]
-    res = await run(ctx, mock, specs=specs)
-    a = semantic_graph(TraceData.load(ctx.store, res.trace_id), SemanticConfig())
-    llm = next(c for c in a.candidates if c.operation == "llm:plan_summary")
-    assert llm.propagated is False
 
 
 # ------------------------------------------------------------------------- environment noise

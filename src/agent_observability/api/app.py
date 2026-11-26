@@ -35,6 +35,7 @@ from ..telemetry.otlp import ingest_otlp
 from ..telemetry.validation import validate_trace
 from ..utils import new_id, utc_now_iso
 
+OTLP_MAX_BYTES = 5 * 1024 * 1024
 PROVIDERS = ["mock", "deepseek", "ollama", "openai_compatible"]
 
 
@@ -454,7 +455,11 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
         ctype = request.headers.get("content-type", "")
         if "protobuf" not in ctype:
             raise HTTPException(415, "only application/x-protobuf is supported")
+        if int(request.headers.get("content-length") or 0) > OTLP_MAX_BYTES:
+            raise HTTPException(413, "OTLP payload too large")
         body = await request.body()
+        if len(body) > OTLP_MAX_BYTES:
+            raise HTTPException(413, "OTLP payload too large")
         try:
             res = ingest_otlp(ctx.store, body)
         except Exception as exc:  # malformed payload
