@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
 from sqlalchemy import event
 
@@ -21,8 +22,11 @@ def _req(spans: list[tuple[str, str]]) -> bytes:
     return req.SerializeToString()
 
 
-def test_mixed_batch_outcomes_and_single_transaction(tmp_path):
+@pytest.mark.parametrize("path", ["bulk", "one_by_one"])
+def test_mixed_batch_outcomes_and_single_transaction(tmp_path, monkeypatch, path):
     st = Store(f"sqlite:///{(tmp_path / 'x.db').as_posix()}")
+    if path == "one_by_one":  # what happens after a conflict the lookups could not see (RLS / concurrent writer)
+        monkeypatch.setattr(Store, "_bulk_insert", lambda self, *a: False)
     ta, tb, tc = "a1" * 16, "b2" * 16, "c3" * 16
     assert ingest_otlp(st, _req([(tb, "22" * 8)]), tenant_id="beta")["inserted"] == 1  # beta owns trace tb
     assert ingest_otlp(st, _req([(ta, "11" * 8)]), tenant_id="acme")["inserted"] == 1

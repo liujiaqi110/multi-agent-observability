@@ -209,51 +209,107 @@ class Store:
             return []
         tids = sorted({r["trace_id"] for r, _ in items})
         sids = [r["span_id"] for r, _ in items]
-        out: list[str] = []
         with self._lock, self.engine.begin() as c:
             trace_tenant = {t: tn for t, tn in c.execute(
                 select(s.traces.c.trace_id, s.traces.c.tenant_id).where(s.traces.c.trace_id.in_(tids)))}
             owner = {sp: t for sp, t in c.execute(
                 select(s.spans.c.span_id, s.spans.c.trace_id).where(s.spans.c.span_id.in_(sids)))}
             foreign: set[str] = {t for t, tn in trace_tenant.items() if (tn or "default") != tenant_id}
-            next_seq: dict[str, int] = {}
-            for row, evs in items:
+            # classification that needs no write: rejected / duplicate / candidate
+            out: list[str | None] = []
+            seen: dict[str, str] = {}
+            for row, _ in items:
                 tid, sid = row["trace_id"], row["span_id"]
-                if tid in foreign or (sid in owner and owner[sid] != tid):
+                if tid in foreign or (sid in owner and owner[sid] != tid) or (sid in seen and seen[sid] != tid):
                     out.append("rejected")
-                    continue
-                if sid in owner:
+                elif sid in owner or sid in seen:
                     self.duplicate_span_exports += 1
                     out.append("duplicate")
-                    continue
-                sp = c.begin_nested()
-                try:
-                    if tid not in trace_tenant:
-                        c.execute(insert(s.traces).values(**new_trace(row)))
-                    c.execute(insert(s.spans).values(**row))
-                    evs = [dict(e) for e in evs]
-                    if any(not e.get("sequence") for e in evs):  # D-036 numbering, same transaction
-                        if tid not in next_seq:
-                            next_seq[tid] = int(c.execute(select(func.coalesce(func.max(s.events.c.sequence), 0))
-                                                          .where(s.events.c.trace_id == tid)).scalar_one()) + 1
-                        for e in evs:
-                            if not e.get("sequence"):
-                                e["sequence"] = next_seq[tid]
-                                next_seq[tid] += 1
-                    if evs:
-                        c.execute(insert(s.events), evs)
-                    sp.commit()
-                except IntegrityError:
-                    sp.rollback()
-                    next_seq.pop(tid, None)
-                    if tid not in trace_tenant:
-                        foreign.add(tid)  # invisible trace of another tenant (RLS): reject the rest of it too
-                    out.append("rejected")
-                    continue
-                trace_tenant.setdefault(tid, tenant_id)
-                owner[sid] = tid
-                out.append("inserted")
+                else:
+                    seen[sid] = tid
+                    out.append(None)
+            cand = [i for i, o in enumerate(out) if o is None]
+            if cand and self._bulk_insert(c, [items[i] for i in cand], trace_tenant, new_trace):
+                for i in cand:
+                    out[i] = "inserted"
+            elif cand:  # a conflict invisible to the lookups (RLS, concurrent writer): decide span by span
+                for i, res in zip(cand, self._insert_one_by_one(c, [items[i] for i in cand], trace_tenant, foreign,
+                                                                 new_trace), strict=True):
+                    out[i] = res
+        return [o or "rejected" for o in out]
+
+    @staticmethod
+    def _number_events(c, rows: list[tuple[dict[str, Any], list[dict[str, Any]]]]) -> list[dict[str, Any]]:
+        """D-036: external events carry no sequence; number them after each trace's current maximum."""
+        need = sorted({r["trace_id"] for r, evs in rows if any(not e.get("sequence") for e in evs)})
+        nxt = {t: 1 for t in need}
+        if need:
+            for t, m in c.execute(select(s.events.c.trace_id, func.max(s.events.c.sequence))
+                                  .where(s.events.c.trace_id.in_(need)).group_by(s.events.c.trace_id)):
+                nxt[t] = int(m or 0) + 1
+        out = []
+        for row, evs in rows:
+            for e in evs:
+                e = dict(e)
+                if not e.get("sequence"):
+                    e["sequence"] = nxt[row["trace_id"]]
+                    nxt[row["trace_id"]] += 1
+                out.append(e)
         return out
+
+    def _bulk_insert(self, c, rows, trace_tenant: dict[str, Any], new_trace) -> bool:
+        """All candidate rows with three multi-row statements inside a savepoint; False (rolled back) on conflict."""
+        new_traces, seen = [], set()
+        for row, _ in rows:
+            if row["trace_id"] not in trace_tenant and row["trace_id"] not in seen:
+                seen.add(row["trace_id"])
+                new_traces.append(new_trace(row))
+        sp = c.begin_nested()
+        try:
+            if new_traces:
+                c.execute(insert(s.traces), new_traces)
+            c.execute(insert(s.spans), [r for r, _ in rows])
+            evs = self._number_events(c, rows)
+            if evs:
+                c.execute(insert(s.events), evs)
+            sp.commit()
+        except IntegrityError:
+            sp.rollback()
+            return False
+        for t in seen:
+            trace_tenant[t] = None
+        return True
+
+    def _insert_one_by_one(self, c, rows, trace_tenant: dict[str, Any], foreign: set[str], new_trace) -> list[str]:
+        res = []
+        for row, evs in rows:
+            tid = row["trace_id"]
+            if tid in foreign:
+                res.append("rejected")
+                continue
+            sp = c.begin_nested()
+            try:
+                if tid not in trace_tenant:
+                    c.execute(insert(s.traces).values(**new_trace(row)))
+                c.execute(insert(s.spans).values(**row))
+                ev = self._number_events(c, [(row, evs)])
+                if ev:
+                    c.execute(insert(s.events), ev)
+                sp.commit()
+            except IntegrityError:
+                sp.rollback()
+                same = c.execute(select(s.spans.c.trace_id).where(s.spans.c.span_id == row["span_id"])).first()
+                if same is not None and same[0] == tid:  # concurrent re-export of the same span
+                    self.duplicate_span_exports += 1
+                    res.append("duplicate")
+                    continue
+                if tid not in trace_tenant:
+                    foreign.add(tid)  # invisible trace of another tenant (RLS): reject the rest of it too
+                res.append("rejected")
+                continue
+            trace_tenant.setdefault(tid, None)
+            res.append("inserted")
+        return res
 
     def get_spans(self, trace_id: str) -> list[dict[str, Any]]:
         with self.engine.connect() as c:
