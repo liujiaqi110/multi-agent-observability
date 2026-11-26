@@ -59,7 +59,13 @@ its traces (200), B gets 404 for both A traces, list A = 2 / B = 0; fault inject
 401; the old shared test token 401; 61 audit rows.
 
 ## Gate decision (v1.4, G-SEC for the single-host reference profile)
-**PASS (internal review)**: zero successful cross-tenant accesses in the negative tests, the PostgreSQL RLS tests and the
+> **RETRACTED (2026-11-27).** The isolated review R3 found two critical privilege escalations present in v1.4
+> (R3-001/R3-002: a tenant admin could obtain platform-admin rights by rotating or issuing a tenant-scoped token of a
+> platform admin, because global `*` role bindings were merged into tenant tokens). v1.4 therefore did **not** meet
+> G-SEC. Fixed in `feature/v1.6-sre-deployment` (commit 076fd87); see `docs/v2.0/SECURITY_REVIEW.md`. The original
+> text is kept below unchanged for the record.
+
+~~**PASS (internal review)**~~ (original claim): zero successful cross-tenant accesses in the negative tests, the PostgreSQL RLS tests and the
 real-stack smoke; no open critical/high security defect known to us (D-032/033/034/035 fixed with regression and
 mutation evidence). Not claimed: third-party penetration test or audit (NOT RUN), real enterprise SSO integration
 (only a local test IdP; browser login flow not implemented), container image vulnerability scan (NOT RUN), compliance

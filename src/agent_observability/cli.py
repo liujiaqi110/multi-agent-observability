@@ -21,6 +21,11 @@ def cmd_serve(args) -> int:
     import uvicorn
 
     workers = int(os.environ.get("MAO_API_WORKERS", "1"))  # D-044: multi-process API (state lives in PostgreSQL)
+    if workers > 1 and not os.environ.get("PROMETHEUS_MULTIPROC_DIR"):
+        import tempfile
+
+        # D-045: aggregate metrics over API processes; a fresh dir per start so stale process files never count
+        os.environ["PROMETHEUS_MULTIPROC_DIR"] = tempfile.mkdtemp(prefix="mao-prom-")
     uvicorn.run("agent_observability.api.app:create_app", factory=True, host=args.host, port=args.port, log_level="info",
                 workers=workers)
     return 0

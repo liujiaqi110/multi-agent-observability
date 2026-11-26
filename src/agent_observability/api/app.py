@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from ..attribution.methods import METHODS, attribute
 from ..benchmark import datasets
@@ -312,15 +313,16 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
             resp.headers["x-request-id"] = rid
             return resp
         try:
-            p = resolve(request)
+            # D-046: token lookup is blocking DB I/O -> never on the event loop
+            p = await run_in_threadpool(resolve, request)
         except OIDCError as exc:
             p, why = None, f"oidc: {exc}"
         else:
             why = "missing or invalid credentials"
         if p is None:
-            auditlog.write(action="authenticate", result="deny", actor_id=None, actor_kind=None, tenant_id=None,
-                           request_id=rid, object_type="path", object_id=path, status_code=401,
-                           detail={"reason": why[:200]})
+            await run_in_threadpool(auditlog.write, action="authenticate", result="deny", actor_id=None,
+                                    actor_kind=None, tenant_id=None, request_id=rid, object_type="path",
+                                    object_id=path, status_code=401, detail={"reason": why[:200]})
             metrics.auth_denials.labels("unauthenticated").inc()
             return JSONResponse({"error": {"code": "unauthenticated", "message": "missing or invalid credentials"},
                                  "detail": "missing or invalid API token"}, status_code=401,
@@ -336,10 +338,11 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
                 getattr(request.state, "audit_read", None):
             route = request.scope.get("route")
             res = "allow" if resp.status_code < 400 else ("deny" if resp.status_code in (401, 403, 404) else "error")
-            auditlog.write(action=f"{request.method} {getattr(route, 'path', path)}"[:64], result=res, actor_id=p.id,
-                           actor_kind=p.kind, tenant_id=None if p.tenant_id == "*" else p.tenant_id, request_id=rid,
-                           object_type="path", object_id=path, status_code=resp.status_code,
-                           detail=getattr(request.state, "audit_read", None))
+            await run_in_threadpool(auditlog.write, action=f"{request.method} {getattr(route, 'path', path)}"[:64],
+                                    result=res, actor_id=p.id, actor_kind=p.kind,
+                                    tenant_id=None if p.tenant_id == "*" else p.tenant_id, request_id=rid,
+                                    object_type="path", object_id=path, status_code=resp.status_code,
+                                    detail=getattr(request.state, "audit_read", None))
         resp.headers["x-request-id"] = rid
         return resp
 
@@ -882,11 +885,13 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
             raise HTTPException(415, f"unsupported content-encoding {enc[:20]}")
         project = request.headers.get("x-mao-project") or None
         if project:
-            prj = identity.project(project)
+            prj = await run_in_threadpool(identity.project, project)
             if not prj or prj["tenant_id"] != write_tenant(p):
                 raise HTTPException(422, "unknown project for this tenant")
         try:
-            res = ingest_otlp(ctx.store, body, tenant_id=write_tenant(p), project_id=project)
+            # D-046: protobuf parsing + span writes are blocking -> thread pool (contextvars are copied)
+            res = await run_in_threadpool(ingest_otlp, ctx.store, body, tenant_id=write_tenant(p),
+                                          project_id=project)
             for k in ("inserted", "duplicates", "rejected"):
                 metrics.otlp_spans.labels(k).inc(res[k])
         except Exception as exc:  # malformed payload

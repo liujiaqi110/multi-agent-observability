@@ -3,14 +3,20 @@
 Cardinality rule: labels are bounded enumerations only (route template, method, status class, queue status, kind,
 outcome). Tenant, user, trace and item ids are NEVER labels. Process-local counters/histograms come from the API
 process; queue/worker state is read from the database at scrape time, so it reflects all worker processes.
+
+D-045: with ``MAO_API_WORKERS > 1`` every API process keeps its own values; ``PROMETHEUS_MULTIPROC_DIR`` (set by
+``mao serve``) switches prometheus_client to multiprocess mode and ``render`` aggregates all processes: counters and
+histograms are summed, DB-derived gauges take the most recent value, per-process gauges are summed over live
+processes.
 """
 
 from __future__ import annotations
 
+import os
 import time
 from typing import Any
 
-from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, generate_latest
+from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, generate_latest, multiprocess
 from sqlalchemy import func, select
 
 from ..storage import schema as s
@@ -20,6 +26,9 @@ class PlatformMetrics:
     def __init__(self):
         self.registry = CollectorRegistry()
         r = self.registry
+        self.multiprocess = bool(os.environ.get("PROMETHEUS_MULTIPROC_DIR"))
+        recent = {"multiprocess_mode": "mostrecent"} if self.multiprocess else {}
+        livesum = {"multiprocess_mode": "livesum"} if self.multiprocess else {}
         self.http_requests = Counter("mao_http_requests_total", "HTTP requests", ["method", "route", "status_class"],
                                      registry=r)
         self.http_latency = Histogram("mao_http_request_duration_seconds", "HTTP request latency", ["method", "route"],
@@ -27,17 +36,17 @@ class PlatformMetrics:
         self.otlp_spans = Counter("mao_otlp_spans_total", "OTLP spans by result", ["result"], registry=r)
         self.auth_denials = Counter("mao_auth_denials_total", "Authentication/authorization denials", ["kind"],
                                     registry=r)
-        self.queue_items = Gauge("mao_queue_items", "Work items by status (all workers)", ["status"], registry=r)
+        self.queue_items = Gauge("mao_queue_items", "Work items by status (all workers)", ["status"], registry=r, **recent)
         self.queue_oldest_age = Gauge("mao_queue_oldest_queued_age_seconds", "Age of the oldest claimable item",
-                                      registry=r)
+                                      registry=r, **recent)
         self.expired_leases = Gauge("mao_queue_running_with_expired_lease", "Running items whose lease expired",
-                                    registry=r)
-        self.db_pool_checked_out = Gauge("mao_db_pool_checked_out", "DB connections checked out (API process)",
-                                         registry=r)
-        self.db_up = Gauge("mao_db_up", "1 if the database answered the scrape query", registry=r)
-        self.span_persist_failures = Gauge("mao_span_persistence_failures", "Span persistence failures (API process)",
-                                           registry=r)
-        self.scrape_duration = Gauge("mao_metrics_scrape_seconds", "Time to collect DB-derived metrics", registry=r)
+                                    registry=r, **recent)
+        self.db_pool_checked_out = Gauge("mao_db_pool_checked_out", "DB connections checked out (sum over API processes)",
+                                         registry=r, **livesum)
+        self.db_up = Gauge("mao_db_up", "1 if the database answered the scrape query", registry=r, **recent)
+        self.span_persist_failures = Gauge("mao_span_persistence_failures", "Span persistence failures (sum over API processes)",
+                                           registry=r, **livesum)
+        self.scrape_duration = Gauge("mao_metrics_scrape_seconds", "Time to collect DB-derived metrics", registry=r, **recent)
 
     def observe_request(self, method: str, route: str, status: int, seconds: float) -> None:
         self.http_requests.labels(method, route, f"{status // 100}xx").inc()
@@ -68,4 +77,8 @@ class PlatformMetrics:
         self.scrape_duration.set(time.perf_counter() - t0)
 
     def render(self) -> bytes:
+        if self.multiprocess:
+            agg = CollectorRegistry()
+            multiprocess.MultiProcessCollector(agg)
+            return generate_latest(agg)
         return generate_latest(self.registry)

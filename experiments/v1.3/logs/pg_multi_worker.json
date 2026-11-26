@@ -2,18 +2,18 @@
  "items": 300,
  "workers": 4,
  "concurrency_each": 4,
- "elapsed_s": 3.703570604324341,
- "throughput_items_per_s": 81.00291098803835,
+ "elapsed_s": 24.297614336013794,
+ "throughput_items_per_s": 12.346891174222879,
  "result": {
   "succeeded": 300
  },
  "claims": 300,
  "side_effect_rows": 300,
  "succeeded_by_worker": {
-  "pgw0": 71,
-  "pgw1": 71,
-  "pgw2": 80,
-  "pgw3": 78
+  "pgw0": 82,
+  "pgw1": 78,
+  "pgw2": 73,
+  "pgw3": 67
  },
  "note": "diag.sleep 20 ms handler; queue overhead dominated; mock workload"
 }

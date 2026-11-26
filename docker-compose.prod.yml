@@ -28,10 +28,10 @@ services:
     build: .
     command: ["python", "-m", "agent_observability", "db", "migrate"]
     environment: &env
-      MAO_ENV: production
+      MAO_ENV: ${MAO_ENV:-production}  # override to "staging" ONLY for isolated test instances
       MAO_AUTO_MIGRATE: "0"
       MAO_INPROCESS_WORKER: "0"
-      MAO_ALLOW_FAULT_INJECTION: "0"
+      MAO_ALLOW_FAULT_INJECTION: ${MAO_ALLOW_FAULT_INJECTION:-0}  # refused at start-up when MAO_ENV=production
       MAO_AUTH_MODE: ${MAO_AUTH_MODE:-token}
       MAO_OIDC_ISSUER: ${MAO_OIDC_ISSUER:-}
       MAO_OIDC_AUDIENCE: ${MAO_OIDC_AUDIENCE:-}
