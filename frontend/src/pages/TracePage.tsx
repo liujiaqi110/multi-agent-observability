@@ -346,7 +346,7 @@ function Attribution({ traceId, spans, onSelect }: { traceId: string; spans: Jso
     <>
       <div className="row" style={{ alignItems: "center" }}>
         <button onClick={runAll}>Run attribution (graph + baselines)</button>
-        <button className="secondary" onClick={() => api.groundTruth(traceId).then((r) => setGt(r.faults))}>Reveal injected ground truth</button>
+        <button className="secondary" onClick={() => api.groundTruth(traceId).then((r) => setGt(r.faults)).catch((e) => setError(`Ground truth not available: ${e.message}`))}>Reveal injected ground truth</button>
       </div>
       <ErrorBox error={error} />
       <div className="note">Methods read only spans / events / messages. Ground truth comes from a separate store and is shown here for human comparison only.</div>

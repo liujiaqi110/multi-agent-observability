@@ -23,6 +23,7 @@ from ..benchmark.gate import compare_runs, gates_hash, load_gates
 from ..benchmark.runner import run_benchmark
 from ..config import PROJECT_ROOT
 from ..context import AppContext, build_context
+from ..evaluation.blind import agreement, blind_view, validate_label
 from ..evaluation.calibration import agreement_report
 from ..evaluation.engine import METRIC_RUBRICS, evaluate_trace, summarize
 from ..evaluation.judge import PlanQualityJudge
@@ -31,6 +32,7 @@ from ..providers import ProviderError, make_provider
 from ..replay import engine as replay
 from ..runtime.contracts import TaskInput
 from ..runtime.runner import RunOptions, run_task
+from ..storage.store import BlindAnnotationStore
 from ..telemetry.otlp import ingest_otlp
 from ..telemetry.validation import validate_trace
 from ..utils import new_id, utc_now_iso
@@ -70,6 +72,22 @@ class AnnotationIn(BaseModel):
     label: Literal["pass", "fail"]
     annotator: str = Field(min_length=1, max_length=64)
     note: str | None = None
+
+
+class BatchIn(BaseModel):
+    batch_id: str = Field(min_length=1, max_length=64)
+    trace_ids: list[str] = Field(min_length=1, max_length=5000)
+    reference_split: Literal["dev3", "eval3"] | None = None
+
+
+class BlindLabelIn(BaseModel):
+    annotator: str = Field(min_length=1, max_length=64)
+    status: str
+    root_span_ids: list[str] = Field(default_factory=list)
+    non_fatal_span_ids: list[str] = Field(default_factory=list)
+    confidence: int
+    evidence_span_ids: list[str] = Field(default_factory=list)
+    rationale: str = Field(default="", max_length=4000)
 
 
 class AttributeIn(BaseModel):
@@ -375,9 +393,60 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
 
     @app.get("/api/traces/{trace_id}/ground-truth")
     def ground_truth(trace_id: str) -> dict[str, Any]:
-        # For human inspection in the UI only. Attribution methods never call this.
+        # For human inspection only; disabled by default (R-001: would break blind annotation). Attribution
+        # methods never call this.
+        if not ctx.settings.expose_ground_truth:
+            raise HTTPException(403, "ground truth is not exposed (set MAO_EXPOSE_GROUND_TRUTH=1 on an isolated "
+                                     "evaluation instance; never while blind annotation is running)")
         return {"trace_id": trace_id, "faults": ctx.gt_store.get(trace_id),
                 "note": "injected-fault labels from the isolated ground-truth store"}
+
+    # ------------------------------------------------------- blind annotation (v1.2)
+    blind = BlindAnnotationStore(ctx.store)
+
+    @app.post("/api/annotation/batches")
+    def create_batch(body: BatchIn) -> dict[str, Any]:
+        missing = [t for t in body.trace_ids if not ctx.store.trace_exists(t)]
+        if missing:
+            raise HTTPException(404, f"unknown traces: {missing[:3]}")
+        ref = None
+        if body.reference_split:
+            from ..benchmark.v3 import generator as g3
+            ref = str(g3.split_dir(body.reference_split) / "references.jsonl")
+        items = blind.create_items(body.batch_id, list(dict.fromkeys(body.trace_ids)), ref)
+        return {"batch_id": body.batch_id, "n_items": len(items)}
+
+    @app.get("/api/annotation/queue")
+    def annotation_queue(annotator: str, batch_id: str | None = None) -> dict[str, Any]:
+        # only the caller's own pending items; never other annotators' labels
+        return {"annotator": annotator, "pending": blind.pending(annotator, batch_id)}
+
+    @app.get("/api/annotation/items/{item_id}")
+    def annotation_item(item_id: str) -> dict[str, Any]:
+        item = blind.get_item(item_id)
+        if not item:
+            raise HTTPException(404, "item not found")
+        return blind_view(ctx.store, item)
+
+    @app.post("/api/annotation/items/{item_id}/labels")
+    def annotation_label(item_id: str, body: BlindLabelIn) -> dict[str, Any]:
+        item = blind.get_item(item_id)
+        if not item:
+            raise HTTPException(404, "item not found")
+        span_ids = {s["span_id"] for s in ctx.store.get_spans(item["trace_id"])}
+        try:
+            row = validate_label(body.model_dump(), span_ids)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        try:
+            lid = blind.put_label({"item_id": item_id, **row})
+        except Exception as exc:  # unique (item, annotator): labels are immutable, disagreements are kept
+            raise HTTPException(409, "this annotator already labelled this item") from exc
+        return {"id": lid}
+
+    @app.get("/api/annotation/agreement")
+    def annotation_agreement(batch_id: str | None = None) -> dict[str, Any]:
+        return agreement(blind.labels(batch_id))
 
     # ---------------------------------------------------------------- replay
     @app.get("/api/traces/{trace_id}/replay/events")

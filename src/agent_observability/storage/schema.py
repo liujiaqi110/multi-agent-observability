@@ -252,3 +252,33 @@ ground_truth = _Table(
     Column("created_at", String(40), nullable=False),
 )
 Index("ix_gt_trace", ground_truth.c.trace_id)
+
+# --------------------------------------------------------------------------------------
+# v1.2 blind annotation: items are opaque handles on traces; labels never reference ground truth.
+# --------------------------------------------------------------------------------------
+annotation_items = _Table(
+    "annotation_items",
+    metadata,
+    Column("item_id", String(40), primary_key=True),  # opaque, not derived from the trace id
+    Column("trace_id", String(32), ForeignKey("traces.trace_id", ondelete="CASCADE"), nullable=False),
+    Column("batch_id", String(64), nullable=False),
+    Column("reference_path", String(512)),  # FactProvider snapshot shown to annotators (optional)
+    Column("created_at", String(40), nullable=False),
+)
+Index("ix_annotation_items_batch", annotation_items.c.batch_id)
+
+blind_labels = _Table(
+    "blind_labels",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("item_id", String(40), ForeignKey("annotation_items.item_id", ondelete="CASCADE"), nullable=False),
+    Column("annotator", String(64), nullable=False),
+    Column("status", String(24), nullable=False),  # single_root|multi_root|non_fatal|environment|no_fault|insufficient
+    Column("root_span_ids", JSON),
+    Column("non_fatal_span_ids", JSON),
+    Column("confidence", Integer, nullable=False),  # 1..5
+    Column("evidence_span_ids", JSON),
+    Column("rationale", Text),
+    Column("created_at", String(40), nullable=False),
+    UniqueConstraint("item_id", "annotator", name="uq_blind_label_item_annotator"),
+)

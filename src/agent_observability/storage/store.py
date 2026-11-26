@@ -385,3 +385,47 @@ class GroundTruthStore:
         with self.engine.connect() as c:
             q = select(s.ground_truth).where(s.ground_truth.c.trace_id == trace_id).order_by(s.ground_truth.c.id)
             return [_row(r) for r in c.execute(q)]
+
+
+class BlindAnnotationStore:
+    """Blind-annotation persistence (v1.2). Kept separate from Store's other facades; same database."""
+
+    def __init__(self, store: Store):
+        self.store = store
+        self.engine = store.engine
+
+    def create_items(self, batch_id: str, trace_ids: list[str], reference_path: str | None = None) -> list[str]:
+        import secrets
+
+        rows = [{"item_id": "ann-" + secrets.token_hex(8), "trace_id": t, "batch_id": batch_id,
+                 "reference_path": reference_path, "created_at": utc_now_iso()} for t in trace_ids]
+        if rows:
+            with self.engine.begin() as c:
+                c.execute(insert(s.annotation_items), rows)
+        return [r["item_id"] for r in rows]
+
+    def get_item(self, item_id: str) -> dict[str, Any] | None:
+        with self.engine.connect() as c:
+            r = c.execute(select(s.annotation_items).where(s.annotation_items.c.item_id == item_id)).first()
+            return _row(r) if r else None
+
+    def pending(self, annotator: str, batch_id: str | None = None) -> list[str]:
+        done = select(s.blind_labels.c.item_id).where(s.blind_labels.c.annotator == annotator)
+        q = select(s.annotation_items.c.item_id).where(s.annotation_items.c.item_id.not_in(done))
+        if batch_id:
+            q = q.where(s.annotation_items.c.batch_id == batch_id)
+        with self.engine.connect() as c:
+            return [r[0] for r in c.execute(q.order_by(s.annotation_items.c.item_id))]
+
+    def put_label(self, row: dict[str, Any]) -> int:
+        row = {**row, "created_at": utc_now_iso()}
+        with self.engine.begin() as c:
+            return int(c.execute(insert(s.blind_labels).values(**row)).inserted_primary_key[0])
+
+    def labels(self, batch_id: str | None = None) -> list[dict[str, Any]]:
+        q = select(s.blind_labels, s.annotation_items.c.batch_id).join(
+            s.annotation_items, s.annotation_items.c.item_id == s.blind_labels.c.item_id)
+        if batch_id:
+            q = q.where(s.annotation_items.c.batch_id == batch_id)
+        with self.engine.connect() as c:
+            return [_row(r) for r in c.execute(q.order_by(s.blind_labels.c.id))]

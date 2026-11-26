@@ -54,6 +54,8 @@ class Settings:
     retention_days: float | None = None
     retention_mode: str = "payloads"
     config_version: str = "runtime-v1"
+    # R-001: injected-fault labels are only served when explicitly enabled (never during blind annotation)
+    expose_ground_truth: bool = False
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -77,6 +79,7 @@ class Settings:
             deepseek_price_out_per_1k=_opt_float("MAO_DEEPSEEK_PRICE_OUT_PER_1K"),
             otlp_endpoint=env.get("MAO_OTLP_ENDPOINT", ""),
             api_token=env.get("MAO_API_TOKEN", ""),
+            expose_ground_truth=env.get("MAO_EXPOSE_GROUND_TRUTH", "").lower() in ("1", "true", "yes"),
             retention_days=_opt_float("MAO_RETENTION_DAYS"),
             retention_mode=env.get("MAO_RETENTION_MODE", "payloads"),
             config_version=env.get("MAO_CONFIG_VERSION", "runtime-v1"),

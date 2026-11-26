@@ -47,7 +47,8 @@ def test_run_query_topology_eval_attr_replay(client):
     assert metrics["plan_quality_judge"]["judge"]["parse_status"] == "ok"
     assert metrics["plan_quality_judge"]["judge"]["mock"] is True
     att = client.post(f"/api/traces/{tid}/attribute", json={"method": "graph"}).json()
-    gt = client.get(f"/api/traces/{tid}/ground-truth").json()["faults"]
+    assert client.get(f"/api/traces/{tid}/ground-truth").status_code == 403  # R-001 default
+    gt = client.app.state.ctx.gt_store.get(tid)
     assert att["candidates"][0]["span_id"] in gt[0]["injected_span_ids"]
     rep = client.post(f"/api/traces/{tid}/replay", json={"mode": "recorded"}).json()
     assert rep["outputs_equal"] is True

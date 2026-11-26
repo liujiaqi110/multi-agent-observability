@@ -219,3 +219,63 @@ def test_harness_runs_start_without_side_effects(tmp_path: Path):
     assert h.store.count_side_effects() == 1
     h.reset_side_effects()
     assert h.store.count_side_effects() == 0
+
+
+async def test_blind_annotation_api_hides_labels_and_attributions(ctx, tmp_path: Path):
+    from fastapi.testclient import TestClient
+
+    from agent_observability.api.app import create_app
+    from agent_observability.fault_injection.injector import FaultInjector, FaultSpec
+
+    inj = FaultInjector([FaultSpec("LEAKCHECK-FID", "tool_error", "loader", "load_rows", persistent=True)], seed=1,
+                        gt_store=ctx.gt_store)
+    r, d = await _run(ctx, inj)
+    ctx.store.insert_attribution({"trace_id": r.trace_id, "method": "graph", "method_version": "g", "verdict": "fault",
+                                  "candidates": [{"span_id": "SECRET-RANK"}], "details": {}})
+    with TestClient(create_app(ctx)) as c:
+        assert c.get(f"/api/traces/{r.trace_id}/ground-truth").status_code == 403
+        b = c.post("/api/annotation/batches", json={"batch_id": "b1", "trace_ids": [r.trace_id],
+                                                    "reference_split": "dev3"}).json()
+        assert b["n_items"] == 1
+        item = c.get("/api/annotation/queue", params={"annotator": "ann-a"}).json()["pending"][0]
+        assert item.startswith("ann-") and r.trace_id not in item
+        view = c.get(f"/api/annotation/items/{item}").json()
+        blob = json.dumps(view)
+        for forbidden in ("SECRET-RANK", "tool_error", "LEAKCHECK-FID", "injected", "ground_truth", "experiment", "split",
+                          r.trace_id):
+            assert forbidden not in blob, forbidden
+        span_ids = [s["span_id"] for s in view["spans"]]
+        root = next(s["span_id"] for s in view["spans"] if s["status"] == "error" and s["span_kind"] == "tool")
+        bad = c.post(f"/api/annotation/items/{item}/labels", json={"annotator": "ann-a", "status": "single_root",
+                                                                    "root_span_ids": [], "confidence": 4,
+                                                                    "rationale": "x"})
+        assert bad.status_code == 422
+        bad2 = c.post(f"/api/annotation/items/{item}/labels", json={"annotator": "ann-a", "status": "single_root",
+                                                                     "root_span_ids": ["nope"], "confidence": 4,
+                                                                     "rationale": "x"})
+        assert bad2.status_code == 422
+        ok = c.post(f"/api/annotation/items/{item}/labels", json={"annotator": "ann-a", "status": "environment",
+                                                                   "root_span_ids": [root], "confidence": 4,
+                                                                   "evidence_span_ids": span_ids[:1],
+                                                                   "rationale": "503 on every attempt"})
+        assert ok.status_code == 200
+        assert c.post(f"/api/annotation/items/{item}/labels", json={"annotator": "ann-a", "status": "no_fault",
+                                                                     "confidence": 1, "rationale": "y"}).status_code == 409
+        assert c.get("/api/annotation/queue", params={"annotator": "ann-a"}).json()["pending"] == []
+        # one annotator only -> agreement is NOT RUN, never a synthetic kappa
+        ag = c.get("/api/annotation/agreement").json()
+        assert ag["status"] == "NOT RUN"
+
+
+def test_kappa_and_set_agreement():
+    from agent_observability.evaluation.blind import agreement, cohen_kappa
+
+    assert cohen_kappa(["a", "a", "b", "b"], ["a", "a", "b", "b"]) == 1.0
+    assert abs(cohen_kappa(["a", "b", "a", "b"], ["a", "a", "b", "b"])) < 1e-9
+    labs = [{"item_id": "i1", "annotator": "x", "status": "single_root", "root_span_ids": ["s1"]},
+            {"item_id": "i1", "annotator": "y", "status": "single_root", "root_span_ids": ["s1"]},
+            {"item_id": "i2", "annotator": "x", "status": "multi_root", "root_span_ids": ["s1", "s2"]},
+            {"item_id": "i2", "annotator": "y", "status": "single_root", "root_span_ids": ["s2"]}]
+    ag = agreement(labs)["pairs"][0]
+    assert ag["n_common"] == 2 and ag["status_agreement"] == 0.5 and ag["root_set_mean_jaccard"] == 0.75
+    assert ag["disagreements"] == ["i2"]

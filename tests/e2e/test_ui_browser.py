@@ -35,12 +35,12 @@ def _chromium() -> str | None:
     return None
 
 
-@pytest.fixture()
-def server(tmp_path):
+def _serve(tmp_path, expose_gt: bool):
     if not (PROJECT_ROOT / "frontend" / "dist" / "index.html").exists():
         pytest.skip("frontend not built")
     ctx = build_context(Settings(db_url=f"sqlite:///{(tmp_path / 'ui.db').as_posix()}",
-                                 ground_truth_db_url=f"sqlite:///{(tmp_path / 'gt.db').as_posix()}", api_token=TOKEN))
+                                 ground_truth_db_url=f"sqlite:///{(tmp_path / 'gt.db').as_posix()}", api_token=TOKEN,
+                                 expose_ground_truth=expose_gt))
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
@@ -51,7 +51,22 @@ def server(tmp_path):
         if srv.started:
             break
         time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}"
+    return ctx, f"http://127.0.0.1:{port}", srv, th
+
+
+@pytest.fixture()
+def server(tmp_path):
+    # isolated evaluation instance: ground truth explicitly exposed for the comparison view
+    _, url, srv, th = _serve(tmp_path, True)
+    yield url
+    srv.should_exit = True
+    th.join(timeout=10)
+
+
+@pytest.fixture()
+def blind_server(tmp_path):
+    ctx, url, srv, th = _serve(tmp_path, False)
+    yield ctx, url
     srv.should_exit = True
     th.join(timeout=10)
 
@@ -104,3 +119,53 @@ def test_ui_end_to_end(server):
         page.wait_for_selector("text=Traces")
         browser.close()
     assert not errors, errors
+
+
+def test_blind_annotation_ui(blind_server):
+    import asyncio
+
+    from agent_observability.fault_injection.injector import FaultInjector, FaultSpec
+    from agent_observability.providers import MockProvider
+    from agent_observability.runtime.contracts import TaskInput
+    from agent_observability.runtime.runner import RunOptions, run_task
+    from agent_observability.storage.store import BlindAnnotationStore
+
+    sync_api = pytest.importorskip("playwright.sync_api")
+    exe = _chromium()
+    if not exe:
+        pytest.skip("no Chromium binary available")
+    ctx, url = blind_server
+    inj = FaultInjector([FaultSpec("UIFAULT-1", "tool_error", "loader", "load_rows", persistent=True)], seed=1,
+                        gt_store=ctx.gt_store)
+    task = TaskInput(task_id="t-ui", scenario_id="dataset:test", workflow="data",
+                     request="Total revenue for Aurora Lamp, North region, Q1 please.")
+    r = asyncio.run(run_task(ctx.tel, ctx.store, task, RunOptions(provider=MockProvider(), seed=1, interceptor=inj)))
+    BlindAnnotationStore(ctx.store).create_items("ui-batch", [r.trace_id])
+    errors: list[str] = []
+    seen: list[str] = []
+    with sync_api.sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=exe)
+        page = browser.new_page(viewport={"width": 1400, "height": 900})
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("response", lambda resp: seen.append(resp.url))
+        page.goto(url + "/")
+        page.get_by_label("API token").fill(TOKEN)
+        page.goto(url + "/#/annotate")
+        page.reload()
+        page.get_by_label("annotator id").fill("ui-annotator")
+        page.get_by_role("button", name="Load my queue").click()
+        page.wait_for_selector("text=1 item(s) pending")
+        body = page.inner_text("main")
+        assert "UIFAULT-1" not in body and "tool_error" not in body and r.trace_id not in body
+        root = next(s["span_id"] for s in ctx.store.get_spans(r.trace_id) if s["status"] == "error" and
+                    s["span_kind"] == "tool")
+        page.get_by_label(f"root {root}").check()
+        page.get_by_label("label status").select_option("environment")
+        page.get_by_label("rationale").fill("every load attempt returned 503")
+        page.get_by_role("button", name="Submit label").click()
+        page.wait_for_selector("text=Nothing left to annotate.")
+        browser.close()
+    assert not errors, errors
+    assert not any("ground-truth" in u or "/attribut" in u or "/evaluations" in u for u in seen), seen
+    labs = BlindAnnotationStore(ctx.store).labels("ui-batch")
+    assert len(labs) == 1 and labs[0]["root_span_ids"] == [root] and labs[0]["status"] == "environment"

@@ -5,6 +5,7 @@ import TracePage from "./pages/TracePage";
 import BenchmarksPage from "./pages/BenchmarksPage";
 import StatsPage from "./pages/StatsPage";
 import AuditPage from "./pages/AuditPage";
+import AnnotatePage from "./pages/AnnotatePage";
 
 function useHash(): string {
   const [h, setH] = useState(window.location.hash || "#/runs");
@@ -33,12 +34,14 @@ export default function App() {
   else if (section === "benchmarks") page = <BenchmarksPage runId={parts[1]} />;
   else if (section === "stats") page = <StatsPage />;
   else if (section === "audit") page = <AuditPage />;
+  else if (section === "annotate") page = <AnnotatePage />;
   else page = <RunsPage />;
   const nav = [
     ["runs", "Runs & Traces"],
     ["benchmarks", "Benchmarks & Gate"],
     ["stats", "Cost / Latency"],
     ["audit", "Data Audit"],
+    ["annotate", "Blind Annotation"],
   ];
   return (
     <>

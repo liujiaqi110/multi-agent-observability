@@ -27,7 +27,7 @@ def http(ctx):
 
 
 @pytest.mark.parametrize("sample_id,faulty", [("dev-001", False), ("dev-019", True), ("dev-024", True)])
-def test_full_loop(http, sample_id, faulty):
+def test_full_loop(http, ctx, sample_id, faulty):
     r = http.post("/api/runs", json={"split": "dev", "sample_id": sample_id, "provider": "mock", "seed": 1})
     assert r.status_code == 200, r.text
     run = r.json()
@@ -50,7 +50,12 @@ def test_full_loop(http, sample_id, faulty):
         assert verdicts["efficiency"] == "fail"  # recovered, but the trajectory paid for it
 
     att = http.post(f"/api/traces/{tid}/attribute", json={"method": "graph"}).json()
-    gt = http.get(f"/api/traces/{tid}/ground-truth").json()["faults"]
+    r_gt = http.get(f"/api/traces/{tid}/ground-truth")
+    if BASE_URL and r_gt.status_code == 403:
+        pytest.skip("deployed instance does not expose ground truth (R-001 default); attribution check NOT RUN")
+    gt = r_gt.json()["faults"] if BASE_URL else ctx.gt_store.get(tid)
+    if not BASE_URL:
+        assert r_gt.status_code == 403  # labels are not served by default
     if faulty:
         roots = {sid for g in gt for sid in g["injected_span_ids"]}
         assert att["verdict"] == "fault" and att["candidates"][0]["span_id"] in roots

@@ -36,6 +36,10 @@ export const api = {
     req(`/api/traces/${id}/attribute`, { method: "POST", body: JSON.stringify({ method }) }),
   attributions: (id: string) => req<Json[]>(`/api/traces/${id}/attributions`),
   groundTruth: (id: string) => req(`/api/traces/${id}/ground-truth`),
+  annotationQueue: (annotator: string) => req(`/api/annotation/queue?${new URLSearchParams({ annotator })}`),
+  annotationItem: (item: string) => req(`/api/annotation/items/${item}`),
+  annotationLabel: (item: string, body: Json) =>
+    req(`/api/annotation/items/${item}/labels`, { method: "POST", body: JSON.stringify(body) }),
   eventReplay: (id: string) => req(`/api/traces/${id}/replay/events`),
   replay: (id: string, body: Json) => req(`/api/traces/${id}/replay`, { method: "POST", body: JSON.stringify(body) }),
   replays: (id: string) => req<Json[]>(`/api/traces/${id}/replays`),
