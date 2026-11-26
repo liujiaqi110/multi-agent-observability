@@ -1,0 +1,16 @@
+      id      |  status   | attempts | result_trace |    tr    | trace_status |                                                                   history                                                                    
+--------------+-----------+----------+--------------+----------+--------------+----------------------------------------------------------------------------------------------------------------------------------------------
+ 1acf8a6f-367 | succeeded |        2 | a4a8ebbf     | 299170c3 | completed    | queued:enqueued > running:claim attempt 1 > retry_wait:lease of 470ca10c0f34:1:65814 expired > running:claim attempt 2 > succeeded:completed
+ 1acf8a6f-367 | succeeded |        2 | a4a8ebbf     | a4a8ebbf | completed    | queued:enqueued > running:claim attempt 1 > retry_wait:lease of 470ca10c0f34:1:65814 expired > running:claim attempt 2 > succeeded:completed
+ 33e0f11a-4ed | succeeded |        2 | 890d40e0     | 1f1c5fd7 | running      | queued:enqueued > running:claim attempt 1 > retry_wait:lease of 470ca10c0f34:1:65814 expired > running:claim attempt 2 > succeeded:completed
+ 33e0f11a-4ed | succeeded |        2 | 890d40e0     | 890d40e0 | completed    | queued:enqueued > running:claim attempt 1 > retry_wait:lease of 470ca10c0f34:1:65814 expired > running:claim attempt 2 > succeeded:completed
+ 4c08a309-510 | succeeded |        2 | 760035b6     | 760035b6 | completed    | queued:enqueued > running:claim attempt 1 > retry_wait:lease of deeed24d4749:1:67159 expired > running:claim attempt 2 > succeeded:completed
+ 4c08a309-510 | succeeded |        2 | 760035b6     | db92fc51 | running      | queued:enqueued > running:claim attempt 1 > retry_wait:lease of deeed24d4749:1:67159 expired > running:claim attempt 2 > succeeded:completed
+ 54a2c45c-cd9 | succeeded |        2 | 4caeec8c     | 429983a8 | running      | queued:enqueued > running:claim attempt 1 > retry_wait:lease of 470ca10c0f34:1:65814 expired > running:claim attempt 2 > succeeded:completed
+ 54a2c45c-cd9 | succeeded |        2 | 4caeec8c     | 4caeec8c | completed    | queued:enqueued > running:claim attempt 1 > retry_wait:lease of 470ca10c0f34:1:65814 expired > running:claim attempt 2 > succeeded:completed
+ efba382a-986 | succeeded |        2 | 7f821562     | 7f821562 | completed    | queued:enqueued > running:claim attempt 1 > retry_wait:lease of 470ca10c0f34:1:65814 expired > running:claim attempt 2 > succeeded:completed
+ efba382a-986 | succeeded |        2 | 7f821562     | d6642c56 | completed    | queued:enqueued > running:claim attempt 1 > retry_wait:lease of 470ca10c0f34:1:65814 expired > running:claim attempt 2 > succeeded:completed
+ f67999bf-075 | succeeded |        2 | 4f2cc91a     | 4f2cc91a | completed    | queued:enqueued > running:claim attempt 1 > retry_wait:lease of deeed24d4749:1:67159 expired > running:claim attempt 2 > succeeded:completed
+ f67999bf-075 | succeeded |        2 | 4f2cc91a     | 81cfc842 | running      | queued:enqueued > running:claim attempt 1 > retry_wait:lease of deeed24d4749:1:67159 expired > running:claim attempt 2 > succeeded:completed
+(12 rows)
+

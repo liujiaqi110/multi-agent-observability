@@ -1,0 +1,8 @@
+mao-prodtest-worker-1 57.57MiB / 15.21GiB
+mao-prodtest-api-1 408.4MiB / 15.21GiB
+mao-prodtest-worker-2 55.84MiB / 15.21GiB
+mao-prodtest-db-1 802.3MiB / 15.21GiB
+mao-prodtest-worker-1 Up 54 minutes
+mao-prodtest-api-1 Up 54 minutes (healthy)
+mao-prodtest-worker-2 Up 54 minutes
+mao-prodtest-db-1 Up 4 hours (healthy)

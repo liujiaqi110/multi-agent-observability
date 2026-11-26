@@ -1,0 +1,58 @@
+{
+ "source": "mao-prodtest-db-1",
+ "source_counts": {
+  "tenants": 2,
+  "principals": 2,
+  "role_bindings": 2,
+  "api_tokens": 2,
+  "traces": 16176,
+  "spans": 377719,
+  "events": 337929,
+  "messages": 33367,
+  "work_items": 10288,
+  "work_item_events": 23690,
+  "evaluations": 0,
+  "audit_log": 19865,
+  "schema_migrations": 6,
+  "model_budgets": 0
+ },
+ "dump_s": 55.157684300000255,
+ "dump_bytes": {
+  "mao": 57717057,
+  "mao_ground_truth": 3836
+ },
+ "restore_mao_rc": 0,
+ "restore_mao_stderr": "",
+ "restore_mao_ground_truth_rc": 0,
+ "restore_mao_ground_truth_stderr": "",
+ "restore_ok": true,
+ "restore_s": 98.00427990000026,
+ "restored_counts": {
+  "tenants": 2,
+  "principals": 2,
+  "role_bindings": 2,
+  "api_tokens": 2,
+  "traces": 16176,
+  "spans": 377719,
+  "events": 337929,
+  "messages": 33367,
+  "work_items": 10288,
+  "work_item_events": 23690,
+  "evaluations": 0,
+  "audit_log": 19865,
+  "schema_migrations": 6,
+  "model_budgets": 0
+ },
+ "counts_equal": true,
+ "rls_policies_restored": 13,
+ "app_role_reads": [
+  "SET",
+  "16173",
+  "SET",
+  "0"
+ ],
+ "app_role_audit_delete_refused": true,
+ "verify_s": 18.10889540000062,
+ "rto_measured_s": 171.27085960000113,
+ "rpo_note": "logical pg_dump only: RPO = interval between dumps (no WAL archiving / PITR configured); the 5-minute RPO target requires continuous WAL archiving -> not met by this profile"
+}

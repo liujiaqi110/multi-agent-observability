@@ -16,3 +16,9 @@ experiments/runs/
 experiments/*.log
 experiments/gate_*.json
 .claude/
+
+# database dumps from backup drills (contain data and credential hashes)
+experiments/v1.6/backups/
+*.dump
+*.db-shm
+*.db-wal

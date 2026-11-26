@@ -1,0 +1,47 @@
+E:\AI\mao-v13\experiments\v1.6\logs\load_soak_20261127T043229.json
+{
+ "verdicts": {
+  "control_plane_p95_ms": {
+   "values": {
+    "list_traces": 18387.663400000747,
+    "get_work": 12471.532199997455,
+    "enqueue_work": 18336.11109999765
+   },
+   "target": 200,
+   "status": "FAIL"
+  },
+  "control_plane_5xx_rate": {
+   "value": 0.2573809523809524,
+   "target": 0.001,
+   "status": "FAIL"
+  },
+  "otlp_p95_ms": {
+   "value": 27700.164399997448,
+   "target": 500,
+   "status": "FAIL"
+  },
+  "trace_completeness": {
+   "otlp": 1.0,
+   "work_completed": 0.30535510824154954,
+   "target": 0.999,
+   "status": "FAIL"
+  }
+ },
+ "otlp": {
+  "requests_ok": 2809,
+  "spans_accepted": 56180,
+  "spans_stored": 56180,
+  "completeness": 1.0
+ },
+ "work": {
+  "enqueued": 5266,
+  "final_status": {
+   "succeeded": 1608,
+   "queued": 3654,
+   "running": 4
+  },
+  "completed_fraction": 0.30535510824154954
+ },
+ "wall_s": 1211.9266228675842,
+ "drain_after_load_s": 604.321056842804
+}

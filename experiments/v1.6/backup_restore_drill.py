@@ -60,13 +60,19 @@ def main() -> None:
         time.sleep(1)
     time.sleep(2)
     app_pw = os.environ.get("MAO_APP_DB_PASSWORD") or secrets.token_hex(12)
-    sh(["docker", "exec", DST, "psql", "-U", "mao", "-d", "mao", "-c",
-        f"CREATE ROLE mao_app LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD '{app_pw}'; CREATE DATABASE mao_ground_truth OWNER mao;"])
+    # D-049: CREATE DATABASE cannot run inside the implicit transaction of a multi-statement `psql -c`; the first
+    # drill run sent both statements at once, nothing was created and the unchecked failure hid it -> one statement
+    # per call, every step checked
+    for stmt in (f"CREATE ROLE mao_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD '{app_pw}'",
+                 "CREATE DATABASE mao_ground_truth OWNER mao"):
+        r = sh(["docker", "exec", DST, "psql", "-v", "ON_ERROR_STOP=1", "-U", "mao", "-d", "mao", "-c", stmt])
+        assert r.returncode == 0, r.stderr
     for db in ("mao", "mao_ground_truth"):
         sh(["docker", "cp", str(OUT / "backups" / f"{db}.dump"), f"{DST}:/tmp/{db}.dump"])
         r = sh(["docker", "exec", DST, "pg_restore", "-U", "mao", "-d", db, "--exit-on-error", f"/tmp/{db}.dump"])
         rep[f"restore_{db}_rc"] = r.returncode
         rep[f"restore_{db}_stderr"] = r.stderr[-400:]
+    rep["restore_ok"] = all(rep[f"restore_{db}_rc"] == 0 for db in ("mao", "mao_ground_truth"))
     rep["restore_s"] = time.perf_counter() - t1
     t2 = time.perf_counter()
     rep["restored_counts"] = counts(DST)

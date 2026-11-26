@@ -295,6 +295,16 @@ class QueueStore:
                 raise InvalidTransition("only dead_letter items can be requeued")
             self._event(c, item_id, "dead_letter", "queued", None, actor, f"manual requeue: {reason}")
 
+    @staticmethod
+    def _abandon_attempt_traces(c, r: dict[str, Any]) -> None:
+        """D-050: the attempt whose lease was taken away leaves its trace in 'running' forever unless it is marked.
+        A stale worker that still finishes overwrites the status with its real outcome (its trace keeps its
+        ``work_attempt`` attribute, so it stays distinguishable from the attempt that produced the item's result)."""
+        c.execute(update(s.traces).where(and_(
+            s.traces.c.tenant_id == r["tenant_key"], s.traces.c.start_ns >= r["created_ns"],
+            s.traces.c.status == "running",
+            s.traces.c.attributes["work_item_id"].as_string() == r["id"])).values(status="abandoned"))
+
     def reap(self, actor: str = "reaper") -> dict[str, int]:
         """Expire leases and deadlines. Safe to run concurrently (each change is a CAS)."""
         t = now_ns()
@@ -326,6 +336,8 @@ class QueueStore:
                     updated_at=utc_now_iso(), **extra))
                 if res.rowcount == 1:
                     self._event(c, r["id"], r["status"], to, r["fencing_token"], actor, reason)
+                    if r["status"] == "running":
+                        self._abandon_attempt_traces(c, r)
                     key = {"timed_out": "timed_out", "retry_wait": "lease_expired_retry",
                            "cancelled": "cancelled"}.get(to, "lease_expired_dead_letter")
                     out[key] += 1

@@ -1,0 +1,4 @@
+mao-prodtest-worker-1 55.16MiB / 15.21GiB
+mao-prodtest-api-1 386.2MiB / 15.21GiB
+mao-prodtest-worker-2 54.73MiB / 15.21GiB
+mao-prodtest-db-1 625.3MiB / 15.21GiB

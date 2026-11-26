@@ -1,0 +1,32 @@
+{
+ "api_kill": {
+  "ready_after_s": 20.52136206626892,
+  "since_kill_s": 33.41800618171692,
+  "items": 30,
+  "final": {
+   "succeeded": 30
+  },
+  "settle_s": 9.496045589447021,
+  "traces": 30
+ },
+ "db_restart": {
+  "ready_after_s": 1.3742470741271973,
+  "items": 30,
+  "final": {
+   "succeeded": 30
+  },
+  "settle_s": 33.61912727355957,
+  "traces": 34
+ },
+ "worker_partition_40s": {
+  "network": "mao-prodtest_default",
+  "items": 20,
+  "final": {
+   "succeeded": 20
+  },
+  "settle_s": 1.107835054397583,
+  "traces": 22,
+  "lease_takeovers": 2
+ },
+ "ready_end": 200
+}

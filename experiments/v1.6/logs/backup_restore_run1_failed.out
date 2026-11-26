@@ -1,0 +1,52 @@
+{
+ "source": "mao-prodtest-db-1",
+ "source_counts": {
+  "tenants": 2,
+  "principals": 2,
+  "role_bindings": 2,
+  "api_tokens": 2,
+  "traces": 16176,
+  "spans": 377719,
+  "events": 337929,
+  "messages": 33367,
+  "work_items": 10288,
+  "work_item_events": 23690,
+  "evaluations": 0,
+  "audit_log": 19865,
+  "schema_migrations": 6,
+  "model_budgets": 0
+ },
+ "dump_s": 55.22609300000113,
+ "dump_bytes": {
+  "mao": 57717057,
+  "mao_ground_truth": 3836
+ },
+ "restore_mao_rc": 1,
+ "restore_mao_stderr": "pg_restore: error: could not execute query: ERROR:  role \"mao_app\" does not exist\nCommand was: GRANT USAGE ON SCHEMA public TO mao_app;\n\n\n",
+ "restore_mao_ground_truth_rc": 1,
+ "restore_mao_ground_truth_stderr": "pg_restore: error: connection to server on socket \"/run/postgresql/.s.PGSQL.5432\" failed: FATAL:  database \"mao_ground_truth\" does not exist\n",
+ "restore_s": 98.28163090000089,
+ "restored_counts": {
+  "tenants": 2,
+  "principals": 2,
+  "role_bindings": 2,
+  "api_tokens": 2,
+  "traces": 16176,
+  "spans": 377719,
+  "events": 337929,
+  "messages": 33367,
+  "work_items": 10288,
+  "work_item_events": 23690,
+  "evaluations": 0,
+  "audit_log": 19865,
+  "schema_migrations": 6,
+  "model_budgets": 0
+ },
+ "counts_equal": true,
+ "rls_policies_restored": 13,
+ "app_role_reads": [],
+ "app_role_audit_delete_refused": false,
+ "verify_s": 18.479154500000732,
+ "rto_measured_s": 171.98687840000275,
+ "rpo_note": "logical pg_dump only: RPO = interval between dumps (no WAL archiving / PITR configured); the 5-minute RPO target requires continuous WAL archiving -> not met by this profile"
+}

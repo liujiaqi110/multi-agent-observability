@@ -49,7 +49,10 @@ def make_handlers(ctx: AppContext) -> dict[str, Any]:
                          request=p["request"], workflow=p.get("workflow", "travel"))
         res = await run_task(ctx.tel, ctx.store, task, RunOptions(provider=BudgetedProvider(provider, ctl),
                                                                  seed=p.get("seed", 1),
-                                                                 attributes={"work_item_id": item.id},
+                                                                 # D-050: which attempt produced this trace
+                                                                 attributes={"work_item_id": item.id,
+                                                                             "work_attempt": item.attempts,
+                                                                             "fencing_token": item.fencing_token},
                                                                  tenant_id=item.tenant_key,
                                                                  project_id=p.get("project_id")))
         if res.result.reason and "BudgetExceeded" in res.result.reason:
