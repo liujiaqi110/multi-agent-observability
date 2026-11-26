@@ -60,6 +60,8 @@ def make_handlers(ctx: AppContext) -> dict[str, Any]:
         from ..benchmark.gate import gates_hash
         from ..benchmark.runner import run_benchmark
 
+        if not ctx.settings.allow_fault_injection:  # defence in depth (R3-003): never inject on a production worker
+            raise PermanentError("benchmarks inject faults: disabled on this instance")
         p = item.payload
         provider = make_provider(ctx.settings, p["provider"])
         if p["split"].endswith("2"):

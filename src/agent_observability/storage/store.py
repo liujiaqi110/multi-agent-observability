@@ -16,6 +16,11 @@ from . import schema as s
 
 def make_engine(url: str) -> Engine:
     kwargs: dict[str, Any] = {"future": True}
+    if url.startswith("postgresql"):  # D-044: pool sized for the API thread pool (40 threads) per process
+        import os
+
+        kwargs.update(pool_size=int(os.environ.get("MAO_DB_POOL_SIZE", "20")),
+                      max_overflow=int(os.environ.get("MAO_DB_MAX_OVERFLOW", "20")), pool_pre_ping=True)
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30}
     engine = create_engine(url, **kwargs)
@@ -195,13 +200,13 @@ class Store:
         with self.engine.begin() as c:
             c.execute(insert(s.messages).values(**row))
 
-    def mark_message_received(self, message_id: str, receive_span_id: str, received_at: str) -> None:
+    def mark_message_received(self, message_id: str, receive_span_id: str, received_at: str,
+                              trace_id: str | None = None) -> None:
+        cond = s.messages.c.message_id == message_id
+        if trace_id is not None:  # R3-004: external receive spans may only complete a message of THEIR trace
+            cond = and_(cond, s.messages.c.trace_id == trace_id)
         with self.engine.begin() as c:
-            c.execute(
-                update(s.messages)
-                .where(s.messages.c.message_id == message_id)
-                .values(receive_span_id=receive_span_id, received_at=received_at)
-            )
+            c.execute(update(s.messages).where(cond).values(receive_span_id=receive_span_id, received_at=received_at))
 
     def get_messages(self, trace_id: str) -> list[dict[str, Any]]:
         with self.engine.connect() as c:

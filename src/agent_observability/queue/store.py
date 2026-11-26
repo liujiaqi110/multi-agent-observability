@@ -298,16 +298,20 @@ class QueueStore:
     def reap(self, actor: str = "reaper") -> dict[str, int]:
         """Expire leases and deadlines. Safe to run concurrently (each change is a CAS)."""
         t = now_ns()
-        out = {"lease_expired_retry": 0, "lease_expired_dead_letter": 0, "timed_out": 0}
+        out = {"lease_expired_retry": 0, "lease_expired_dead_letter": 0, "timed_out": 0, "cancelled": 0}
         with self.engine.begin() as c:
-            # only rows that can actually change: expired leases, or passed deadlines (indexed predicates)
+            # only rows that can actually change: expired leases, passed deadlines, or cancel requests that no live
+            # worker can acknowledge any more (R3-007: they used to stay in retry_wait forever)
             rows = [dict(r._mapping) for r in c.execute(select(s.work_items).where(or_(
                 and_(s.work_items.c.status == "running", s.work_items.c.lease_expires_ns <= t),
                 and_(s.work_items.c.status.in_(("queued", "running", "retry_wait")),
-                     s.work_items.c.deadline_ns.is_not(None), s.work_items.c.deadline_ns <= t))))]
+                     s.work_items.c.deadline_ns.is_not(None), s.work_items.c.deadline_ns <= t),
+                and_(s.work_items.c.status.in_(("queued", "retry_wait")), s.work_items.c.cancel_requested.is_(True)))))]
             for r in rows:
                 if r["deadline_ns"] and r["deadline_ns"] <= t:
                     to, reason, extra = "timed_out", "deadline exceeded", {"error_code": "deadline_exceeded"}
+                elif r["cancel_requested"] and (r["status"] != "running" or (r["lease_expires_ns"] or 0) <= t):
+                    to, reason, extra = "cancelled", "cancel requested; owner gone", {"error_code": "cancelled"}
                 elif r["status"] == "running" and (r["lease_expires_ns"] or 0) <= t:
                     if r["attempts"] < r["max_attempts"]:
                         to, reason, extra = "retry_wait", f"lease of {r['lease_owner']} expired", {"run_after_ns": t}
@@ -322,8 +326,8 @@ class QueueStore:
                     updated_at=utc_now_iso(), **extra))
                 if res.rowcount == 1:
                     self._event(c, r["id"], r["status"], to, r["fencing_token"], actor, reason)
-                    key = "timed_out" if to == "timed_out" else (
-                        "lease_expired_retry" if to == "retry_wait" else "lease_expired_dead_letter")
+                    key = {"timed_out": "timed_out", "retry_wait": "lease_expired_retry",
+                           "cancelled": "cancelled"}.get(to, "lease_expired_dead_letter")
                     out[key] += 1
         return out
 

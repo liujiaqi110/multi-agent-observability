@@ -16,9 +16,13 @@ def _print(obj: Any) -> None:
 
 
 def cmd_serve(args) -> int:
+    import os
+
     import uvicorn
 
-    uvicorn.run("agent_observability.api.app:create_app", factory=True, host=args.host, port=args.port, log_level="info")
+    workers = int(os.environ.get("MAO_API_WORKERS", "1"))  # D-044: multi-process API (state lives in PostgreSQL)
+    uvicorn.run("agent_observability.api.app:create_app", factory=True, host=args.host, port=args.port, log_level="info",
+                workers=workers)
     return 0
 
 

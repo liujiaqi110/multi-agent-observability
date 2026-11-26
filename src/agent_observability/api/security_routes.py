@@ -132,6 +132,7 @@ def install_security_routes(app: FastAPI, ctx, identity: IdentityStore, auditlog
     def list_tokens(request: Request, tenant_id: str) -> list[dict[str, Any]]:
         p = need(request, "token:manage")
         in_tenant(p, tenant_id)
+        request.state.audit_read = {"credential_listing": tenant_id}  # R3-012 (key avoids the redaction rule)
         return identity.list_tokens(tenant_id)
 
     def _own_token(request: Request, token_id: str) -> tuple[Principal, dict[str, Any]]:
@@ -152,7 +153,15 @@ def install_security_routes(app: FastAPI, ctx, identity: IdentityStore, auditlog
 
     @app.post("/api/tokens/{token_id}/rotate")
     def rotate_token(request: Request, token_id: str) -> dict[str, Any]:
-        p, _ = _own_token(request, token_id)
+        p, t = _own_token(request, token_id)
+        if p.token_id != token_id:
+            # R3-001: rotating someone else's token returns a NEW secret -> same rule as issuing one: the target's
+            # permissions in that tenant and the token scopes must be within the caller's permissions
+            target = set().union(*(ROLES[r] for r in identity.roles(t["principal_id"]).get(t["tenant_id"], set())))
+            if t["scopes"] is not None:
+                target &= set(t["scopes"])
+            if t["tenant_id"] == "*" or not target <= p.permissions:
+                raise HTTPException(403, "cannot rotate a token with more permissions than yours")
         try:
             raw, meta = identity.rotate(token_id, created_by=p.id)
         except IdentityError as exc:

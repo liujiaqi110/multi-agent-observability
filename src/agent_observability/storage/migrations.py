@@ -16,7 +16,7 @@ import hashlib
 import inspect
 from collections.abc import Callable
 
-from sqlalchemy import Connection, Engine, insert, select, text
+from sqlalchemy import Connection, Engine, func, insert, select, text
 from sqlalchemy import inspect as sa_inspect
 
 from ..utils import utc_now_iso
@@ -117,6 +117,15 @@ def applied(engine: Engine) -> dict[int, dict]:
     s.metadata.create_all(engine, tables=[s.schema_migrations])
     with engine.connect() as c:
         return {r.version: dict(r._mapping) for r in c.execute(select(s.schema_migrations))}
+
+
+def ledger_head(engine: Engine) -> int | None:
+    """Fast readiness check: one query, no DDL/reflection (D-044: status() did create_all + reflection, ~50 ms)."""
+    try:
+        with engine.connect() as c:
+            return int(c.execute(select(func.coalesce(func.max(s.schema_migrations.c.version), 0))).scalar_one())
+    except Exception:
+        return None
 
 
 def status(engine: Engine) -> dict:

@@ -53,6 +53,7 @@ services:
       <<: *env
       MAO_DB_URL: postgresql+psycopg://mao_app:${MAO_APP_DB_PASSWORD}@db:5432/mao
       MAO_GROUND_TRUTH_DB_URL: postgresql+psycopg://mao_app:${MAO_APP_DB_PASSWORD}@db:5432/mao_ground_truth
+      MAO_API_WORKERS: ${MAO_API_WORKERS:-4}   # uvicorn processes (rate limits / metrics are per process)
     depends_on:
       migrate:
         condition: service_completed_successfully

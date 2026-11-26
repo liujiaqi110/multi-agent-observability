@@ -182,19 +182,32 @@ class IdentityStore:
         if not parsed:
             return None
         tid, secret = parsed
-        row = self.token(tid)
-        if not row or not hmac.compare_digest(row["secret_hash"], _hash(secret)):
+        # D-044: one transaction (token + principal + tenant + bindings) instead of five; no cache, so a revocation
+        # takes effect on the very next request
+        t_ = s.api_tokens
+        q = (select(t_, s.principals.c.disabled, s.principals.c.kind, s.tenants.c.status.label("tenant_status"))
+             .join(s.principals, s.principals.c.id == t_.c.principal_id)
+             .outerjoin(s.tenants, s.tenants.c.id == t_.c.tenant_id).where(t_.c.id == tid))
+        with self.engine.connect() as c:
+            r = c.execute(q).first()
+            if r is None:
+                return None
+            row = dict(r._mapping)
+            binds = c.execute(select(s.role_bindings.c.tenant_id, s.role_bindings.c.role).where(
+                s.role_bindings.c.principal_id == row["principal_id"])).all()
+        if not hmac.compare_digest(row["secret_hash"], _hash(secret)):
             return None
         if row["revoked_at"] or (row["expires_ns"] and row["expires_ns"] <= time.time_ns()):
             return None
-        pr = self.principal(row["principal_id"])
-        if not pr or pr["disabled"]:
+        if row["disabled"]:
             return None
-        t = self.tenant(row["tenant_id"]) if row["tenant_id"] != "*" else {"status": "active"}
-        if not t or t["status"] != "active":
+        if row["tenant_id"] != "*" and row["tenant_status"] != "active":
             return None
-        bindings = self.roles(pr["id"])
-        roles = set(bindings.get(row["tenant_id"], set())) | set(bindings.get("*", set()))
+        pr = {"id": row["principal_id"], "kind": row["kind"]}
+        # R3-001/002: a token carries ONLY the roles bound in its own tenant. Global ("*") bindings apply only to tokens
+        # issued for tenant "*" (which only a platform admin can issue); otherwise a tenant admin could mint or rotate a
+        # tenant-scoped token of a platform admin and obtain platform rights.
+        roles = {b.role for b in binds if b.tenant_id == row["tenant_id"]}
         if not roles:
             return None
         self._touch(row)

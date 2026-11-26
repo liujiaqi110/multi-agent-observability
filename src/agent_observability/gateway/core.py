@@ -58,6 +58,11 @@ class CircuitBreaker:
     def success(self) -> None:
         self.state, self.failures, self._probe = "closed", 0, False
 
+    def abandon_probe(self) -> None:
+        """The probe call ended without an outcome (cancelled): allow another probe later."""
+        if self.state == "half_open":
+            self._probe = False
+
     def failure(self) -> None:
         self.failures += 1
         if self.state == "half_open" or self.failures >= self.threshold:
@@ -66,8 +71,11 @@ class CircuitBreaker:
 
 # ------------------------------------------------------------------------------- budget
 class BudgetLedger:
-    """Atomic reservations: a single conditional UPDATE adds the estimate only if spent + reserved + estimate stays
-    within the limit, so concurrent callers can never overshoot (row lock on PostgreSQL, database lock on SQLite)."""
+    """Atomic reservations: a single conditional UPDATE adds the ESTIMATE only if spent + reserved + estimate stays
+    within the limit, so concurrent reservations never overshoot (row lock on PostgreSQL, database lock on SQLite).
+    Settlement charges the ACTUAL usage: when a call uses more than its estimate (providers do not enforce
+    ``max_output_tokens``), spent can exceed the limit by that call's estimation error; every later reservation is then
+    refused (R3-008: the earlier "can never overshoot" wording was wrong for actual spend)."""
 
     def __init__(self, store: Store):
         self.engine = store.engine
@@ -164,7 +172,9 @@ class Route:
         return self._sem
 
     def estimate(self, system: str, user: str) -> tuple[int, float]:
-        tin = (len(system) + len(user)) // 3 + 16  # conservative chars->tokens estimate
+        text = system + user
+        non_ascii = sum(1 for ch in text if ord(ch) > 127)  # CJK etc.: ~1 token per character (R3-008)
+        tin = (len(text) - non_ascii) // 3 + non_ascii + 16
         tok = tin + self.max_output_tokens
         if self.price_in_per_1k is None or self.price_out_per_1k is None:
             return tok, 0.0
@@ -222,7 +232,13 @@ class ModelGateway:
                     if not err.retryable or attempt > route.max_retries:
                         raise err
                     await asyncio.sleep(route.backoff_s * 2 ** (attempt - 1) + self.rng.uniform(0, route.backoff_s))
-            except ProviderError as exc:
+            except BaseException as exc:
+                if not isinstance(exc, ProviderError):
+                    # R3-009: cancellation / unexpected errors must not leak the reservation or wedge a half-open probe
+                    route.breaker.abandon_probe()
+                    if self.budgets:
+                        self.budgets.release(rid)
+                    raise
                 if exc.retryable:
                     route.breaker.failure()
                 else:  # the service answered (e.g. 4xx): it is healthy; never leave a half-open probe hanging

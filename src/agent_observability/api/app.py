@@ -46,6 +46,7 @@ from ..storage.store import BlindAnnotationStore
 from ..telemetry.otlp import ingest_otlp
 from ..telemetry.validation import validate_trace
 from ..utils import new_id, utc_now_iso
+from .bodylimit import BodyLimitMiddleware
 from .security_routes import install_security_routes
 
 OTLP_MAX_BYTES = 5 * 1024 * 1024
@@ -285,6 +286,10 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
                 tenant = wanted
             else:
                 return None  # tenant must be derived from bindings, never trusted from the client
+            if tenant != "*":
+                t_row = identity.tenant(tenant)
+                if not t_row or t_row["status"] != "active":
+                    return None  # R3-011: disabled tenants are refused on the OIDC path too
             roles = set(bindings.get(tenant, set())) | set(bindings.get("*", set()))
             p = Principal(pr["id"], "user", tenant, roles)
         elif settings.api_token and settings.auth_mode in ("", "token") and hmac.compare_digest(raw, settings.api_token):
@@ -292,7 +297,8 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
         if p is None:
             return None
         if wanted and p.is_platform_admin and p.tenant_id == "*":
-            if identity.tenant(wanted) is None:
+            t_w = identity.tenant(wanted)
+            if t_w is None or t_w["status"] != "active":
                 return None
             p.tenant_id = wanted  # platform admin acting inside one tenant (audited)
         return p
@@ -361,6 +367,8 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
 
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                        allow_methods=["*"], allow_headers=["*"])
+    app.add_middleware(BodyLimitMiddleware, default_limit=settings.max_request_bytes,
+                       path_limits={"/v1/traces": OTLP_MAX_BYTES})  # R3-006: chunked bodies are bounded too
 
     # ------------------------------------------------------------- authorization helpers
     def need(request: Request, perm: str) -> Principal:
@@ -381,7 +389,7 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
         t = ctx.store.get_trace(trace_id)
         if not t or not p.owns(t.get("tenant_id")):
             raise HTTPException(404, "trace not found")  # same answer for "absent" and "other tenant"
-        if p.tenant_id not in ("*", t.get("tenant_id")):
+        if p.tenant_id != t.get("tenant_id") and p.kind != "dev_anonymous":  # R3-012: global admin reads audited
             request.state.audit_read = {"cross_tenant": t.get("tenant_id")}
         return t
 
@@ -407,8 +415,9 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
             with ctx.store.engine.connect() as c:
                 c.exec_driver_sql("SELECT 1")
             checks["db"] = "ok"
-            mig = migrations.status(ctx.store.engine)
-            checks["migrations"] = {k: mig[k] for k in ("current", "head", "at_head")}
+            cur = migrations.ledger_head(ctx.store.engine)
+            mig = {"current": cur, "head": migrations.HEAD, "at_head": cur is not None and cur >= migrations.HEAD}
+            checks["migrations"] = mig
         except Exception as exc:
             checks["db"] = f"error: {type(exc).__name__}"
         draining = bool(getattr(app.state, "draining", False))
@@ -627,7 +636,10 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
         if body.reference_split:
             from ..benchmark.v3 import generator as g3
             ref = str(g3.split_dir(body.reference_split) / "references.jsonl")
-        items = blind.create_items(body.batch_id, list(dict.fromkeys(body.trace_ids)), ref, tenant_id=write_tenant(p))
+        owners = {ctx.store.get_trace(t)["tenant_id"] for t in body.trace_ids}
+        if len(owners) != 1:  # R3-013: items belong to their traces' tenant, never re-labelled to another tenant
+            raise HTTPException(422, "a batch must contain traces of exactly one tenant")
+        items = blind.create_items(body.batch_id, list(dict.fromkeys(body.trace_ids)), ref, tenant_id=owners.pop())
         return {"batch_id": body.batch_id, "n_items": len(items)}
 
     @app.get("/api/annotation/queue")
@@ -749,6 +761,17 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
             return JSONResponse({"error": {"code": "unknown_kind", "message": body.kind[:64]}}, status_code=422)
         p = need(request, "trace:run" if body.kind == "run_task" else "benchmark:run")
         payload = dict(body.payload)
+        if body.kind == "benchmark":
+            # R3-003: same rules as POST /api/benchmarks (benchmarks inject faults; schema-validated payload)
+            if not settings.allow_fault_injection:
+                return JSONResponse({"error": {"code": "fault_injection_disabled",
+                                               "message": "benchmarks inject faults: disabled on this instance"}},
+                                    status_code=403)
+            try:
+                payload = BenchmarkIn.model_validate(payload).model_dump()
+            except ValueError as exc:
+                return JSONResponse({"error": {"code": "invalid_payload", "message": str(exc)[:300]}}, status_code=422)
+            _provider(ctx, payload["provider"])
         if payload.get("project_id"):
             prj = identity.project(str(payload["project_id"]))
             if not prj or prj["tenant_id"] != write_tenant(p):

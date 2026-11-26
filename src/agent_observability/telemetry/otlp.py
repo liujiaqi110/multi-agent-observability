@@ -10,7 +10,7 @@ from opentelemetry.proto.trace.v1.trace_pb2 import Status
 from sqlalchemy.exc import IntegrityError
 
 from ..storage.store import Store
-from ..utils import ns_to_iso, safe_payload
+from ..utils import ns_to_iso, redact, safe_payload
 from .core import build_rows
 
 _STATUS = {Status.STATUS_CODE_OK: "OK", Status.STATUS_CODE_ERROR: "ERROR", Status.STATUS_CODE_UNSET: "UNSET"}
@@ -83,10 +83,10 @@ def _record_message(store: Store, row: dict[str, Any]) -> None:
             # out-of-order delivery: the receive span may have been ingested before the send span
             for s in store.get_spans(row["trace_id"]):
                 if s["span_kind"] == "message.receive" and (s.get("attributes") or {}).get("message_id") == mid:
-                    store.mark_message_received(mid, s["span_id"], s["started_at"])
+                    store.mark_message_received(mid, s["span_id"], s["started_at"], trace_id=row["trace_id"])
                     break
         elif row["span_kind"] == "message.receive":
-            store.mark_message_received(mid, row["span_id"], row["started_at"])
+            store.mark_message_received(mid, row["span_id"], row["started_at"], trace_id=row["trace_id"])
     except IntegrityError:
         pass  # duplicate export of the same message
 
@@ -104,6 +104,10 @@ def ingest_otlp(store: Store, body: bytes, *, source: str = "otlp", tenant_id: s
         for k in ("input", "output", "attributes"):
             if row.get(k) is not None:
                 row[k] = safe_payload(row[k])
+        for k in ("name", "operation", "error_message", "error_type", "agent_id", "model"):  # R3-005
+            if isinstance(row.get(k), str):
+                row[k] = redact(row[k])[:512]
+        row["links"] = [{**lk, "attributes": safe_payload(lk.get("attributes"))} for lk in row.get("links") or []]
         for e in evs:
             e["attributes"] = safe_payload(e.get("attributes"))
         existing = store.get_trace(row["trace_id"])
