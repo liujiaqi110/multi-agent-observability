@@ -136,3 +136,5 @@
 [eval3] 136/240 eval3-data-167 propagation -> clean M=True B0=None
 [eval3] 137/240 eval3-data-173 message -> nonfatal M=False B0=None
 [eval3] 138/240 eval3-data-179 omission -> clean M=False B0=None
+[eval3] 139/240 eval3-data-180 env_persistent -> faulty M=True B0=True
+[eval3] 140/240 eval3-data-186 reasoning -> nonfatal M=False B0=None

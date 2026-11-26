@@ -16,3 +16,5 @@ experiments/runs/
 experiments/*.log
 experiments/gate_*.json
 .claude/
+*.db-shm
+*.db-wal
