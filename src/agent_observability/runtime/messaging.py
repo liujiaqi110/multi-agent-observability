@@ -6,13 +6,13 @@ from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 from opentelemetry import trace as otel_trace
+from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 
 from ..storage.store import Store
 from ..telemetry.core import SpanHandle, Telemetry
 from ..tools.executor import Recording
-from ..utils import new_id, safe_payload, utc_now_iso, to_jsonable
+from ..utils import new_id, safe_payload, to_jsonable, utc_now_iso
 
 _PROP = TraceContextTextMapPropagator()
 

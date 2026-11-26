@@ -9,7 +9,14 @@ import sys
 import time
 from typing import Any
 
-from ..attribution.methods import Attribution, Candidate, TraceData, earliest_error, graph_attribution, last_error
+from ..attribution.methods import (
+    Attribution,
+    Candidate,
+    TraceData,
+    earliest_error,
+    graph_attribution,
+    last_error,
+)
 from ..config import PROJECT_ROOT
 from ..evaluation.engine import evaluate_trace
 from ..fault_injection.injector import FaultInjector, FaultSpec
@@ -90,7 +97,8 @@ async def run_benchmark(
         for s in samples:
             inj = FaultInjector([FaultSpec.from_dict(f) for f in plans.get(s["sample_id"], [])], seed=seed,
                                 gt_store=gt_store)
-            task = TaskInput(task_id=f"{run_id}:{s['sample_id']}:s{seed}", scenario_id=s["scenario_id"],
+            # scenario names reveal fault types, so traces only get an opaque label (isolation)
+            task = TaskInput(task_id=f"{run_id}:{s['sample_id']}:s{seed}", scenario_id=f"dataset:{split}",
                              request=s["request"], session_id=run_id)
             t0 = time.perf_counter()
             res = await run_task(tel, store, task, RunOptions(provider=provider, config=config, seed=seed,

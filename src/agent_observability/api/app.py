@@ -1,0 +1,417 @@
+"""FastAPI application: query real persisted data, launch runs, evaluate, attribute, replay, benchmark."""
+
+from __future__ import annotations
+
+import asyncio
+import traceback
+from collections import Counter, defaultdict
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any, Literal
+
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from ..attribution.methods import METHODS, attribute
+from ..benchmark import datasets
+from ..benchmark.audit import run_audit
+from ..benchmark.gate import compare_runs, gates_hash, load_gates
+from ..benchmark.runner import run_benchmark
+from ..config import PROJECT_ROOT
+from ..context import AppContext, build_context
+from ..evaluation.calibration import agreement_report
+from ..evaluation.engine import METRIC_RUBRICS, evaluate_trace, summarize
+from ..evaluation.judge import PlanQualityJudge
+from ..fault_injection.injector import FAULT_TYPES, FaultInjector, FaultSpec
+from ..providers import ProviderError, make_provider
+from ..replay import engine as replay
+from ..runtime.contracts import TaskInput
+from ..runtime.runner import RunOptions, run_task
+from ..telemetry.otlp import ingest_otlp
+from ..telemetry.validation import validate_trace
+from ..utils import new_id, utc_now_iso
+
+PROVIDERS = ["mock", "deepseek", "ollama", "openai_compatible"]
+
+
+class FaultIn(BaseModel):
+    fault_type: Literal["timeout", "tool_error", "invalid_args", "wrong_fact", "duplicate_call", "corrupt_message"]
+    target_agent: str
+    target: str
+    occurrence: int = 1
+    persistent: bool = False
+    params: dict[str, Any] = Field(default_factory=dict)
+
+
+class RunIn(BaseModel):
+    request: str | None = None
+    split: Literal["dev", "calibration", "test"] | None = None
+    sample_id: str | None = None
+    inject_sample_faults: bool = True
+    faults: list[FaultIn] = Field(default_factory=list)
+    provider: str = "mock"
+    seed: int = 1
+    scenario_id: str = "custom"
+
+
+class EvalIn(BaseModel):
+    judge: bool = False
+    judge_provider: str = "mock"
+
+
+class AnnotationIn(BaseModel):
+    metric: str
+    label: Literal["pass", "fail"]
+    annotator: str = Field(min_length=1, max_length=64)
+    note: str | None = None
+
+
+class AttributeIn(BaseModel):
+    method: Literal["graph", "earliest_error", "last_error"] = "graph"
+
+
+class ReplayIn(BaseModel):
+    mode: Literal["recorded", "reexecute"]
+    checkpoint_id: str | None = None
+    provider: str = "mock"
+
+
+class CounterfactualIn(BaseModel):
+    span_id: str
+    provider: str = "mock"
+
+
+class BenchmarkIn(BaseModel):
+    split: Literal["dev", "calibration", "test"] = "dev"
+    seeds: list[int] = Field(default_factory=lambda: [1])
+    provider: str = "mock"
+    limit: int | None = Field(default=None, ge=1)
+    counterfactual: bool = False
+    name: str | None = None
+
+
+def _sample(split: str, sample_id: str) -> dict[str, Any]:
+    for s in datasets.load_samples(split):
+        if s["sample_id"] == sample_id:
+            return s
+    raise HTTPException(404, f"sample {sample_id} not in {split}")
+
+
+def _expected_for(trace: dict[str, Any]) -> dict[str, Any] | None:
+    a = trace.get("attributes") or {}
+    if a.get("split") and a.get("sample_id"):
+        try:
+            return _sample(a["split"], a["sample_id"])["expected"]
+        except HTTPException:
+            return None
+    return None
+
+
+def _provider(ctx: AppContext, name: str):
+    if name not in PROVIDERS:
+        raise HTTPException(400, f"unknown provider {name}")
+    try:
+        return make_provider(ctx.settings, name)
+    except ProviderError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+def topology(ctx: AppContext, trace_id: str) -> dict[str, Any]:
+    spans = ctx.store.get_spans(trace_id)
+    msgs = ctx.store.get_messages(trace_id)
+    agents: dict[str, dict[str, Any]] = {}
+    tools: dict[tuple[str, str], dict[str, Any]] = {}
+    for s in spans:
+        if s["span_kind"] == "agent":
+            a = agents.setdefault(s["agent_id"], {"id": s["agent_id"], "type": "agent", "spans": 0, "errors": 0,
+                                                  "duration_ms": 0.0})
+            a["spans"] += 1
+            a["errors"] += s["status"] == "error"
+            a["duration_ms"] += s["duration_ms"] or 0
+        elif s["span_kind"] in ("tool", "llm"):
+            agents.setdefault(s["agent_id"], {"id": s["agent_id"], "type": "agent", "spans": 0, "errors": 0,
+                                              "duration_ms": 0.0})
+            k = (s["agent_id"], s["operation"])
+            t = tools.setdefault(k, {"id": f"{s['agent_id']}::{s['operation']}", "type": s["span_kind"],
+                                     "agent": s["agent_id"], "operation": s["operation"], "calls": 0, "errors": 0})
+            t["calls"] += 1
+            t["errors"] += s["status"] == "error"
+    edges: dict[tuple[str, str], dict[str, Any]] = {}
+    for m in msgs:
+        k = (m["sender_agent_id"], m["receiver_agent_id"])
+        e = edges.setdefault(k, {"source": k[0], "target": k[1], "type": "message", "count": 0, "message_types": [],
+                                 "message_ids": [], "undelivered": 0})
+        e["count"] += 1
+        e["message_ids"].append(m["message_id"])
+        e["undelivered"] += m["receive_span_id"] is None
+        if m["message_type"] not in e["message_types"]:
+            e["message_types"].append(m["message_type"])
+    tool_edges = [{"source": t["agent"], "target": t["id"], "type": "call", "count": t["calls"], "errors": t["errors"]}
+                  for t in tools.values()]
+    return {"trace_id": trace_id, "agents": list(agents.values()), "tools": list(tools.values()),
+            "message_edges": list(edges.values()), "tool_edges": tool_edges,
+            "note": "Agent edges come only from recorded message send/receive pairs (span links), not from timing."}
+
+
+def create_app(ctx: AppContext | None = None) -> FastAPI:
+    ctx = ctx or build_context()
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        yield
+        ctx.tel.flush()
+
+    app = FastAPI(title="Multi-Agent Observability & Evaluation", version="1.0.0", lifespan=lifespan)
+    app.state.ctx = ctx
+    app.state.jobs: dict[str, dict[str, Any]] = {}
+    app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+                       allow_methods=["*"], allow_headers=["*"])
+
+    # ------------------------------------------------------------------ meta
+    @app.get("/api/health")
+    def health() -> dict[str, Any]:
+        return {"status": "ok", "traces": ctx.store.count_traces(), "db": ctx.store.engine.dialect.name}
+
+    @app.get("/api/meta")
+    def meta() -> dict[str, Any]:
+        s = ctx.settings
+        return {
+            "providers": {"mock": True, "deepseek": bool(s.deepseek_api_key), "ollama": True,
+                          "openai_compatible": bool(s.openai_base_url and s.openai_model)},
+            "default_provider": s.model_provider, "config_version": s.config_version,
+            "fault_types": list(FAULT_TYPES), "attribution_methods": list(METHODS),
+            "metric_rubrics": METRIC_RUBRICS,
+            "datasets": {sp: datasets.dataset_version(sp) for sp in ("dev", "calibration", "test")},
+            "gates_sha256": gates_hash(),
+        }
+
+    @app.get("/api/datasets/{split}/samples")
+    def samples(split: Literal["dev", "calibration", "test"]) -> list[dict[str, Any]]:
+        return datasets.load_samples(split)  # inputs + expectations only; no fault plans
+
+    # ---------------------------------------------------------------- traces
+    @app.get("/api/traces")
+    def list_traces(status: str | None = None, scenario_id: str | None = None, experiment_id: str | None = None,
+                    include_replays: bool = False, limit: int = 100, offset: int = 0) -> dict[str, Any]:
+        rows = ctx.store.list_traces(status=status, scenario_id=scenario_id, experiment_id=experiment_id,
+                                     limit=min(limit, 500), offset=offset)
+        if not include_replays:
+            rows = [r for r in rows if not r["replay_of"]]
+        keep = ("trace_id", "task_id", "scenario_id", "status", "outcome", "started_at", "duration_ms", "provider",
+                "model", "experiment_id", "replay_of", "replay_mode", "seed")
+        return {"total": ctx.store.count_traces(), "items": [{k: r[k] for k in keep} for r in rows]}
+
+    @app.get("/api/traces/{trace_id}")
+    def get_trace(trace_id: str) -> dict[str, Any]:
+        t = ctx.store.get_trace(trace_id)
+        if not t:
+            raise HTTPException(404, "trace not found")
+        return {"trace": t, "spans": ctx.store.get_spans(trace_id), "events": ctx.store.get_events(trace_id),
+                "messages": ctx.store.get_messages(trace_id), "checkpoints": ctx.store.get_checkpoints(trace_id),
+                "validation": validate_trace(ctx.store, trace_id)}
+
+    @app.get("/api/traces/{trace_id}/topology")
+    def get_topology(trace_id: str) -> dict[str, Any]:
+        if not ctx.store.trace_exists(trace_id):
+            raise HTTPException(404, "trace not found")
+        return topology(ctx, trace_id)
+
+    @app.get("/api/stats")
+    def stats(experiment_id: str | None = None, trace_id: str | None = None) -> dict[str, Any]:
+        per_agent = ctx.store.agent_stats(trace_id=trace_id, experiment_id=experiment_id)
+        durs = ctx.store.trace_durations(2000)
+        if experiment_id:
+            ids = {t["trace_id"] for t in ctx.store.list_traces(experiment_id=experiment_id, limit=5000)}
+            durs = [d for d in durs if d["trace_id"] in ids]
+        statuses = Counter(d["status"] for d in durs)
+        outcomes = Counter(d["outcome"] for d in durs)
+        by_scn: dict[str, list[float]] = defaultdict(list)
+        for d in durs:
+            if d["duration_ms"] is not None:
+                by_scn[d["scenario_id"]].append(d["duration_ms"])
+        return {"per_agent": per_agent, "status_counts": dict(statuses), "outcome_counts": dict(outcomes),
+                "trace_durations": [d["duration_ms"] for d in durs if d["duration_ms"] is not None],
+                "scenario_mean_ms": {k: sum(v) / len(v) for k, v in by_scn.items()},
+                "note": "token/cost sums ignore NULLs; *_known_spans tell how many spans reported them"}
+
+    # ------------------------------------------------------------------ runs
+    @app.post("/api/runs")
+    async def create_run(body: RunIn) -> dict[str, Any]:
+        provider = _provider(ctx, body.provider)
+        specs: list[FaultSpec] = []
+        attrs: dict[str, Any] = {"launched_via": "api"}
+        scenario = body.scenario_id
+        if body.sample_id:
+            if not body.split:
+                raise HTTPException(400, "split required with sample_id")
+            s = _sample(body.split, body.sample_id)
+            # the scenario name reveals the fault type -> traces get an opaque label (label isolation)
+            request, scenario = s["request"], f"dataset:{body.split}"
+            attrs.update({"sample_id": s["sample_id"], "split": body.split})
+            if body.inject_sample_faults:
+                specs = [FaultSpec.from_dict(f) for f in datasets.load_fault_plans(body.split).get(s["sample_id"], [])]
+        elif body.request:
+            request = body.request
+        else:
+            raise HTTPException(400, "request or sample_id required")
+        for i, f in enumerate(body.faults):
+            specs.append(FaultSpec.from_dict({**f.model_dump(), "fault_id": f"api-{i + 1}"}))
+        inj = FaultInjector(specs, seed=body.seed, gt_store=ctx.gt_store) if specs else None
+        task = TaskInput(task_id=f"api-{new_id()[:8]}", scenario_id=scenario, request=request)
+        try:
+            res = await run_task(ctx.tel, ctx.store, task, RunOptions(provider=provider, seed=body.seed, interceptor=inj,
+                                                                     attributes=attrs))
+        except ProviderError as exc:
+            raise HTTPException(502, str(exc)) from exc
+        return {"trace_id": res.trace_id, "status": res.status, "outcome": res.result.outcome,
+                "reason": res.result.reason, "duration_ms": res.duration_ms, "faults_injected": len(specs)}
+
+    # ------------------------------------------------------------ evaluation
+    @app.post("/api/traces/{trace_id}/evaluate")
+    async def evaluate(trace_id: str, body: EvalIn) -> dict[str, Any]:
+        t = ctx.store.get_trace(trace_id)
+        if not t:
+            raise HTTPException(404, "trace not found")
+        judges = [PlanQualityJudge(_provider(ctx, body.judge_provider))] if body.judge else []
+        res = await evaluate_trace(ctx.store, trace_id, _expected_for(t), judges=judges)
+        return {**res, "summary": summarize(res["results"])}
+
+    @app.get("/api/traces/{trace_id}/evaluations")
+    def evaluations(trace_id: str) -> dict[str, Any]:
+        run = ctx.store.latest_evaluation_run(trace_id)
+        rows = ctx.store.get_evaluations(trace_id, run) if run else []
+        return {"evaluation_run_id": run, "results": rows, "annotations": ctx.store.get_annotations(trace_id)}
+
+    @app.post("/api/traces/{trace_id}/annotations")
+    def annotate(trace_id: str, body: AnnotationIn) -> dict[str, Any]:
+        if not ctx.store.trace_exists(trace_id):
+            raise HTTPException(404, "trace not found")
+        aid = ctx.store.insert_annotation({"trace_id": trace_id, **body.model_dump(), "created_at": utc_now_iso()})
+        return {"id": aid}
+
+    @app.get("/api/calibration/{metric}")
+    def calibration(metric: str) -> dict[str, Any]:
+        return agreement_report(ctx.store, metric)
+
+    # ----------------------------------------------------------- attribution
+    @app.post("/api/traces/{trace_id}/attribute")
+    def run_attribution(trace_id: str, body: AttributeIn) -> dict[str, Any]:
+        if not ctx.store.trace_exists(trace_id):
+            raise HTTPException(404, "trace not found")
+        return attribute(ctx.store, trace_id, body.method).as_dict()
+
+    @app.get("/api/traces/{trace_id}/attributions")
+    def attributions(trace_id: str) -> list[dict[str, Any]]:
+        return ctx.store.get_attributions(trace_id)
+
+    @app.get("/api/traces/{trace_id}/ground-truth")
+    def ground_truth(trace_id: str) -> dict[str, Any]:
+        # For human inspection in the UI only. Attribution methods never call this.
+        return {"trace_id": trace_id, "faults": ctx.gt_store.get(trace_id),
+                "note": "injected-fault labels from the isolated ground-truth store"}
+
+    # ---------------------------------------------------------------- replay
+    @app.get("/api/traces/{trace_id}/replay/events")
+    def replay_events(trace_id: str) -> dict[str, Any]:
+        try:
+            return replay.event_replay(ctx.store, trace_id)
+        except KeyError as exc:
+            raise HTTPException(404, "trace not found") from exc
+
+    @app.post("/api/traces/{trace_id}/replay")
+    async def do_replay(trace_id: str, body: ReplayIn) -> dict[str, Any]:
+        if not ctx.store.trace_exists(trace_id):
+            raise HTTPException(404, "trace not found")
+        try:
+            if body.mode == "recorded":
+                return await replay.recorded_replay(ctx.tel, ctx.store, trace_id)
+            return await replay.reexecute(ctx.tel, ctx.store, trace_id, _provider(ctx, body.provider), body.checkpoint_id)
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    @app.post("/api/traces/{trace_id}/counterfactual")
+    async def do_counterfactual(trace_id: str, body: CounterfactualIn) -> dict[str, Any]:
+        try:
+            return await replay.counterfactual(ctx.tel, ctx.store, trace_id, body.span_id, _provider(ctx, body.provider))
+        except KeyError as exc:
+            raise HTTPException(404, "span not found") from exc
+
+    @app.get("/api/traces/{trace_id}/replays")
+    def replays(trace_id: str) -> list[dict[str, Any]]:
+        return ctx.store.get_replays(trace_id)
+
+    # ------------------------------------------------------------- benchmark
+    @app.get("/api/benchmarks")
+    def benchmarks() -> dict[str, Any]:
+        jobs = [{k: v for k, v in j.items() if not k.startswith("_")} for j in app.state.jobs.values()]
+        return {"runs": ctx.store.list_benchmark_runs(), "jobs": jobs}
+
+    @app.get("/api/benchmarks/{run_id}")
+    def benchmark(run_id: str) -> dict[str, Any]:
+        r = ctx.store.get_benchmark_run(run_id)
+        if not r:
+            raise HTTPException(404, "benchmark run not found")
+        return r
+
+    @app.post("/api/benchmarks")
+    async def start_benchmark(body: BenchmarkIn) -> dict[str, Any]:
+        provider = _provider(ctx, body.provider)
+        job_id = new_id()
+        job = {"job_id": job_id, "status": "running", "params": body.model_dump(), "started_at": utc_now_iso()}
+        app.state.jobs[job_id] = job
+
+        async def work() -> None:
+            try:
+                row = await run_benchmark(ctx.store, ctx.gt_store, ctx.tel, split=body.split, provider=provider,
+                                          seeds=body.seeds, name=body.name or f"ui-{body.split}-{provider.name}",
+                                          with_counterfactual=body.counterfactual, limit=body.limit,
+                                          gates_hash=gates_hash())
+                job.update(status="done", run_id=row["id"], finished_at=utc_now_iso())
+            except Exception as exc:  # surfaced in job status
+                job.update(status="failed", error=f"{type(exc).__name__}: {exc}", trace=traceback.format_exc()[-2000:])
+
+        job["_task"] = asyncio.create_task(work())
+        return {k: v for k, v in job.items() if not k.startswith("_")}
+
+    @app.get("/api/gate")
+    def gate(baseline: str, candidate: str) -> dict[str, Any]:
+        b, c = ctx.store.get_benchmark_run(baseline), ctx.store.get_benchmark_run(candidate)
+        if not b or not c:
+            raise HTTPException(404, "benchmark run not found")
+        return compare_runs(b, c, load_gates())
+
+    @app.get("/api/audit")
+    def audit() -> dict[str, Any]:
+        return run_audit()
+
+    # ------------------------------------------------------------------ OTLP
+    @app.post("/v1/traces")
+    async def otlp(request: Request) -> Response:
+        ctype = request.headers.get("content-type", "")
+        if "protobuf" not in ctype:
+            raise HTTPException(415, "only application/x-protobuf is supported")
+        body = await request.body()
+        try:
+            res = ingest_otlp(ctx.store, body)
+        except Exception as exc:  # malformed payload
+            raise HTTPException(400, f"invalid OTLP payload: {exc}") from exc
+        return Response(content=b"", media_type="application/x-protobuf", headers={"x-mao-ingested": str(res["inserted"]),
+                                                                                    "x-mao-duplicates": str(res["duplicates"])})
+
+    # -------------------------------------------------------------- frontend
+    dist = PROJECT_ROOT / "frontend" / "dist"
+    if dist.exists():
+        app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+
+        @app.get("/{path:path}", include_in_schema=False)
+        def spa(path: str) -> FileResponse:
+            if path.startswith(("api/", "v1/")):
+                raise HTTPException(404, "not found")
+            f = dist / path
+            if path and f.is_file() and Path(f).resolve().is_relative_to(dist.resolve()):
+                return FileResponse(f)
+            return FileResponse(dist / "index.html")
+
+    return app

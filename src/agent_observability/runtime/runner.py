@@ -30,6 +30,7 @@ class RunOptions:
     replay_mode: str | None = None
     resume: dict[str, Any] | None = None
     run_id: str | None = None
+    attributes: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
