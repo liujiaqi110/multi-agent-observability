@@ -193,3 +193,20 @@ async def test_counterfactual_distinguishes_root_from_bystander(ctx, mock):
     bystander = next(s for s in ctx.store.get_spans(res.trace_id) if s["operation"] == "check_constraints")
     cf_b = await counterfactual(ctx.tel, ctx.store, res.trace_id, bystander["span_id"], mock)
     assert not cf_b["symptoms_improved"]
+
+
+@pytest.mark.parametrize("attempts", [1, 3])
+async def test_budget_tool_failure_terminates_explicitly(ctx, mock, attempts):
+    """Regression (D-007): an exhausted calc_budget failure must end with a termination event, not a crash."""
+    sample = next(s for s in DEV if s["scenario_id"] == "normal")
+    spec = FaultSpec.from_dict({"fault_id": "x", "fault_type": "invalid_args", "target_agent": "budget",
+                                "target": "calc_budget", "persistent": True})
+    inj = FaultInjector([spec], seed=1, gt_store=ctx.gt_store)
+    res = await run_task(ctx.tel, ctx.store, TaskInput(task_id=f"bf{attempts}", request=sample["request"]),
+                         RunOptions(provider=mock, interceptor=inj, config=RuntimeConfig(max_tool_attempts=attempts)))
+    assert res.result.outcome == "failed"
+    assert res.result.reason == "budget_tool_failure:ToolArgumentError"
+    events = ctx.store.get_events(res.trace_id)
+    assert sum(e["event_type"] == "termination" for e in events) == 1
+    ev = await evaluate_trace(ctx.store, res.trace_id, sample["expected"])
+    assert {r["metric"]: r["verdict"] for r in ev["results"]}["termination"] == "pass"

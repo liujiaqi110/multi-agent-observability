@@ -116,6 +116,8 @@ class TravelWorkflow:
                 result = await self._supervise(sup, task, resume)
             except WorkflowFailure as wf:
                 result = FinalResult(outcome="failed", reason=wf.reason)
+            except Exception as exc:  # any unhandled agent error still terminates the workflow explicitly
+                result = FinalResult(outcome="failed", reason=f"unhandled_agent_error:{type(exc).__name__}")
             sup.event("termination", outcome=result.outcome, reason=result.reason, iterations=result.iterations)
             sup.set_output(result)
             if result.outcome == "failed":
@@ -298,12 +300,18 @@ class TravelWorkflow:
                         "daily_food_per_person": self.cfg.daily_food_per_person,
                     }, depends_on=[recv])
 
-                res = await estimate(picks)
+                try:
+                    res = await estimate(picks)
+                except RETRYABLE as exc:
+                    raise WorkflowFailure(f"budget_tool_failure:{type(exc).__name__}") from exc
                 if c.budget is not None and res.value["total"] > c.budget:
                     sp.event("decision", decision="downgrade", detail="drop paid attractions", total=res.value["total"])
                     adjustments.append("drop_paid_attractions")
                     picks = [a for a in picks if a.get("price", 0) == 0]
-                    res = await estimate(picks)
+                    try:
+                        res = await estimate(picks)
+                    except RETRYABLE as exc:
+                        raise WorkflowFailure(f"budget_tool_failure:{type(exc).__name__}") from exc
                 breakdown = res.value
                 if c.budget is not None and breakdown["total"] > c.budget:
                     est = BudgetEstimate(status="conflict", flight=flight, hotel=hotel, attractions=picks, nights=nights,

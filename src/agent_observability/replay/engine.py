@@ -114,7 +114,8 @@ async def recorded_replay(tel: Telemetry, store: Store, trace_id: str) -> dict[s
         "source_outcome": src.get("outcome"), "replay_outcome": new.get("outcome"),
         "outputs_equal": _fingerprint(src.get("output")) == _fingerprint(new.get("output")),
         "unconsumed_recorded_calls": res.unconsumed_recorded,
-        "divergence": new.get("error"),
+        "divergence": new.get("error") or next(
+            (r for r in [(new.get("output") or {}).get("reason") or ""] if "ReplayDivergence" in r), None),
     }
     store.insert_replay({"id": new_id(), "source_trace_id": trace_id, "mode": "recorded", "new_trace_id": res.trace_id,
                          "result": result})

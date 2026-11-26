@@ -13,3 +13,5 @@ experiments/runs/
 *.db
 *.db-journal
 .coverage
+experiments/*.log
+experiments/gate_*.json
