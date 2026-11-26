@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import hmac
-import traceback
 from collections import Counter, defaultdict
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -20,7 +19,6 @@ from ..attribution.methods import METHODS, attribute
 from ..benchmark import datasets
 from ..benchmark.audit import run_audit
 from ..benchmark.gate import compare_runs, gates_hash, load_gates
-from ..benchmark.runner import run_benchmark
 from ..config import PROJECT_ROOT
 from ..context import AppContext, build_context
 from ..evaluation.blind import agreement, blind_view, validate_label
@@ -29,9 +27,13 @@ from ..evaluation.engine import METRIC_RUBRICS, evaluate_trace, summarize
 from ..evaluation.judge import PlanQualityJudge
 from ..fault_injection.injector import FAULT_TYPES, FaultInjector, FaultSpec
 from ..providers import ProviderError, make_provider
+from ..queue.handlers import make_handlers
+from ..queue.store import IdempotencyMismatch, InvalidTransition, QueueError, QueueFull, QueueStore
+from ..queue.worker import Worker
 from ..replay import engine as replay
 from ..runtime.contracts import TaskInput
 from ..runtime.runner import RunOptions, run_task
+from ..storage import migrations
 from ..storage.store import BlindAnnotationStore
 from ..telemetry.otlp import ingest_otlp
 from ..telemetry.validation import validate_trace
@@ -88,6 +90,20 @@ class BlindLabelIn(BaseModel):
     confidence: int
     evidence_span_ids: list[str] = Field(default_factory=list)
     rationale: str = Field(default="", max_length=4000)
+
+
+class WorkIn(BaseModel):
+    kind: str
+    payload: dict[str, Any] = Field(default_factory=dict)
+    priority: int = Field(default=100, ge=0, le=1000)
+    max_attempts: int = Field(default=3, ge=1, le=20)
+    idempotency_key: str | None = Field(default=None, max_length=200)
+    deadline_s: float | None = Field(default=None, gt=0, le=7 * 86400)
+
+
+class RequeueIn(BaseModel):
+    actor: str = Field(min_length=1, max_length=128)
+    reason: str = Field(min_length=1, max_length=2000)
 
 
 class AttributeIn(BaseModel):
@@ -184,48 +200,38 @@ def topology(ctx: AppContext, trace_id: str) -> dict[str, Any]:
 
 def create_app(ctx: AppContext | None = None) -> FastAPI:
     ctx = ctx or build_context()
-    async def run_job(job: dict[str, Any]) -> dict[str, Any]:
-        p = job["params"]
-        provider = make_provider(ctx.settings, p["provider"])
-        if p["split"].endswith("2"):
-            from ..benchmark.runner_v2 import run_v2
+    problems = ctx.settings.production_problems()
+    if problems:  # refuse an unsafe production start (v1.3 config validation)
+        raise RuntimeError("unsafe production configuration: " + "; ".join(problems))
+    qs = QueueStore(ctx.store)
 
-            row = await run_v2(ctx.store, ctx.gt_store, ctx.tel, split=p["split"], provider=provider,
-                               seed=(p.get("seeds") or [1])[0], name=p.get("name") or f"ui-{p['split']}",
-                               with_cf=p.get("counterfactual", False), limit=p.get("limit"), progress=False)
-        else:
-            row = await run_benchmark(ctx.store, ctx.gt_store, ctx.tel, split=p["split"], provider=provider,
-                                      seeds=p["seeds"], name=p.get("name") or f"ui-{p['split']}-{provider.name}",
-                                      with_counterfactual=p.get("counterfactual", False), limit=p.get("limit"),
-                                      gates_hash=gates_hash())
-        return {"run_id": row["id"]}
-
-    async def worker(stop: asyncio.Event) -> None:
-        while not stop.is_set():
-            job = ctx.store.claim_next_job()
-            if job is None:
-                try:
-                    await asyncio.wait_for(stop.wait(), timeout=0.5)
-                except TimeoutError:
-                    pass
-                continue
-            try:
-                result = await run_job(job)
-                ctx.store.update_job(job["id"], status="done", result=result)
-            except Exception as exc:  # surfaced in job status
-                ctx.store.update_job(job["id"], status="failed",
-                                     error=f"{type(exc).__name__}: {exc} | {traceback.format_exc()[-1500:]}")
+    def migrate_legacy_jobs() -> list[str]:
+        """v1.1 jobs left queued/running are moved into the durable queue (idempotent by legacy id)."""
+        moved = []
+        for j in ctx.store.list_jobs(limit=10_000):
+            if j["status"] in ("queued", "running", "interrupted"):
+                qs.enqueue(j["kind"], j["params"] or {}, idempotency_key=f"legacy-job:{j['id']}", actor="migration")
+                ctx.store.update_job(j["id"], status="migrated", error="moved to work_items (v1.3)")
+                moved.append(j["id"])
+        return moved
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
-        _app.state.recovered_jobs = ctx.store.recover_jobs()
+        _app.state.draining = False
+        if ctx.settings.auto_migrate:
+            _app.state.recovered_jobs = migrate_legacy_jobs()
         if ctx.settings.retention_days:
             _app.state.retention = ctx.store.apply_retention(ctx.settings.retention_days, ctx.settings.retention_mode)
         stop = asyncio.Event()
-        task = asyncio.create_task(worker(stop))
+        task = None
+        if ctx.settings.inprocess_worker:
+            _app.state.worker = Worker(qs, make_handlers(ctx), worker_id="inprocess", concurrency=1)
+            task = asyncio.create_task(_app.state.worker.run(stop))
         yield
+        _app.state.draining = True
         stop.set()
-        await task
+        if task:
+            await task
         ctx.tel.flush()
 
     app = FastAPI(title="Multi-Agent Observability & Evaluation", version="1.1.0", lifespan=lifespan)
@@ -240,6 +246,17 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
             if not hmac.compare_digest(sent, token):
                 return JSONResponse({"detail": "missing or invalid API token"}, status_code=401)
         return await call_next(request)
+    @app.middleware("http")
+    async def body_limit(request: Request, call_next):
+        # OTLP has its own (larger) limit; everything else is bounded by MAO_MAX_REQUEST_BYTES
+        if request.method in ("POST", "PUT", "PATCH") and request.url.path != "/v1/traces":
+            n = int(request.headers.get("content-length") or 0)
+            if n > ctx.settings.max_request_bytes:
+                return JSONResponse({"error": {"code": "request_too_large",
+                                               "message": f"body {n} > {ctx.settings.max_request_bytes} bytes"}},
+                                    status_code=413)
+        return await call_next(request)
+
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                        allow_methods=["*"], allow_headers=["*"])
 
@@ -248,6 +265,23 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
     def health() -> dict[str, Any]:
         return {"status": "ok", "traces": ctx.store.count_traces(), "db": ctx.store.engine.dialect.name,
                 "auth": bool(ctx.settings.api_token), "span_persistence_failures": len(ctx.tel.store_processor.failures)}
+
+    @app.get("/api/ready")
+    def ready() -> JSONResponse:
+        """Readiness (not liveness): DB reachable, schema at head, not draining."""
+        checks: dict[str, Any] = {}
+        mig: dict[str, Any] = {"at_head": False}
+        try:
+            with ctx.store.engine.connect() as c:
+                c.exec_driver_sql("SELECT 1")
+            checks["db"] = "ok"
+            mig = migrations.status(ctx.store.engine)
+            checks["migrations"] = mig
+        except Exception as exc:
+            checks["db"] = f"error: {type(exc).__name__}"
+        draining = bool(getattr(app.state, "draining", False))
+        ok = checks["db"] == "ok" and mig["at_head"] and not draining
+        return JSONResponse({"ready": ok, "draining": draining, **checks}, status_code=200 if ok else 503)
 
     @app.get("/api/meta")
     def meta() -> dict[str, Any]:
@@ -481,7 +515,10 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
     # ------------------------------------------------------------- benchmark
     @app.get("/api/benchmarks")
     def benchmarks() -> dict[str, Any]:
-        return {"runs": ctx.store.list_benchmark_runs(), "jobs": ctx.store.list_jobs()}
+        jobs = [{"id": w["id"], "kind": w["kind"], "status": w["status"], "params": w["payload"], "error": w["error"],
+                 "result": w["result"], "created_at": w["created_at"], "updated_at": w["updated_at"]}
+                for w in qs.list(limit=50) if w["kind"] == "benchmark"]
+        return {"runs": ctx.store.list_benchmark_runs(), "jobs": jobs + ctx.store.list_jobs()}
 
     @app.get("/api/benchmarks/{run_id}")
     def benchmark(run_id: str) -> dict[str, Any]:
@@ -493,15 +530,73 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
     @app.post("/api/benchmarks")
     async def start_benchmark(body: BenchmarkIn) -> dict[str, Any]:
         _provider(ctx, body.provider)  # validate early
-        job = ctx.store.create_job("benchmark", body.model_dump())
-        return {"job_id": job["id"], "status": job["status"]}
+        item = qs.enqueue("benchmark", body.model_dump(), max_attempts=1, actor="api")
+        return {"job_id": item["id"], "status": item["status"]}
 
     @app.get("/api/jobs/{job_id}")
     def get_job(job_id: str) -> dict[str, Any]:
+        w = qs.get(job_id)
+        legacy_row = None if w else ctx.store.get_job(job_id)
+        if legacy_row and legacy_row["status"] == "migrated":  # v1.1 job moved into the durable queue
+            w = qs._by_key(f"legacy-job:{job_id}")
+        if w:
+            legacy = {"succeeded": "done", "dead_letter": "failed", "timed_out": "failed"}.get(w["status"], w["status"])
+            return {"id": job_id, "work_item_id": w["id"], "kind": w["kind"], "params": w["payload"], "status": legacy,
+                    "queue_status": w["status"], "attempts": w["attempts"], "result": w["result"],
+                    "error": w["error"], "created_at": w["created_at"], "updated_at": w["updated_at"]}
         j = ctx.store.get_job(job_id)
         if not j:
             raise HTTPException(404, "job not found")
         return j
+
+    # ------------------------------------------------------------ durable queue (v1.3)
+    def _qerr(exc: QueueError, status: int) -> JSONResponse:
+        return JSONResponse({"error": {"code": exc.code, "message": str(exc)}}, status_code=status)
+
+    @app.post("/api/v2/work")
+    def enqueue_work(body: WorkIn):
+        if body.kind not in ("run_task", "benchmark"):
+            return JSONResponse({"error": {"code": "unknown_kind", "message": body.kind}}, status_code=422)
+        try:
+            item = qs.enqueue(body.kind, body.payload, priority=body.priority, max_attempts=body.max_attempts,
+                              idempotency_key=body.idempotency_key, deadline_s=body.deadline_s, actor="api")
+        except IdempotencyMismatch as exc:
+            return _qerr(exc, 409)
+        except QueueFull as exc:
+            return _qerr(exc, 429)
+        return {"id": item["id"], "status": item["status"], "deduplicated": item["deduplicated"]}
+
+    @app.get("/api/v2/work")
+    def list_work(status: str | None = None, limit: int = 50, after: str | None = None) -> dict[str, Any]:
+        cur = None
+        if after:
+            ns, _, iid = after.partition(":")
+            cur = (int(ns), iid)
+        rows = qs.list(status=status, limit=limit, after=cur)
+        nxt = f"{rows[-1]['created_ns']}:{rows[-1]['id']}" if rows and len(rows) == min(max(limit, 1), 500) else None
+        return {"items": rows, "next": nxt, "depth": qs.depth()}
+
+    @app.get("/api/v2/work/{item_id}")
+    def get_work(item_id: str):
+        w = qs.get(item_id)
+        if not w:
+            return JSONResponse({"error": {"code": "not_found", "message": item_id}}, status_code=404)
+        return {**w, "events": qs.events(item_id)}
+
+    @app.post("/api/v2/work/{item_id}/cancel")
+    def cancel_work(item_id: str):
+        try:
+            return {"id": item_id, "result": qs.cancel(item_id, actor="api")}
+        except QueueError as exc:
+            return _qerr(exc, 409 if isinstance(exc, InvalidTransition) else 404)
+
+    @app.post("/api/v2/work/{item_id}/requeue")
+    def requeue_work(item_id: str, body: RequeueIn):
+        try:
+            qs.requeue_dead_letter(item_id, actor=body.actor, reason=body.reason)
+        except QueueError as exc:
+            return _qerr(exc, 409)
+        return {"id": item_id, "status": "queued"}
 
     @app.post("/api/admin/retention")
     def retention(older_than_days: float, mode: Literal["payloads", "delete"] = "payloads") -> dict[str, Any]:

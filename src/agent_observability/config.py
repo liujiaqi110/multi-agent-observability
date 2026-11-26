@@ -27,6 +27,11 @@ def _default_sqlite(name: str) -> str:
     return f"sqlite:///{(data_dir / name).as_posix()}"
 
 
+def _flag(name: str, default: bool) -> bool:
+    raw = os.environ.get(name, "").strip().lower()
+    return default if not raw else raw in ("1", "true", "yes")
+
+
 def _opt_float(name: str) -> float | None:
     raw = os.environ.get(name, "").strip()
     return float(raw) if raw else None
@@ -56,6 +61,30 @@ class Settings:
     config_version: str = "runtime-v1"
     # R-001: injected-fault labels are only served when explicitly enabled (never during blind annotation)
     expose_ground_truth: bool = False
+    # v1.3 runtime profile
+    env: str = "development"  # development | production
+    auto_migrate: bool = True
+    inprocess_worker: bool = True
+    max_request_bytes: int = 1_048_576
+
+    def production_problems(self) -> list[str]:
+        """Configuration errors that make a production start unsafe (refused at start-up)."""
+        p = []
+        if self.env != "production":
+            return p
+        if not self.db_url.startswith("postgresql"):
+            p.append("MAO_DB_URL must be PostgreSQL in production (SQLite is development-only)")
+        if not self.api_token and not os.environ.get("MAO_AUTH_MODE"):
+            p.append("authentication must be configured (MAO_API_TOKEN or MAO_AUTH_MODE)")
+        if self.expose_ground_truth:
+            p.append("MAO_EXPOSE_GROUND_TRUTH must be off in production")
+        if self.auto_migrate:
+            p.append("MAO_AUTO_MIGRATE must be 0 in production (run `mao db migrate` as a separate step)")
+        if self.inprocess_worker:
+            p.append("MAO_INPROCESS_WORKER must be 0 in production (run `mao worker` processes)")
+        if self.api_token in ("docker-e2e-token", "ui-test-token", "s3cret", "changeme"):
+            p.append("a known test token is configured")
+        return p
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -80,6 +109,10 @@ class Settings:
             otlp_endpoint=env.get("MAO_OTLP_ENDPOINT", ""),
             api_token=env.get("MAO_API_TOKEN", ""),
             expose_ground_truth=env.get("MAO_EXPOSE_GROUND_TRUTH", "").lower() in ("1", "true", "yes"),
+            env=env.get("MAO_ENV", "development"),
+            auto_migrate=_flag("MAO_AUTO_MIGRATE", env.get("MAO_ENV", "development") != "production"),
+            inprocess_worker=_flag("MAO_INPROCESS_WORKER", env.get("MAO_ENV", "development") != "production"),
+            max_request_bytes=int(env.get("MAO_MAX_REQUEST_BYTES") or 1_048_576),
             retention_days=_opt_float("MAO_RETENTION_DAYS"),
             retention_mode=env.get("MAO_RETENTION_MODE", "payloads"),
             config_version=env.get("MAO_CONFIG_VERSION", "runtime-v1"),

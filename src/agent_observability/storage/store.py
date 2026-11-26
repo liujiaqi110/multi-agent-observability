@@ -38,11 +38,15 @@ def _row(r) -> dict[str, Any]:
 class Store:
     """Thread-safe facade over the platform database."""
 
-    def __init__(self, url: str):
+    def __init__(self, url: str, auto_migrate: bool = True):
         self.url = url
         self.engine = make_engine(url)
-        s.metadata.create_all(self.engine)
-        self._migrate()
+        if auto_migrate:  # development default; production runs `mao db migrate` explicitly (ADR-002)
+            from . import migrations
+
+            s.metadata.create_all(self.engine)
+            self._migrate()
+            migrations.migrate(self.engine)
         self._lock = threading.Lock()
         self.duplicate_span_exports = 0
 

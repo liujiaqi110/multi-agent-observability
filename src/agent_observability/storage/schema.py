@@ -130,6 +130,7 @@ checkpoints = _Table(
     Column("sequence", Integer, nullable=False),
     Column("created_at", String(40), nullable=False),
     Column("state", JSON),
+    Column("schema_version", Integer),  # v1.3: checkpoint state schema; NULL = legacy (v1.x, version 1)
 )
 
 evaluations = _Table(
@@ -281,4 +282,61 @@ blind_labels = _Table(
     Column("rationale", Text),
     Column("created_at", String(40), nullable=False),
     UniqueConstraint("item_id", "annotator", name="uq_blind_label_item_annotator"),
+)
+
+# --------------------------------------------------------------------------------------
+# v1.3 durable work queue (ADR-002) + versioned migration ledger
+# --------------------------------------------------------------------------------------
+work_items = _Table(
+    "work_items",
+    metadata,
+    Column("id", String(36), primary_key=True),
+    Column("kind", String(48), nullable=False),
+    Column("tenant_key", String(64), nullable=False, server_default="default"),
+    Column("payload", JSON),
+    Column("status", String(16), nullable=False),  # queued|running|retry_wait|succeeded|failed|cancelled|timed_out|dead_letter
+    Column("priority", Integer, nullable=False, server_default="100"),  # lower runs first
+    Column("attempts", Integer, nullable=False, server_default="0"),
+    Column("max_attempts", Integer, nullable=False, server_default="3"),
+    Column("run_after_ns", BigInteger, nullable=False, server_default="0"),
+    Column("lease_owner", String(128)),
+    Column("lease_expires_ns", BigInteger),
+    Column("fencing_token", BigInteger, nullable=False, server_default="0"),
+    Column("deadline_ns", BigInteger),
+    Column("cancel_requested", Boolean, nullable=False, server_default="0"),
+    Column("idempotency_key", String(200), unique=True),
+    Column("request_hash", String(64)),
+    Column("result", JSON),
+    Column("error_code", String(64)),
+    Column("error", Text),
+    Column("version", Integer, nullable=False, server_default="0"),
+    Column("created_ns", BigInteger, nullable=False),
+    Column("created_at", String(40), nullable=False),
+    Column("updated_at", String(40), nullable=False),
+)
+Index("ix_work_claim", work_items.c.status, work_items.c.priority, work_items.c.run_after_ns)
+Index("ix_work_tenant_status", work_items.c.tenant_key, work_items.c.status)
+Index("ix_work_lease", work_items.c.status, work_items.c.lease_expires_ns)
+
+work_item_events = _Table(
+    "work_item_events",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("item_id", String(36), ForeignKey("work_items.id", ondelete="CASCADE"), nullable=False),
+    Column("from_status", String(16)),
+    Column("to_status", String(16), nullable=False),
+    Column("fencing_token", BigInteger),
+    Column("actor", String(128)),
+    Column("reason", Text),
+    Column("at", String(40), nullable=False),
+)
+Index("ix_work_events_item", work_item_events.c.item_id, work_item_events.c.id)
+
+schema_migrations = _Table(
+    "schema_migrations",
+    metadata,
+    Column("version", Integer, primary_key=True),
+    Column("name", String(128), nullable=False),
+    Column("checksum", String(64), nullable=False),
+    Column("applied_at", String(40), nullable=False),
 )

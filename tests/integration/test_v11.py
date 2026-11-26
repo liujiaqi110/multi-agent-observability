@@ -251,7 +251,10 @@ def test_jobs_survive_restart(tmp_path):
             if j["status"] == "done":
                 break
             time.sleep(0.1)
-    assert j["status"] == "done" and j["attempts"] == 2 and j["result"]["run_id"]
+    # v1.3: the interrupted v1.1 job is migrated into the durable queue (one fresh attempt there) and completes
+    assert j["status"] == "done" and j["queue_status"] == "succeeded" and j["result"]["run_id"]
+    assert j["work_item_id"] != job["id"] and j["attempts"] == 1
+    assert c2.store.get_job(job["id"])["status"] == "migrated"
 
 
 def test_ir019_cost_compared_only_on_tasks_where_both_runs_know_it():

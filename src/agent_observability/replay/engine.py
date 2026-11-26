@@ -132,6 +132,11 @@ async def reexecute(tel: Telemetry, store: Store, trace_id: str, provider: Model
         cp = next((c for c in store.get_checkpoints(trace_id) if c["checkpoint_id"] == checkpoint_id), None)
         if cp is None:
             raise KeyError(f"checkpoint {checkpoint_id}")
+        from ..runtime.orchestrator import RESUMABLE_CHECKPOINT_VERSIONS
+
+        ver = cp.get("schema_version") or 1
+        if ver not in RESUMABLE_CHECKPOINT_VERSIONS:
+            raise ValueError(f"checkpoint_incompatible: schema_version {ver} not in {sorted(RESUMABLE_CHECKPOINT_VERSIONS)}")
         if cp["stage"] not in ("parse", "research"):
             raise ValueError("resume is supported from 'parse' or 'research' checkpoints")
         resume = {"stage": cp["stage"], "iteration": cp["iteration"], "state": cp["state"], "checkpoint_id": checkpoint_id}

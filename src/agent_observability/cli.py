@@ -163,9 +163,106 @@ def cmd_replay(args) -> int:
     return 0
 
 
+
+def cmd_worker(args) -> int:
+    """Separate worker process (ADR-002). SIGINT/SIGTERM -> stop claiming, drain, release leases."""
+    import logging
+    import signal
+
+    from .queue.handlers import make_handlers
+    from .queue.store import QueueStore
+    from .queue.worker import Worker
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    ctx = build_context()
+    problems = ctx.settings.production_problems()
+    problems = [p for p in problems if "INPROCESS_WORKER" not in p]
+    if problems:
+        _print({"error": "unsafe production configuration", "problems": problems})
+        return 2
+    if not ctx.settings.auto_migrate:
+        from .storage import migrations
+
+        st = migrations.status(ctx.store.engine)
+        if not st["at_head"]:
+            _print({"error": "database not at migration head; run `mao db migrate`", "status": st})
+            return 2
+    handlers = make_handlers(ctx)
+    kinds = [k for k in (args.kinds.split(",") if args.kinds else handlers) if k in handlers]
+    w = Worker(QueueStore(ctx.store), {k: handlers[k] for k in kinds}, worker_id=args.worker_id,
+               concurrency=args.concurrency, lease_s=args.lease, heartbeat_s=args.heartbeat, poll_s=args.poll,
+               grace_s=args.grace)
+
+    async def main_loop() -> dict:
+        stop = asyncio.Event()
+        loop = asyncio.get_running_loop()
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            try:
+                loop.add_signal_handler(sig, stop.set)
+            except (NotImplementedError, RuntimeError):  # Windows: fall back to signal.signal
+                signal.signal(sig, lambda *_: loop.call_soon_threadsafe(stop.set))
+        if args.max_seconds:
+            loop.call_later(args.max_seconds, stop.set)
+        return await w.run(stop)
+
+    stats = asyncio.run(main_loop())
+    ctx.tel.flush()
+    _print({"worker": w.id, "stats": stats})
+    return 0
+
+
+def cmd_db(args) -> int:
+    from sqlalchemy import create_engine
+
+    from .config import Settings
+    from .storage import migrations
+
+    settings = Settings.from_env()
+    engine = create_engine(settings.db_url, future=True)
+    if args.action == "migrate":
+        ran = migrations.migrate(engine)
+        _print({"applied": ran, "status": migrations.status(engine)})
+    else:
+        _print(migrations.status(engine))
+    return 0
+
+
+def cmd_queue(args) -> int:
+    from .queue.store import QueueStore
+
+    ctx = build_context()
+    qs = QueueStore(ctx.store)
+    if args.action == "reap":
+        _print(qs.reap(actor="cli"))
+    elif args.action == "depth":
+        _print(qs.depth())
+    elif args.action == "requeue":
+        qs.requeue_dead_letter(args.item, actor=args.actor, reason=args.reason)
+        _print({"requeued": args.item})
+    return 0
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="mao", description="Multi-agent observability & evaluation platform")
     sub = p.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("worker", help="durable-queue worker process (v1.3)")
+    s.add_argument("--concurrency", type=int, default=2)
+    s.add_argument("--kinds", default="")
+    s.add_argument("--worker-id", default=None)
+    s.add_argument("--lease", type=float, default=30.0)
+    s.add_argument("--heartbeat", type=float, default=5.0)
+    s.add_argument("--poll", type=float, default=0.5)
+    s.add_argument("--grace", type=float, default=20.0)
+    s.add_argument("--max-seconds", type=float, default=None)
+    s.set_defaults(fn=cmd_worker)
+    s = sub.add_parser("db", help="schema migrations (v1.3)")
+    s.add_argument("action", choices=["migrate", "status"])
+    s.set_defaults(fn=cmd_db)
+    s = sub.add_parser("queue", help="queue operations (v1.3)")
+    s.add_argument("action", choices=["reap", "depth", "requeue"])
+    s.add_argument("--item")
+    s.add_argument("--actor", default="cli")
+    s.add_argument("--reason", default="")
+    s.set_defaults(fn=cmd_queue)
     s = sub.add_parser("serve")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)

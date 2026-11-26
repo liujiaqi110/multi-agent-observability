@@ -37,6 +37,8 @@ from .contracts import (
 from .llm import LLMClient, parse_json
 from .messaging import Envelope, Messenger
 
+CHECKPOINT_SCHEMA_VERSION = 2  # v1.3: versioned checkpoints; 1 = legacy rows without a version (same layout)
+RESUMABLE_CHECKPOINT_VERSIONS = {1, 2}
 RETRYABLE = (TimeoutError, ToolUpstreamError, ToolArgumentError)
 SUPERVISOR, RESEARCHER, BUDGET, PLANNER, REVIEWER = "supervisor", "researcher", "budget", "planner", "reviewer"
 ROLES = [SUPERVISOR, RESEARCHER, BUDGET, PLANNER, REVIEWER]
@@ -81,7 +83,8 @@ class TravelWorkflow:
         self.store.insert_checkpoint(
             {"checkpoint_id": cid, "trace_id": sup.trace_id, "span_id": sup.span_id, "stage": stage,
              "iteration": iteration, "sequence": len(self.store.get_checkpoints(sup.trace_id)) + 1,
-             "created_at": utc_now_iso(), "state": safe_payload(state)}
+             "created_at": utc_now_iso(), "state": safe_payload(state),
+             "schema_version": CHECKPOINT_SCHEMA_VERSION}
         )
         del seq
         return cid

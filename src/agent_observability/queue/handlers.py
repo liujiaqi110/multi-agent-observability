@@ -1,0 +1,105 @@
+"""Built-in queue handlers.
+
+``run_task``   one multi-agent task (payload: request, workflow, provider, seed, budget{llm_calls,tokens})
+``benchmark``  legacy v1/v2 benchmark job (same parameters as POST /api/benchmarks)
+``diag.*``     diagnostic handlers for recovery drills; registered only with MAO_ENABLE_DIAGNOSTIC_HANDLERS=1
+"""
+
+from __future__ import annotations
+
+import asyncio
+import os
+from typing import Any
+
+from ..context import AppContext
+from ..providers.base import ModelProvider, ModelResponse
+from .store import Claimed
+from .worker import Control, PermanentError, RetryableError, SideEffectUnknown
+
+
+class BudgetedProvider:
+    """Charges every model call against the work item's budget BEFORE calling the provider."""
+
+    def __init__(self, inner: ModelProvider, ctl: Control):
+        self.inner, self.ctl = inner, ctl
+        self.name, self.model, self.is_mock = inner.name, inner.model, inner.is_mock
+
+    async def complete(self, **kw: Any) -> ModelResponse:
+        self.ctl.charge("llm_calls", 1)
+        resp = await self.inner.complete(**kw)
+        if resp.input_tokens is not None or resp.output_tokens is not None:
+            self.ctl.charge("tokens", (resp.input_tokens or 0) + (resp.output_tokens or 0))
+        return resp
+
+
+def make_handlers(ctx: AppContext) -> dict[str, Any]:
+    from ..providers import ProviderError, make_provider
+    from ..runtime.contracts import TaskInput
+    from ..runtime.runner import RunOptions, run_task
+
+    async def h_run_task(item: Claimed, ctl: Control) -> dict[str, Any]:
+        p = item.payload
+        if not p.get("request"):
+            raise PermanentError("payload.request is required")
+        try:
+            provider = make_provider(ctx.settings, p.get("provider", "mock"))
+        except ProviderError as exc:
+            raise PermanentError(str(exc)) from exc
+        task = TaskInput(task_id=p.get("task_id") or f"wq-{item.id[:12]}", scenario_id=p.get("scenario_id", "queue"),
+                         request=p["request"], workflow=p.get("workflow", "travel"))
+        res = await run_task(ctx.tel, ctx.store, task, RunOptions(provider=BudgetedProvider(provider, ctl),
+                                                                 seed=p.get("seed", 1),
+                                                                 attributes={"work_item_id": item.id}))
+        if res.result.reason and "BudgetExceeded" in res.result.reason:
+            raise PermanentError(f"budget exhausted inside the run: {res.result.reason}")
+        return {"trace_id": res.trace_id, "status": res.status, "outcome": res.result.outcome, "usage": ctl.used}
+
+    async def h_benchmark(item: Claimed, ctl: Control) -> dict[str, Any]:
+        from ..benchmark.gate import gates_hash
+        from ..benchmark.runner import run_benchmark
+
+        p = item.payload
+        provider = make_provider(ctx.settings, p["provider"])
+        if p["split"].endswith("2"):
+            from ..benchmark.runner_v2 import run_v2
+
+            row = await run_v2(ctx.store, ctx.gt_store, ctx.tel, split=p["split"], provider=provider,
+                               seed=(p.get("seeds") or [1])[0], name=p.get("name") or f"ui-{p['split']}",
+                               with_cf=p.get("counterfactual", False), limit=p.get("limit"), progress=False)
+        else:
+            row = await run_benchmark(ctx.store, ctx.gt_store, ctx.tel, split=p["split"], provider=provider,
+                                      seeds=p["seeds"], name=p.get("name") or f"ui-{p['split']}-{provider.name}",
+                                      with_counterfactual=p.get("counterfactual", False), limit=p.get("limit"),
+                                      gates_hash=gates_hash())
+        return {"run_id": row["id"]}
+
+    handlers: dict[str, Any] = {"run_task": h_run_task, "benchmark": h_benchmark}
+    if os.environ.get("MAO_ENABLE_DIAGNOSTIC_HANDLERS") == "1":
+        handlers.update(diagnostic_handlers(ctx))
+    return handlers
+
+
+def diagnostic_handlers(ctx: AppContext) -> dict[str, Any]:
+    """For recovery drills only. ``diag.sleep`` sleeps then records an idempotent side effect keyed by the item id,
+    so duplicate executions are visible as idempotent hits rather than duplicate rows."""
+
+    async def h_sleep(item: Claimed, ctl: Control) -> dict[str, Any]:
+        await asyncio.sleep(float(item.payload.get("seconds", 1.0)))
+        if item.payload.get("fail_times", 0) >= item.attempts:
+            raise RetryableError(f"planned transient failure on attempt {item.attempts}")
+        if item.payload.get("permanent"):
+            raise PermanentError("planned permanent failure")
+        if item.payload.get("unknown_side_effect"):
+            raise SideEffectUnknown("downstream timed out after the request was sent")
+        created = ctx.store.put_side_effect({"idempotency_key": f"diag:{item.id}", "trace_id": "diag",
+                                             "tool": "diag.sleep", "request": {"item": item.id},
+                                             "result": {"attempt": item.attempts}})
+        return {"attempt": item.attempts, "side_effect_created": bool(created)}
+
+    async def h_spend(item: Claimed, ctl: Control) -> dict[str, Any]:
+        for _ in range(int(item.payload.get("calls", 1))):
+            ctl.charge("llm_calls", 1)
+            await asyncio.sleep(0)
+        return {"used": ctl.used}
+
+    return {"diag.sleep": h_sleep, "diag.spend": h_spend}

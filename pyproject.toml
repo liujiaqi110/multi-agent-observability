@@ -41,8 +41,9 @@ markers = [
   "real_model: requires a configured real model provider (Ollama/OpenAI-compatible); skipped by default",
   "docker: requires a running Docker daemon",
   "browser: drives a real Chromium via Playwright (needs frontend/dist)",
+  "pg: recovery drills against an isolated PostgreSQL test instance (MAO_TEST_PG_URL)",
 ]
-addopts = "-m 'not real_model and not browser'"
+addopts = "-m 'not real_model and not browser and not pg'"
 
 [tool.ruff]
 line-length = 110
