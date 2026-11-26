@@ -1,0 +1,3 @@
+[eval3] 1/3 eval3-approval-019 env_transient_fatal -> faulty M=True B0=True
+[eval3] 2/3 eval3-approval-126 unidentifiable -> nonfatal M=False B0=None
+[eval3] 3/3 eval3-approval-183 omission -> clean M=False B0=None
