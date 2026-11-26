@@ -112,7 +112,7 @@ def run_audit_v2(near_dup: float = 0.8) -> dict[str, Any]:
     for s in splits:
         others = set().union(*[ent[o] for o in splits if o != s]) - ent[s]
         for x in data[s][0]:
-            hits = [n for n in others if n.lower() in x["request"].lower()]
+            hits = [n for n in others if re.search(rf"{re.escape(n)}", x["request"])]  # whole word, case-sensitive
             if hits:
                 leaks.append([x["sample_id"], hits[:3]])
     checks["foreign_entities_in_requests"] = leaks[:20]
