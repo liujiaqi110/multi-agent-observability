@@ -1,0 +1,38 @@
+{
+  "split": "eval3",
+  "generator_version": "datasets-v3.0",
+  "world_version": "world-v3.0",
+  "n_tasks": 900,
+  "per_domain": {
+    "data": 300,
+    "approval": 300,
+    "rag": 300
+  },
+  "categories": {
+    "env_persistent": 68,
+    "normal": 132,
+    "wrong_tool_data": 119,
+    "multi_root": 66,
+    "injected_tool_error": 35,
+    "propagation": 61,
+    "env_transient_recovered": 112,
+    "reasoning": 71,
+    "message": 76,
+    "omission": 60,
+    "env_transient_fatal": 44,
+    "unidentifiable": 56
+  },
+  "reference_modes": {
+    "verified": 946,
+    "stale": 53,
+    "conflict": 87,
+    "missing": 127,
+    "uncertain": 83,
+    "wrong": 31
+  },
+  "samples_sha256": "a33dacc7cb17265b680133abaa2072338f0fb3441a2b5ad823f932922aff49f1",
+  "faults_sha256": "d24f8b9d8e681d502952afb77c714c6c5e480c1b125f00484629dd9b3e422a60",
+  "references_sha256": "7064437cb965909df064a4aae662c135e672f94484e282e3f93e51a36742af49",
+  "templates_sha256": "ec0c4d64b09234a1a2e943a84f730def9c8e54dd10ae3ba6a6b0fa76bf15419f",
+  "note": "procedurally isolated SYNTHETIC benchmark; references are a synthetic fact source; one record per task, seeds are not tasks"
+}
