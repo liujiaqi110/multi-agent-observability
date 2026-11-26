@@ -48,11 +48,18 @@ def holm(ps: list[float]) -> list[float]:
     return adj
 
 
+def _pop(r: dict) -> bool:
+    """Primary attribution population: at least one injected fault triggered AND the run differs from its twin."""
+    return bool(r["manifested"]) and bool(r["triggered"])
+
+
 def method_table(recs: list[dict], methods: list[str]) -> list[str]:
-    faulty = [r for r in recs if r["manifested"]]
+    faulty = [r for r in recs if _pop(r)]
     clean = [r for r in recs if r["stratum"] == "clean"]
-    out = [f"Population: {len(faulty)} manifested faulty tasks, {len(clean)} clean tasks, "
-           f"{sum(1 for r in recs if r['manifested'] is False)} faulty-but-not-manifested tasks.", "",
+    untrig = [r for r in recs if r["stratum"] != "clean" and not r["triggered"]]
+    out = [f"Population: {len(faulty)} triggered+manifested faulty tasks, {len(clean)} clean tasks, "
+           f"{sum(1 for r in recs if r['manifested'] is False and r['triggered'])} triggered-but-not-manifested, "
+           f"{len(untrig)} with no triggered fault (excluded).", "",
            "| method | Top-1 [95% Wilson CI] | Top-3 | MRR [95% bootstrap CI] | missed (no_fault) | unknown | coverage | "
            "clean FP [95% Wilson CI] | latency mean / p95 (ms) |",
            "|---|---|---|---|---|---|---|---|---|"]
@@ -74,7 +81,7 @@ def method_table(recs: list[dict], methods: list[str]) -> list[str]:
 
 
 def paired(recs: list[dict], a: str, b: str) -> dict:
-    rows = [r for r in recs if r["manifested"] and a in r["attribution"] and b in r["attribution"]]
+    rows = [r for r in recs if _pop(r) and a in r["attribution"] and b in r["attribution"]]
     x = [1.0 if r["attribution"][a]["top1"] else 0.0 for r in rows]
     y = [1.0 if r["attribution"][b]["top1"] else 0.0 for r in rows]
     pb = paired_bootstrap(y, x, seed=7, n_boot=5000)  # diff = a - b
@@ -98,7 +105,7 @@ def comparison_table(recs: list[dict], pairs: list[tuple[str, str]], family: str
 def stratified(recs: list[dict], key, methods: list[str], title: str) -> list[str]:
     groups: dict[str, list[dict]] = defaultdict(list)
     for r in recs:
-        if r["manifested"]:
+        if _pop(r):
             for k in key(r):
                 groups[k].append(r)
     out = [f"| {title} | n | " + " | ".join(methods) + " |", "|---|---|" + "---|" * len(methods)]
@@ -160,7 +167,7 @@ def run_section(rid: str, title: str, with_hyp: bool) -> list[str]:
     out += stratified(recs, lambda r: [r["workflow"]], show, "workflow") + [""]
     out += stratified(recs, lambda r: sorted(set(r["fault_classes"])), show, "fault class") + [""]
     out += stratified(recs, lambda r: ["multi-root" if r["stratum"] == "multi" else "single-root"], show, "roots") + [""]
-    nm = [r for r in recs if r["manifested"] is False]
+    nm = [r for r in recs if r["manifested"] is False and r["triggered"]]
     if nm:
         out += [f"Faulty but NOT manifested ({len(nm)} tasks; output and trajectory identical to the clean twin): "
                 + ", ".join(f"{m} flags fault in {pct(sum(r['attribution'][m]['verdict'] == 'fault' for r in nm) / len(nm))}"

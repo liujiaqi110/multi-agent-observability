@@ -283,3 +283,32 @@ def test_jobs_survive_restart(tmp_path):
                 break
             time.sleep(0.1)
     assert j["status"] == "done" and j["attempts"] == 2 and j["result"]["run_id"]
+
+
+def test_ir019_cost_compared_only_on_tasks_where_both_runs_know_it():
+    def rec(i, cost):
+        return {"sample_id": f"s{i}", "seed": 1, "duration_ms": 1.0, "cost": cost, "metrics": {}, "attribution": {}}
+    base = {"id": "a", "dataset_version": "v", "config": {"seeds": [1]}, "samples": [rec(i, 1.0) for i in range(30)]}
+    # candidate doubles the cost, but half of its tasks have unknown cost
+    cand = {"id": "b", "dataset_version": "v", "config": {"seeds": [1]},
+            "samples": [rec(i, 2.0 if i < 15 else None) for i in range(30)]}
+    res = compare_runs(base, cand, {"min_paired_samples": 20, "metrics": [], "cost": {"max_ratio": 1.2}})
+    c = next(x for x in res["checks"] if x["metric"] == "cost")
+    assert c["n"] == 15 and c["ratio"] == 2.0 and c["status"] == "FAIL"
+    cand2 = {**cand, "config": {"seeds": [1], "gates_sha256": "x" * 64}}
+    assert compare_runs(base, cand2, {"min_paired_samples": 20, "metrics": []}, expected_gates_hash="y" * 64)["fatal"]
+
+
+async def test_ir020_judge_inconsistent_verdict_is_inconclusive(ctx, mock):
+    from agent_observability.evaluation.judge import PlanQualityJudge
+    from agent_observability.providers.base import ModelResponse
+
+    class Inconsistent:
+        name, model, is_mock = "fake", "fake-judge", True
+
+        async def complete(self, **_):
+            return ModelResponse(text='{"verdict": "pass", "score": 0.1, "rationale": "x"}', model="fake-judge")
+
+    res = await run(ctx, mock)
+    r = await PlanQualityJudge(Inconsistent()).evaluate(TraceBundle.load(ctx.store, res.trace_id), None)
+    assert r.verdict == "inconclusive" and r.judge["parse_status"] == "verdict_score_inconsistent"

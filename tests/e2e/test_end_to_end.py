@@ -18,7 +18,8 @@ BASE_URL = os.environ.get("MAO_E2E_BASE_URL")  # set to run against a deployed i
 @pytest.fixture()
 def http(ctx):
     if BASE_URL:
-        with httpx.Client(base_url=BASE_URL, timeout=120) as c:
+        tok = os.environ.get("MAO_E2E_TOKEN")
+        with httpx.Client(base_url=BASE_URL, timeout=120, headers={"X-API-Key": tok} if tok else {}) as c:
             yield c
     else:
         with TestClient(create_app(ctx)) as c:
