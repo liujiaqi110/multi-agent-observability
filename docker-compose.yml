@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mao
+      POSTGRES_PASSWORD: ${MAO_PG_PASSWORD:-mao-local-dev}
+      POSTGRES_DB: mao
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mao -d mao"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MAO_DB_URL: postgresql+psycopg://mao:${MAO_PG_PASSWORD:-mao-local-dev}@db:5432/mao
+      # ground truth is isolated in its own database
+      MAO_GROUND_TRUTH_DB_URL: postgresql+psycopg://mao:${MAO_PG_PASSWORD:-mao-local-dev}@db:5432/mao_ground_truth
+      MAO_MODEL_PROVIDER: ${MAO_MODEL_PROVIDER:-mock}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      MAO_OLLAMA_BASE_URL: ${MAO_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+    ports:
+      - "8000:8000"
+    volumes:
+      - runs:/app/experiments/runs
+
+volumes:
+  pgdata:
+  runs:

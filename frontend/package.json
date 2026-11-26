@@ -21,9 +21,5 @@
     "typescript": "~5.6.3",
     "vite": "^5.4.11"
   },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ]
-  }
+  "packageManager": "pnpm@11.27.1"
 }
