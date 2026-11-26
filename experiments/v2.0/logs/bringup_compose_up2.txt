@@ -1,0 +1,343 @@
+ Image mao-bringup-worker Building 
+ Image mao-bringup-migrate Building 
+ Image mao-bringup-api Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.36kB 0.1s done
+#1 DONE 0.1s
+
+#2 [worker internal] load build definition from Dockerfile
+#2 DONE 0.0s
+
+#2 [migrate internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.46kB 0.0s done
+#2 DONE 0.1s
+
+#3 [migrate internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.4s
+
+#4 [worker internal] load metadata for docker.io/library/node:22-alpine
+#4 DONE 0.4s
+
+#5 [worker internal] load .dockerignore
+#5 transferring context: 242B 0.0s done
+#5 DONE 0.1s
+
+#6 [worker internal] load build context
+#6 DONE 0.0s
+
+#7 [worker web 1/7] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#7 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#7 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a 0.2s done
+#7 DONE 0.2s
+
+#8 [api app  1/10] FROM docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
+#8 resolve docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b 0.2s done
+#8 DONE 0.2s
+
+#6 [api internal] load build context
+#6 transferring context: 49.34kB 0.1s done
+#6 transferring context: 49.34kB 0.1s done
+#6 DONE 0.2s
+
+#9 [worker app  2/10] WORKDIR /app
+#9 CACHED
+
+#10 [worker app  3/10] COPY pyproject.toml README.md ./
+#10 CACHED
+
+#11 [worker web 5/7] RUN pnpm install --frozen-lockfile
+#11 CACHED
+
+#12 [worker web 4/7] COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
+#12 CACHED
+
+#13 [worker web 6/7] COPY frontend/ ./
+#13 CACHED
+
+#14 [worker web 2/7] WORKDIR /web
+#14 CACHED
+
+#15 [worker web 3/7] RUN corepack enable
+#15 CACHED
+
+#16 [migrate web 7/7] RUN pnpm run build
+#16 CACHED
+
+#17 [worker app  4/10] COPY src ./src
+#17 DONE 0.3s
+
+#18 [worker app  5/10] RUN pip install -e .
+#18 10.38 Obtaining file:///app
+#18 10.41   Installing build dependencies: started
+#18 25.85   Installing build dependencies: finished with status 'done'
+#18 25.85   Checking if build backend supports build_editable: started
+#18 29.54   Checking if build backend supports build_editable: finished with status 'done'
+#18 29.55   Getting requirements to build editable: started
+#18 33.86   Getting requirements to build editable: finished with status 'done'
+#18 33.87   Preparing editable metadata (pyproject.toml): started
+#18 38.13   Preparing editable metadata (pyproject.toml): finished with status 'done'
+#18 38.85 Collecting fastapi>=0.115 (from agent-observability==1.4.0)
+#18 39.02   Downloading fastapi-0.165.0-py3-none-any.whl.metadata (27 kB)
+#18 39.26 Collecting uvicorn>=0.30 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 39.29   Downloading uvicorn-0.54.0-py3-none-any.whl.metadata (6.6 kB)
+#18 40.06 Collecting pydantic>=2.7 (from agent-observability==1.4.0)
+#18 40.10   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#18 42.29 Collecting sqlalchemy>=2.0 (from agent-observability==1.4.0)
+#18 42.34   Downloading sqlalchemy-2.1.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (9.7 kB)
+#18 42.53 Collecting psycopg>=3.2 (from psycopg[binary]>=3.2->agent-observability==1.4.0)
+#18 42.57   Downloading psycopg-3.3.9-py3-none-any.whl.metadata (4.4 kB)
+#18 42.78 Collecting opentelemetry-sdk>=1.30 (from agent-observability==1.4.0)
+#18 42.82   Downloading opentelemetry_sdk-1.45.2-py3-none-any.whl.metadata (1.6 kB)
+#18 43.00 Collecting opentelemetry-exporter-otlp-proto-http>=1.30 (from agent-observability==1.4.0)
+#18 43.04   Downloading opentelemetry_exporter_otlp_proto_http-1.45.2-py3-none-any.whl.metadata (3.0 kB)
+#18 43.25 Collecting opentelemetry-proto>=1.30 (from agent-observability==1.4.0)
+#18 43.28   Downloading opentelemetry_proto-1.45.2-py3-none-any.whl.metadata (2.3 kB)
+#18 43.41 Collecting httpx>=0.27 (from agent-observability==1.4.0)
+#18 43.45   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+#18 43.72 Collecting pyyaml>=6 (from agent-observability==1.4.0)
+#18 43.76   Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+#18 43.87 Collecting pyjwt>=2.9 (from pyjwt[crypto]>=2.9->agent-observability==1.4.0)
+#18 43.90   Downloading pyjwt-2.15.1-py3-none-any.whl.metadata (3.5 kB)
+#18 44.03 Collecting prometheus-client>=0.20 (from agent-observability==1.4.0)
+#18 44.07   Downloading prometheus_client-0.26.0-py3-none-any.whl.metadata (2.1 kB)
+#18 44.32 Collecting starlette>=1.6.0 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 44.36   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+#18 44.52 Collecting anyio>=4.1.0 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 44.56   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#18 44.77 Collecting typing-extensions>=4.8.0 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 44.81   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#18 44.87 Collecting typing-inspection>=0.4.2 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 44.90   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#18 44.96 Collecting annotated-doc>=0.0.2 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 45.00   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#18 45.14 Collecting opentelemetry-api>=1.44.0 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 45.17   Downloading opentelemetry_api-1.45.2-py3-none-any.whl.metadata (1.4 kB)
+#18 45.29 Collecting certifi (from httpx>=0.27->agent-observability==1.4.0)
+#18 45.33   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#18 45.44 Collecting httpcore==1.* (from httpx>=0.27->agent-observability==1.4.0)
+#18 45.49   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#18 45.59 Collecting idna (from httpx>=0.27->agent-observability==1.4.0)
+#18 45.63   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+#18 45.72 Collecting h11>=0.16 (from httpcore==1.*->httpx>=0.27->agent-observability==1.4.0)
+#18 45.76   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#18 45.96 Collecting googleapis-common-protos~=1.52 (from opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 46.01   Downloading googleapis_common_protos-1.76.0-py3-none-any.whl.metadata (8.5 kB)
+#18 46.14 Collecting opentelemetry-exporter-http-transport==0.66b2 (from opentelemetry-exporter-http-transport[requests]==0.66b2->opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 46.17   Downloading opentelemetry_exporter_http_transport-0.66b2-py3-none-any.whl.metadata (2.3 kB)
+#18 46.24 Collecting opentelemetry-exporter-otlp-common==0.66b2 (from opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 46.29   Downloading opentelemetry_exporter_otlp_common-0.66b2-py3-none-any.whl.metadata (1.9 kB)
+#18 46.38 Collecting opentelemetry-exporter-otlp-proto-common==1.45.2 (from opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 46.42   Downloading opentelemetry_exporter_otlp_proto_common-1.45.2-py3-none-any.whl.metadata (1.8 kB)
+#18 46.69 Collecting requests~=2.7 (from opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 46.73   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+#18 48.08 Collecting protobuf<8.0,>=5.0 (from opentelemetry-proto>=1.30->agent-observability==1.4.0)
+#18 48.12   Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)
+#18 48.39 Collecting opentelemetry-semantic-conventions==0.66b2 (from opentelemetry-sdk>=1.30->agent-observability==1.4.0)
+#18 48.42   Downloading opentelemetry_semantic_conventions-0.66b2-py3-none-any.whl.metadata (2.4 kB)
+#18 49.41 Collecting psycopg-binary==3.3.9 (from psycopg[binary]>=3.2->agent-observability==1.4.0)
+#18 49.45   Downloading psycopg_binary-3.3.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+#18 49.53 Collecting annotated-types>=0.6.0 (from pydantic>=2.7->agent-observability==1.4.0)
+#18 49.56   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#18 54.69 Collecting pydantic-core==2.50.5 (from pydantic>=2.7->agent-observability==1.4.0)
+#18 54.73   Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#18 55.92 Collecting cryptography>=3.4.0 (from pyjwt[crypto]>=2.9->agent-observability==1.4.0)
+#18 55.97   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+#18 56.15 Collecting click>=7.0 (from uvicorn>=0.30->uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 56.18   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#18 56.45 Collecting httptools>=0.8.0 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 56.48   Downloading httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (3.5 kB)
+#18 56.59 Collecting python-dotenv>=0.13 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 56.63   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#18 56.87 Collecting uvloop>=0.15.1 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 56.92   Downloading uvloop-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (5.1 kB)
+#18 57.43 Collecting watchfiles>=0.20 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 57.47   Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.9 kB)
+#18 58.61 Collecting websockets>=13.0 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 58.65   Downloading websockets-17.4-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.3 kB)
+#18 59.31 Collecting cffi>=2.0.0 (from cryptography>=3.4.0->pyjwt[crypto]>=2.9->agent-observability==1.4.0)
+#18 59.35   Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+#18 60.26 Collecting charset_normalizer<4,>=2 (from requests~=2.7->opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 60.29   Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+#18 60.54 Collecting urllib3<3,>=1.26 (from requests~=2.7->opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 60.59   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+#18 60.93 Collecting pycparser (from cffi>=2.0.0->cryptography>=3.4.0->pyjwt[crypto]>=2.9->agent-observability==1.4.0)
+#18 60.97   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+#18 61.06 Downloading fastapi-0.165.0-py3-none-any.whl (159 kB)
+#18 61.13 Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+#18 61.18 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#18 61.24 Downloading opentelemetry_exporter_otlp_proto_http-1.45.2-py3-none-any.whl (22 kB)
+#18 61.29 Downloading opentelemetry_proto-1.45.2-py3-none-any.whl (72 kB)
+#18 61.35 Downloading opentelemetry_exporter_http_transport-0.66b2-py3-none-any.whl (12 kB)
+#18 61.39 Downloading opentelemetry_exporter_otlp_common-0.66b2-py3-none-any.whl (12 kB)
+#18 61.43 Downloading opentelemetry_exporter_otlp_proto_common-1.45.2-py3-none-any.whl (15 kB)
+#18 61.47 Downloading opentelemetry_sdk-1.45.2-py3-none-any.whl (141 kB)
+#18 61.54 Downloading opentelemetry_api-1.45.2-py3-none-any.whl (60 kB)
+#18 61.59 Downloading opentelemetry_semantic_conventions-0.66b2-py3-none-any.whl (206 kB)
+#18 61.67 Downloading prometheus_client-0.26.0-py3-none-any.whl (64 kB)
+#18 61.74 Downloading psycopg-3.3.9-py3-none-any.whl (219 kB)
+#18 61.82 Downloading psycopg_binary-3.3.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
+#18 62.55    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 5.7 MB/s eta 0:00:00
+#18 62.58 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#18 62.72 Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#18 63.20    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 5.1 MB/s eta 0:00:00
+#18 63.24 Downloading pyjwt-2.15.1-py3-none-any.whl (33 kB)
+#18 63.30 Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (849 kB)
+#18 63.54    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 849.2/849.2 kB 5.9 MB/s eta 0:00:00
+#18 63.58 Downloading sqlalchemy-2.1.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.7 MB)
+#18 64.44    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.7/4.7 MB 5.7 MB/s eta 0:00:00
+#18 64.48 Downloading uvicorn-0.54.0-py3-none-any.whl (87 kB)
+#18 64.52 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#18 64.57 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#18 64.60 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#18 64.69 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#18 64.76 Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+#18 65.63    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 5.6 MB/s eta 0:00:00
+#18 65.67 Downloading googleapis_common_protos-1.76.0-py3-none-any.whl (307 kB)
+#18 65.75 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#18 65.79 Downloading httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (552 kB)
+#18 65.96    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 552.8/552.8 kB 4.4 MB/s eta 0:00:00
+#18 66.00 Downloading idna-3.20-py3-none-any.whl (69 kB)
+#18 66.04 Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+#18 66.17 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#18 66.20 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+#18 66.26 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#18 66.36 Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+#18 66.42 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#18 66.47 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#18 66.51 Downloading uvloop-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.5 MB)
+#18 67.46    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 4.9 MB/s eta 0:00:00
+#18 67.50 Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (458 kB)
+#18 67.65 Downloading websockets-17.4-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (226 kB)
+#18 67.74 Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+#18 67.83 Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+#18 67.90 Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+#18 67.96 Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+#18 68.43 Building wheels for collected packages: agent-observability
+#18 68.46   Building editable for agent-observability (pyproject.toml): started
+#18 73.03   Building editable for agent-observability (pyproject.toml): finished with status 'done'
+#18 73.04   Created wheel for agent-observability: filename=agent_observability-1.4.0-0.editable-py3-none-any.whl size=1952 sha256=609a395365b6978d65dd25693c44ea283f1b40d341e0044737076b5349b92fa7
+#18 73.04   Stored in directory: /tmp/pip-ephem-wheel-cache-b6qrzii9/wheels/54/1b/b7/aa63e25c8f14f4f2ae7b04e6097bdecb770e455c5c1ee0a600
+#18 73.06 Successfully built agent-observability
+#18 73.72 Installing collected packages: websockets, uvloop, urllib3, typing-extensions, pyyaml, python-dotenv, pyjwt, pycparser, psycopg-binary, protobuf, prometheus-client, idna, httptools, h11, click, charset_normalizer, certifi, annotated-types, annotated-doc, uvicorn, typing-inspection, sqlalchemy, requests, pydantic-core, psycopg, opentelemetry-proto, opentelemetry-api, httpcore, googleapis-common-protos, cffi, anyio, watchfiles, starlette, pydantic, opentelemetry-semantic-conventions, opentelemetry-exporter-otlp-proto-common, opentelemetry-exporter-http-transport, httpx, cryptography, opentelemetry-sdk, fastapi, opentelemetry-exporter-otlp-common, opentelemetry-exporter-otlp-proto-http, agent-observability
+#18 104.3 Successfully installed agent-observability-1.4.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.3 click-8.5.1 cryptography-50.0.2 fastapi-0.165.0 googleapis-common-protos-1.76.0 h11-0.16.0 httpcore-1.0.9 httptools-0.9.0 httpx-0.29.0 idna-3.20 opentelemetry-api-1.45.2 opentelemetry-exporter-http-transport-0.66b2 opentelemetry-exporter-otlp-common-0.66b2 opentelemetry-exporter-otlp-proto-common-1.45.2 opentelemetry-exporter-otlp-proto-http-1.45.2 opentelemetry-proto-1.45.2 opentelemetry-sdk-1.45.2 opentelemetry-semantic-conventions-0.66b2 prometheus-client-0.26.0 protobuf-7.36.2 psycopg-3.3.9 psycopg-binary-3.3.9 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pyjwt-2.15.1 python-dotenv-1.2.4 pyyaml-6.0.4 requests-2.34.2 sqlalchemy-2.1.9 starlette-1.10.0 typing-extensions-4.16.0 typing-inspection-0.4.5 urllib3-2.8.0 uvicorn-0.54.0 uvloop-0.23.0 watchfiles-1.3.0 websockets-17.4
+#18 104.3 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#18 104.8 
+#18 104.8 [notice] A new release of pip is available: 25.0.1 -> 26.3
+#18 104.8 [notice] To update, run: pip install --upgrade pip
+#18 DONE 107.2s
+
+#19 [migrate app  6/10] COPY datasets ./datasets
+#19 DONE 0.6s
+
+#20 [worker app  7/10] COPY experiments/gates.yaml ./experiments/gates.yaml
+#20 DONE 0.4s
+
+#21 [migrate app  8/10] COPY configs ./configs
+#21 DONE 0.2s
+
+#22 [worker app  9/10] COPY --from=web /web/dist ./frontend/dist
+#22 DONE 0.3s
+
+#23 [api app 10/10] RUN useradd -m mao && mkdir -p /app/data /app/experiments/runs && chown -R mao /app
+#23 DONE 3.3s
+
+#24 [api] exporting to image
+#24 exporting layers
+#24 ...
+
+#25 [migrate] exporting to image
+#25 ...
+
+#26 [worker] exporting to image
+#26 ...
+
+#24 [api] exporting to image
+#24 exporting layers 31.6s done
+#24 exporting manifest sha256:40ad6e6613e144660457d159bdb5f874b9f0975d6556965d7e0f329de0484bb0
+#24 exporting manifest sha256:40ad6e6613e144660457d159bdb5f874b9f0975d6556965d7e0f329de0484bb0 0.2s done
+#24 exporting config sha256:fb6bea9c4f5fec590b89943f9902870d69caae2928c78d6475f862acbc69bdac
+#24 exporting config sha256:fb6bea9c4f5fec590b89943f9902870d69caae2928c78d6475f862acbc69bdac 0.2s done
+#24 exporting attestation manifest sha256:168799b9076c80663421f5caadfac0323cacf30fe6002d98af65aa5e7291bef9
+#24 exporting attestation manifest sha256:168799b9076c80663421f5caadfac0323cacf30fe6002d98af65aa5e7291bef9 0.4s done
+#24 exporting manifest list sha256:a26481e8b382a7245e0a24364a167c91b68349f2ae4b7ffe82be70dd349ed3c0
+#24 exporting manifest list sha256:a26481e8b382a7245e0a24364a167c91b68349f2ae4b7ffe82be70dd349ed3c0 0.2s done
+#24 naming to docker.io/library/mao-bringup-api:latest 0.0s done
+#24 unpacking to docker.io/library/mao-bringup-api:latest
+#24 ...
+
+#26 [worker] exporting to image
+#26 exporting layers 31.6s done
+#26 exporting manifest sha256:bb2e365019dc625dfd81cf8788c5613dcbb339b05a2d44f59c2b6aa956720854 0.2s done
+#26 exporting config sha256:b2d7dc371ab68b7e8c385337776c50d5a64736bbcba017a867d30ffd4c7836d7 0.2s done
+#26 exporting attestation manifest sha256:ec47c5848fc9ac62a9df7dc09cc819d216e13ac096f7411f4f693a420146ee62 0.4s done
+#26 exporting manifest list sha256:6c91763068dd0d36a45fe8cb41d525822ddf72f8ecbd9c9cf575ca24f6cb598e 0.2s done
+#26 naming to docker.io/library/mao-bringup-worker:latest 0.1s done
+#26 unpacking to docker.io/library/mao-bringup-worker:latest
+#26 ...
+
+#25 [migrate] exporting to image
+#25 exporting layers 31.6s done
+#25 exporting manifest sha256:a8b03917fd2d8d24d6c197e048a3ab81c0a374b84269b0e7b2a650484725cf69 0.2s done
+#25 exporting config sha256:06c45a49f44e048b6705afd69dbc47a192a8c7d80536f5394c759cc2c49dce35 0.2s done
+#25 exporting attestation manifest sha256:84592dfd7ad0c12fdde28a28d5fcef039104047254db571453966ce8f33e79be 0.4s done
+#25 exporting manifest list sha256:3d60f529d394e6dcc5ea869dd7b10ab46e60f1f874cc5e302636ce40f6fadd1b 0.2s done
+#25 naming to docker.io/library/mao-bringup-migrate:latest 0.0s done
+#25 unpacking to docker.io/library/mao-bringup-migrate:latest
+#25 unpacking to docker.io/library/mao-bringup-migrate:latest 12.2s done
+#25 ...
+
+#24 [api] exporting to image
+#24 unpacking to docker.io/library/mao-bringup-api:latest 12.2s done
+#24 ...
+
+#25 [migrate] exporting to image
+#25 DONE 45.4s
+
+#26 [worker] exporting to image
+#26 unpacking to docker.io/library/mao-bringup-worker:latest 12.2s done
+#26 DONE 45.4s
+
+#24 [api] exporting to image
+#24 DONE 45.4s
+
+#27 [migrate] resolving provenance for metadata file
+#27 DONE 0.5s
+
+#28 [api] resolving provenance for metadata file
+#28 DONE 0.4s
+
+#29 [worker] resolving provenance for metadata file
+#29 DONE 0.1s
+ Image mao-bringup-migrate Built 
+ Image mao-bringup-api Built 
+ Image mao-bringup-worker Built 
+ Network mao-bringup_default Creating 
+ Network mao-bringup_default Created 
+ Volume mao-bringup_pgdata Creating 
+ Volume mao-bringup_pgdata Created 
+ Container mao-bringup-db-1 Creating 
+ Container mao-bringup-db-1 Created 
+ Container mao-bringup-migrate-1 Creating 
+ Container mao-bringup-migrate-1 Created 
+ Container mao-bringup-worker-2 Creating 
+ Container mao-bringup-api-1 Creating 
+ Container mao-bringup-worker-1 Creating 
+ Container mao-bringup-worker-2 Created 
+ Container mao-bringup-api-1 Created 
+ Container mao-bringup-worker-1 Created 
+ Container mao-bringup-db-1 Starting 
+ Container mao-bringup-db-1 Started 
+ Container mao-bringup-db-1 Waiting 
+ Container mao-bringup-db-1 Healthy 
+ Container mao-bringup-migrate-1 Starting 
+ Container mao-bringup-migrate-1 Started 
+ Container mao-bringup-migrate-1 Waiting 
+ Container mao-bringup-migrate-1 Waiting 
+ Container mao-bringup-migrate-1 Exited 
+ Container mao-bringup-api-1 Starting 
+ Container mao-bringup-migrate-1 Exited 
+ Container mao-bringup-worker-1 Starting 
+ Container mao-bringup-worker-1 Started 
+ Container mao-bringup-worker-2 Starting 
+ Container mao-bringup-api-1 Started 
+ Container mao-bringup-worker-2 Started 

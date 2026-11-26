@@ -37,6 +37,24 @@ built; Jaeger not running) — `experiments/v1.6/logs/full_suite.txt`.
 
 ## Open security items (for v2.0 gate)
 * R3-010 (low) open.
-* Rate limiter and Prometheus counters are per API process; with `MAO_API_WORKERS > 1` the effective rate limit is
-  `workers × limit` and `/metrics` reflects one process (D-045).
+* Rate limiter is per API process; with `MAO_API_WORKERS > 1` the effective rate limit is `workers × limit`
+  (`/metrics` aggregates all processes since D-045).
 * No third-party review, no image CVE scan, no real enterprise IdP: NOT RUN.
+
+## Found after R3 (by later checks, not by the reviewer)
+| ID | Sev. | Found by | Finding | Resolution | Evidence |
+|---|---|---|---|---|---|
+| D-051 | low | building the CI replica | production image shipped dev/test tooling (pytest, ruff, bandit, playwright) | runtime-only `app` stage, CI asserts `import pytest` fails | `experiments/v1.6/logs/ci_replica_image_job.txt` |
+| D-052 | medium | Linux CI replica | payload-depth protection depended on the JSON parser (3000 levels accepted on Linux); 422 responses echoed the submitted input | explicit depth/size limit; validation errors never echo input | `tests/security/test_payload_shape.py` + mutation |
+| D-054 | high (availability) / isolation held | clean production bring-up | replay and benchmarks wrote rows to tenant `default`; PostgreSQL RLS refused them (no cross-tenant write happened — RLS is what caught it), replay answered 500 | rows owned by the source / submitting tenant | `tests/security/test_replay_tenancy_pg.py` (PG RLS, app role) + mutations |
+
+## Scans (v2.0-rc.1)
+* bandit (`-ll`, medium/high) on `src`: **0 findings** (`experiments/v2.0/logs/security_scans.txt`, offline container).
+* repository secret scan (424 tracked files + history check for the configured API key): **0 findings**
+  (`experiments/v2.0/logs/secret_scan_host.txt`).
+* `pip-audit` (dependency CVEs) and container image CVE scan: **NOT RUN** (need an online vulnerability database;
+  not executed in this environment).
+
+## G-SEC verdict: **INCONCLUSIVE**
+No known open critical/high finding and no successful cross-tenant access in any test, but the evidence is an isolated
+agent review plus automated checks; third-party review and CVE scans were not run.

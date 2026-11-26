@@ -1,0 +1,327 @@
+{
+ "url": "http://127.0.0.1:18002",
+ "nonce": "2fd480",
+ "started": "2026-11-27T07:35:53",
+ "langgraph": [
+  {
+   "task": "normal",
+   "ok": true,
+   "answer": "An apple costs 3 USD.",
+   "s": 23.23313749999943
+  },
+  {
+   "task": "failing",
+   "ok": false,
+   "error": "ValueError: unknown item 'durian'",
+   "s": 0.4231807999967714
+  },
+  {
+   "sdk_stats": {
+    "exported": 12,
+    "failed_batches": 0,
+    "failed_spans": 0
+   }
+  }
+ ],
+ "openai_agents": [
+  {
+   "task": "normal",
+   "ok": true,
+   "answer": "42",
+   "s": 2.134039500000654
+  },
+  {
+   "task": "failing",
+   "ok": true,
+   "answer": "There was an issue retrieving the stock level for SKU-123. Could you please provide more details or try again later?",
+   "s": 1.6170626000021002
+  },
+  {
+   "sdk_stats": {
+    "exported": 21,
+    "failed_batches": 0,
+    "failed_spans": 0
+   }
+  }
+ ],
+ "alert_firing": "NOT RUN (no Prometheus/Alertmanager in this environment)",
+ "checks": [
+  {
+   "check": "readiness (unauthenticated probe) at migration head",
+   "observed": {
+    "ready": true,
+    "draining": false,
+    "db": "ok",
+    "migrations": {
+     "current": 6,
+     "head": 6,
+     "at_head": true
+    }
+   },
+   "pass": true
+  },
+  {
+   "check": "unauthenticated API call refused",
+   "observed": 401,
+   "pass": true
+  },
+  {
+   "check": "garbage token refused",
+   "observed": 401,
+   "pass": true
+  },
+  {
+   "check": "bootstrap admin is platform_admin",
+   "observed": [
+    "platform_admin"
+   ],
+   "pass": true
+  },
+  {
+   "check": "tenant operator token bound to its tenant only",
+   "observed": {
+    "id": "sa-6ba32d666f507d7c",
+    "kind": "service_account",
+    "tenant_id": "acme-2fd480",
+    "roles": [
+     "operator"
+    ],
+    "permissions": [
+     "attribution:run",
+     "benchmark:read",
+     "benchmark:run",
+     "dataset:read",
+     "eval:run",
+     "ingest:otlp",
+     "queue:manage",
+     "queue:read",
+     "replay:sandbox",
+     "trace:read",
+     "trace:run"
+    ],
+    "token_id": "39e2094ee9082f27",
+    "traces_in_scope": 0
+   },
+   "pass": true
+  },
+  {
+   "check": "tenant admin cannot create tenants",
+   "observed": 403,
+   "pass": true
+  },
+  {
+   "check": "SDK export accepted (acme-2fd480)",
+   "observed": {
+    "exported": 2,
+    "failed_batches": 0,
+    "failed_spans": 0
+   },
+   "pass": true
+  },
+  {
+   "check": "SDK export accepted (beta-2fd480)",
+   "observed": {
+    "exported": 2,
+    "failed_batches": 0,
+    "failed_spans": 0
+   },
+   "pass": true
+  },
+  {
+   "check": "tenant acme-2fd480 sees its external traces",
+   "observed": {
+    "n": 3,
+    "frameworks": [
+     "langgraph"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "check": "tenant beta-2fd480 sees its external traces",
+   "observed": {
+    "n": 3,
+    "frameworks": [
+     "openai-agents"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "check": "queued platform task executed by a worker",
+   "observed": "succeeded",
+   "pass": true
+  },
+  {
+   "check": "evaluation of the run trace",
+   "observed": {
+    "outcome": {
+     "task_success": {
+      "verdict": "not_applicable",
+      "score": null
+     },
+     "constraint_satisfaction": {
+      "verdict": "pass",
+      "score": 1.0
+     },
+     "factual_correctness": {
+      "verdict": "pass",
+      "score": 1.0
+     },
+     "completeness": {
+      "verdict": "pass",
+      "score": 1.0
+     }
+    },
+    "trajectory": {
+     "tool_selection": {
+      "verdict": "pass",
+      "score": 1.0
+     },
+     "argument_correctness": {
+      "verdict": "pass",
+      "score": 1.0
+     },
+     "handoff_compliance": {
+      "verdict": "pass",
+      "score": 1.0
+     },
+     "duplicate_calls": {
+      "verdict": "pass",
+      "score": 1.0
+     },
+     "retry_policy": {
+      "verdict": "not_applicable",
+      "score": null
+     },
+     "termination": {
+      "verdict": "pass",
+      "score": 1.0
+     },
+     "efficiency": {
+      "verdict": "pass",
+      "score": 1.0
+     }
+    }
+   },
+   "pass": true
+  },
+  {
+   "check": "rule evaluation of an external trace",
+   "observed": {
+    "outcome": {
+     "task_success": {
+      "verdict": "not_applicable",
+      "score": null
+     }
+    },
+    "trajectory": {
+     "error_free_execution": {
+      "verdict": "pass",
+      "score": 1.0
+     },
+     "handoff_completeness": {
+      "verdict": "not_applicable",
+      "score": null
+     },
+     "duplicate_calls": {
+      "verdict": "not_applicable",
+      "score": null
+     },
+     "llm_usage_reported": {
+      "verdict": "not_applicable",
+      "score": null
+     }
+    }
+   },
+   "pass": true
+  },
+  {
+   "check": "recorded (sandbox) replay",
+   "observed": 200,
+   "pass": true
+  },
+  {
+   "check": "re-execution refused for evaluator (privileged)",
+   "observed": 403,
+   "pass": true
+  },
+  {
+   "check": "benchmarks refused when fault injection is disabled (production profile)",
+   "observed": 403,
+   "pass": true
+  },
+  {
+   "check": "every metric referenced by an alert rule is exported",
+   "observed": {
+    "missing": []
+   },
+   "pass": true
+  },
+  {
+   "check": "metrics require metrics:read",
+   "observed": 403,
+   "pass": true
+  },
+  {
+   "check": "tenant audit log records writes",
+   "observed": [
+    "GET /metrics",
+    "POST /api/admin/tenants",
+    "POST /api/traces/{trace_id}/evaluate",
+    "POST /api/traces/{trace_id}/replay",
+    "POST /api/v2/work",
+    "POST /v1/traces"
+   ],
+   "pass": true
+  },
+  {
+   "check": "tenant audit log contains no other tenant's rows",
+   "observed": "{'acme-2fd480'}",
+   "pass": true
+  },
+  {
+   "check": "audit log contains no raw token secrets",
+   "observed": null,
+   "pass": true
+  },
+  {
+   "check": "trace export (JSON) contains spans and no ground truth",
+   "observed": 27,
+   "pass": true
+  },
+  {
+   "check": "tenant B cannot read tenant A trace 215d02c8",
+   "observed": 404,
+   "pass": true
+  },
+  {
+   "check": "tenant B cannot read tenant A trace fad4f71a",
+   "observed": 404,
+   "pass": true
+  },
+  {
+   "check": "tenant B cannot read tenant A trace 6135d838",
+   "observed": 404,
+   "pass": true
+  },
+  {
+   "check": "tenant B cannot read tenant A trace 9dec74e2",
+   "observed": 404,
+   "pass": true
+  },
+  {
+   "check": "tenant B list contains no tenant A trace",
+   "observed": 0,
+   "pass": true
+  },
+  {
+   "check": "ground truth not exposed in production profile",
+   "observed": 403,
+   "pass": true
+  }
+ ],
+ "passed": 28,
+ "failed": 0,
+ "verdict": "PASS"
+}

@@ -1,0 +1,31 @@
+[PASS] readiness (unauthenticated probe) at migration head: {'ready': True, 'draining': False, 'db': 'ok', 'migrations': {'current': 6, 'head': 6, 'at_head': True}}
+[PASS] unauthenticated API call refused: 401
+[PASS] garbage token refused: 401
+[PASS] bootstrap admin is platform_admin: ['platform_admin']
+[PASS] tenant operator token bound to its tenant only: {'id': 'sa-234b7c33933ef013', 'kind': 'service_account', 'tenant_id': 'acme-e3fbb8', 'roles': ['operator'], 'permissions': ['attribution:run', 'benchmark:read',
+[PASS] tenant admin cannot create tenants: 403
+[PASS] SDK export accepted (acme-e3fbb8): {'exported': 2, 'failed_batches': 0, 'failed_spans': 0}
+[PASS] SDK export accepted (beta-e3fbb8): {'exported': 2, 'failed_batches': 0, 'failed_spans': 0}
+[PASS] tenant acme-e3fbb8 sees its external traces: {'n': 1, 'frameworks': []}
+[PASS] tenant beta-e3fbb8 sees its external traces: {'n': 1, 'frameworks': []}
+[PASS] queued platform task executed by a worker: succeeded
+[PASS] evaluation of the run trace: {'outcome': {'task_success': {'verdict': 'not_applicable', 'score': None}, 'constraint_satisfaction': {'verdict': 'pass', 'score': 1.0}, 'factual_correctness': 
+[PASS] rule evaluation of an external trace: {'outcome': {'task_success': {'verdict': 'not_applicable', 'score': None}}, 'trajectory': {'error_free_execution': {'verdict': 'pass', 'score': 1.0}, 'handoff_c
+[PASS] recorded (sandbox) replay: 200
+[PASS] re-execution refused for evaluator (privileged): 403
+[PASS] benchmark baseline executed: succeeded
+[PASS] benchmark candidate executed: succeeded
+[PASS] release gate decision computed: INCONCLUSIVE
+[PASS] other tenant cannot read the gate (404): 404
+[PASS] every metric referenced by an alert rule is exported: {'missing': []}
+[PASS] metrics require metrics:read: 403
+[PASS] tenant audit log records writes: ['GET /metrics', 'POST /api/admin/tenants', 'POST /api/traces/{trace_id}/evaluate', 'POST /api/traces/{trace_id}/replay', 'POST /api/v2/work', 'POST /v1/traces'
+[PASS] tenant audit log contains no other tenant's rows: {'acme-e3fbb8'}
+[PASS] audit log contains no raw token secrets: None
+[PASS] trace export (JSON) contains spans and no ground truth: 27
+[PASS] tenant B cannot read tenant A trace 5b55f33e: 404
+[PASS] tenant B cannot read tenant A trace 0cfeaff7: 404
+[PASS] tenant B list contains no tenant A trace: 0
+[PASS] ground truth not exposed in production profile: 403
+
+PASS: 29 passed, 0 failed -> E:\AI\mao-v13\experiments\v2.0\logs\bringup_20261127T073945.json

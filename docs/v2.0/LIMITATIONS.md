@@ -35,3 +35,13 @@ executed at all and must not be read as passed.
 ## Integration
 * SDK: Python only (`mao-sdk 0.1.0`); verified integrations LangGraph and OpenAI Agents SDK on local Ollama only.
 * No real business pilot: **PILOT NOT RUN** (G-PILOT cannot pass without a real user and real workload).
+
+## Added for v2.0-rc.1
+* **At-least-once execution**: after a lease takeover the abandoned attempt may still run to completion (seen in the
+  fault drills: 2 of 6). Results are fenced (one authoritative result), but handlers with external side effects must
+  use idempotency keys. Abandoned attempts are marked (`work_attempt`, status `abandoned`, D-050).
+* **Rollback floor**: never roll back below commit 076fd87 — older images contain the critical R3-001/R3-002
+  privilege escalations.
+* **Capacity**: SLO met at ≈ 25 % of the frozen target load only (PERFORMANCE_REPORT.md).
+* **Release gate on small benchmarks** returns INCONCLUSIVE (6-task staging bring-up) — by design, not a pass.
+* Dependency / image CVE scans NOT RUN; remote CI NOT RUN (local Linux replica only).
