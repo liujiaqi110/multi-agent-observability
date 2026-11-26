@@ -1,0 +1,151 @@
+ Image mao-prodtest-migrate Building 
+ Image mao-prodtest-api Building 
+ Image mao-prodtest-worker Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.37kB 0.1s done
+#1 DONE 0.1s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.46kB 0.0s done
+#2 DONE 0.1s
+
+#3 [migrate internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.3s
+
+#4 [api internal] load metadata for docker.io/library/node:22-alpine
+#4 DONE 0.3s
+
+#5 [migrate internal] load .dockerignore
+#5 transferring context: 242B 0.0s done
+#5 DONE 0.1s
+
+#6 [migrate internal] load build context
+#6 DONE 0.0s
+
+#7 [migrate app  1/10] FROM docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
+#7 resolve docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
+#7 resolve docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b 0.2s done
+#7 resolve docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b 0.2s done
+#7 DONE 0.2s
+
+#8 [worker web 1/7] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#8 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a 0.2s done
+#8 DONE 0.2s
+
+#6 [worker internal] load build context
+#6 transferring context: 10.32kB 0.1s done
+#6 DONE 0.2s
+
+#9 [migrate app  4/10] COPY src ./src
+#9 CACHED
+
+#10 [migrate app  3/10] COPY pyproject.toml README.md ./
+#10 CACHED
+
+#11 [migrate app  9/10] COPY --from=web /web/dist ./frontend/dist
+#11 CACHED
+
+#12 [migrate app  6/10] COPY datasets ./datasets
+#12 CACHED
+
+#13 [migrate web 3/7] RUN corepack enable
+#13 CACHED
+
+#14 [migrate web 5/7] RUN pnpm install --frozen-lockfile
+#14 CACHED
+
+#15 [migrate web 6/7] COPY frontend/ ./
+#15 CACHED
+
+#16 [migrate web 2/7] WORKDIR /web
+#16 CACHED
+
+#17 [migrate web 7/7] RUN pnpm run build
+#17 CACHED
+
+#18 [migrate app  7/10] COPY experiments/gates.yaml ./experiments/gates.yaml
+#18 CACHED
+
+#19 [migrate app  2/10] WORKDIR /app
+#19 CACHED
+
+#20 [migrate app  5/10] RUN pip install -e .
+#20 CACHED
+
+#21 [migrate web 4/7] COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
+#21 CACHED
+
+#22 [migrate app  8/10] COPY configs ./configs
+#22 CACHED
+
+#23 [migrate app 10/10] RUN useradd -m mao && mkdir -p /app/data /app/experiments/runs && chown -R mao /app
+#23 CACHED
+
+#24 [api] exporting to image
+#24 exporting layers 0.0s done
+#24 exporting manifest sha256:1fa2edbe696e6faa4523d21b7b472bdc5219cd616ffa195a2a51fd57b623fc08
+#24 exporting manifest sha256:1fa2edbe696e6faa4523d21b7b472bdc5219cd616ffa195a2a51fd57b623fc08 0.2s done
+#24 exporting config sha256:e7ccdfa8c6ff0cda7258d58016e4585b7798659d9d919657bec8a2cc6af35b76
+#24 exporting config sha256:e7ccdfa8c6ff0cda7258d58016e4585b7798659d9d919657bec8a2cc6af35b76 0.2s done
+#24 exporting attestation manifest sha256:d2cd6c18c979b21626a6e1442829aea20d0e68bcfbe7abd3719676ce4acde0ca
+#24 exporting attestation manifest sha256:d2cd6c18c979b21626a6e1442829aea20d0e68bcfbe7abd3719676ce4acde0ca 0.4s done
+#24 exporting manifest list sha256:a72f5dff3119229f13f7f745de97a6849a06912510987b116c527d7c766b2980
+#24 exporting manifest list sha256:a72f5dff3119229f13f7f745de97a6849a06912510987b116c527d7c766b2980 0.2s done
+#24 naming to docker.io/library/mao-prodtest-api:latest 0.1s done
+#24 unpacking to docker.io/library/mao-prodtest-api:latest 0.1s done
+#24 DONE 1.9s
+
+#25 [worker] exporting to image
+#25 exporting layers 0.0s done
+#25 exporting manifest sha256:b0d61360bed76d1d86868dff806fe5f9bd2ef13631b357c2ccb13a97237f8012 0.2s done
+#25 exporting config sha256:ea4eaa5a781b85a96c57964d37aefbdb30d21a3e640507fdb4caaa09e5d2065e 0.2s done
+#25 exporting attestation manifest sha256:bf544aaeda6c81689bd87b0c3e7b143967ee5b9c3cedc35954a0623cdb2afa73 0.4s done
+#25 exporting manifest list sha256:75586575d78f04a7d55baa7e77854d881378c92e822802999efd237cbe254829 0.2s done
+#25 naming to docker.io/library/mao-prodtest-worker:latest 0.0s done
+#25 unpacking to docker.io/library/mao-prodtest-worker:latest 0.1s done
+#25 DONE 2.0s
+
+#26 [migrate] exporting to image
+#26 exporting layers 0.0s done
+#26 exporting manifest sha256:cc52b31d50b95102b4d6cc05d3bf10d988741397dab7d3c2d7eb7bb9f753f1a1 0.2s done
+#26 exporting config sha256:aaaf1760194376ccec76ca83019df4168c2fef355941ad16a8ae33edb158e485 0.2s done
+#26 exporting attestation manifest sha256:7973ce17828572dbde8b70f0b5795213a15a3769dbfbead3a65a12171ed6424d 0.4s done
+#26 exporting manifest list sha256:820a47b1262b0b1837eac235dfbfc64368b34bb2297603b9d21d4a847c8f3f39 0.2s done
+#26 naming to docker.io/library/mao-prodtest-migrate:latest 0.1s done
+#26 unpacking to docker.io/library/mao-prodtest-migrate:latest 0.1s done
+#26 DONE 2.0s
+
+#27 [api] resolving provenance for metadata file
+#27 DONE 0.5s
+
+#28 [migrate] resolving provenance for metadata file
+#28 DONE 0.4s
+
+#29 [worker] resolving provenance for metadata file
+#29 DONE 0.1s
+ Image mao-prodtest-migrate Built 
+ Image mao-prodtest-api Built 
+ Image mao-prodtest-worker Built 
+ Container mao-prodtest-db-1 Running 
+ Container mao-prodtest-migrate-1 Recreate 
+ Container mao-prodtest-migrate-1 Recreated 
+ Container mao-prodtest-worker-1 Recreate 
+ Container mao-prodtest-worker-2 Recreate 
+ Container mao-prodtest-api-1 Recreate 
+ Container mao-prodtest-worker-1 Recreated 
+ Container mao-prodtest-worker-2 Recreated 
+ Container mao-prodtest-api-1 Recreated 
+ Container mao-prodtest-db-1 Waiting 
+ Container mao-prodtest-db-1 Healthy 
+ Container mao-prodtest-migrate-1 Starting 
+ Container mao-prodtest-migrate-1 Started 
+ Container mao-prodtest-migrate-1 Waiting 
+ Container mao-prodtest-migrate-1 Waiting 
+ Container mao-prodtest-migrate-1 Exited 
+ Container mao-prodtest-migrate-1 Exited 
+ Container mao-prodtest-api-1 Starting 
+ Container mao-prodtest-worker-2 Starting 
+ Container mao-prodtest-worker-2 Started 
+ Container mao-prodtest-worker-1 Starting 
+ Container mao-prodtest-api-1 Started 
+ Container mao-prodtest-worker-1 Started 

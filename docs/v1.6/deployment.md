@@ -15,7 +15,10 @@
 
 ## Rollback
 * **Code**: redeploy the previous image tag. All migrations up to v1.6 are additive, so older code runs against the
-  newer schema (it ignores added tables/columns); verified for v1.3→v1.2-era code paths only by design review.
+  newer schema (it ignores added tables/columns). **Drilled** (`experiments/v1.6/rollback_drill.py`,
+  `logs/rollback_drill.json`): the v1.5 (e8d912f) and v1.4 (03ae1ed) images served readiness, token auth, trace
+  queries and enqueue against schema head 6, and current workers executed what the old API enqueued.
+  **Security:** never roll back below 076fd87 — older images contain the critical R3-001/R3-002 privilege escalations.
 * **Data**: restore the pre-upgrade dump into a NEW instance, verify (counts, RLS policies, app-role reads), then
   switch the connection strings. Never restore over the running database.
 

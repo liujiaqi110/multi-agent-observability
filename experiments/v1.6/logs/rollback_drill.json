@@ -1,0 +1,49 @@
+{
+ "schema": "6",
+ "refs": {
+  "e8d912f": {
+   "ready_error": "RemoteProtocolError",
+   "ready_status": 200,
+   "ready": {
+    "ready": true,
+    "draining": false,
+    "db": "ok",
+    "migrations": {
+     "current": 6,
+     "head": 6,
+     "at_head": true
+    }
+   },
+   "ready_after_s": 8.7,
+   "whoami": 200,
+   "list_traces": 200,
+   "enqueue": 200,
+   "logs_tail": "",
+   "old_api_item_status_by_current_worker": "succeeded",
+   "build_and_probe_s": 347.5,
+   "pass": true
+  },
+  "03ae1ed": {
+   "ready_error": "RemoteProtocolError",
+   "ready_status": 200,
+   "ready": {
+    "ready": true,
+    "draining": false,
+    "db": "ok",
+    "migrations": {
+     "current": 6,
+     "head": 5,
+     "at_head": true
+    }
+   },
+   "ready_after_s": 8.7,
+   "whoami": 200,
+   "list_traces": 200,
+   "enqueue": 200,
+   "logs_tail": "",
+   "old_api_item_status_by_current_worker": "succeeded",
+   "build_and_probe_s": 64.4,
+   "pass": true
+  }
+ }
+}
