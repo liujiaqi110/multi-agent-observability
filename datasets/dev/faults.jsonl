@@ -1,0 +1,24 @@
+{"sample_id": "dev-001", "faults": []}
+{"sample_id": "dev-002", "faults": []}
+{"sample_id": "dev-003", "faults": []}
+{"sample_id": "dev-004", "faults": []}
+{"sample_id": "dev-005", "faults": []}
+{"sample_id": "dev-006", "faults": []}
+{"sample_id": "dev-007", "faults": []}
+{"sample_id": "dev-008", "faults": []}
+{"sample_id": "dev-009", "faults": []}
+{"sample_id": "dev-010", "faults": []}
+{"sample_id": "dev-011", "faults": [{"fault_type": "timeout", "target_agent": "researcher", "target": "search_flights", "fault_id": "dev-011-f1"}]}
+{"sample_id": "dev-012", "faults": [{"fault_type": "timeout", "target_agent": "researcher", "target": "search_flights", "fault_id": "dev-012-f1"}]}
+{"sample_id": "dev-013", "faults": [{"fault_type": "timeout", "target_agent": "researcher", "target": "search_flights", "persistent": true, "fault_id": "dev-013-f1"}]}
+{"sample_id": "dev-014", "faults": [{"fault_type": "tool_error", "target_agent": "reviewer", "target": "verify_fact", "fault_id": "dev-014-f1"}]}
+{"sample_id": "dev-015", "faults": [{"fault_type": "tool_error", "target_agent": "researcher", "target": "search_hotels", "persistent": true, "fault_id": "dev-015-f1"}]}
+{"sample_id": "dev-016", "faults": [{"fault_type": "invalid_args", "target_agent": "researcher", "target": "search_hotels", "fault_id": "dev-016-f1"}]}
+{"sample_id": "dev-017", "faults": [{"fault_type": "invalid_args", "target_agent": "budget", "target": "calc_budget", "fault_id": "dev-017-f1"}]}
+{"sample_id": "dev-018", "faults": [{"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_flights", "fault_id": "dev-018-f1"}]}
+{"sample_id": "dev-019", "faults": [{"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_hotels", "fault_id": "dev-019-f1"}]}
+{"sample_id": "dev-020", "faults": [{"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_hotels", "persistent": true, "fault_id": "dev-020-f1"}]}
+{"sample_id": "dev-021", "faults": [{"fault_type": "duplicate_call", "target_agent": "researcher", "target": "search_attractions", "fault_id": "dev-021-f1"}]}
+{"sample_id": "dev-022", "faults": [{"fault_type": "corrupt_message", "target_agent": "budget", "target": "plan_request", "fault_id": "dev-022-f1"}]}
+{"sample_id": "dev-023", "faults": [{"fault_type": "corrupt_message", "target_agent": "budget", "target": "plan_request", "fault_id": "dev-023-f1"}]}
+{"sample_id": "dev-024", "faults": [{"fault_type": "timeout", "target_agent": "researcher", "target": "search_hotels", "fault_id": "dev-024-f1"}, {"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_flights", "fault_id": "dev-024-f2"}]}

@@ -94,8 +94,8 @@ class LLMClient:
             attributes={"prompt_version": prompt["version"], "provider": self.provider.name,
                         "temperature": self.temperature, "mock": self.provider.is_mock},
         ) as sp:
-            if self.recording is not None:
-                rc = self.recording.take(call_key)
+            rc = self.recording.decide(call_key, {"system": prompt["system"], "user": user})                 if self.recording is not None else None
+            if rc is not None:
                 if rc.status == "error":
                     raise_recorded(rc)
                 text = (rc.output or {}).get("text", "")
@@ -107,5 +107,8 @@ class LLMClient:
                 )
                 text = resp.text
                 sp.set_usage(resp.model, resp.input_tokens, resp.output_tokens, resp.cost)
+                if self.recording is not None:
+                    sp.set_attr("reexecuted", True)
+                    self.recording.note_live(call_key, {"text": text})
             sp.set_output({"text": text})
             return text, sp.span_id

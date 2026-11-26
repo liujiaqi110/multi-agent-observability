@@ -1,0 +1,40 @@
+{"sample_id": "test-001", "faults": []}
+{"sample_id": "test-002", "faults": []}
+{"sample_id": "test-003", "faults": []}
+{"sample_id": "test-004", "faults": []}
+{"sample_id": "test-005", "faults": []}
+{"sample_id": "test-006", "faults": []}
+{"sample_id": "test-007", "faults": []}
+{"sample_id": "test-008", "faults": []}
+{"sample_id": "test-009", "faults": []}
+{"sample_id": "test-010", "faults": []}
+{"sample_id": "test-011", "faults": []}
+{"sample_id": "test-012", "faults": []}
+{"sample_id": "test-013", "faults": []}
+{"sample_id": "test-014", "faults": []}
+{"sample_id": "test-015", "faults": []}
+{"sample_id": "test-016", "faults": []}
+{"sample_id": "test-017", "faults": [{"fault_type": "timeout", "target_agent": "researcher", "target": "search_hotels", "fault_id": "test-017-f1"}]}
+{"sample_id": "test-018", "faults": [{"fault_type": "timeout", "target_agent": "researcher", "target": "search_hotels", "fault_id": "test-018-f1"}]}
+{"sample_id": "test-019", "faults": [{"fault_type": "timeout", "target_agent": "researcher", "target": "search_flights", "fault_id": "test-019-f1"}]}
+{"sample_id": "test-020", "faults": [{"fault_type": "timeout", "target_agent": "researcher", "target": "search_flights", "persistent": true, "fault_id": "test-020-f1"}]}
+{"sample_id": "test-021", "faults": [{"fault_type": "timeout", "target_agent": "researcher", "target": "search_flights", "persistent": true, "fault_id": "test-021-f1"}]}
+{"sample_id": "test-022", "faults": [{"fault_type": "tool_error", "target_agent": "reviewer", "target": "verify_fact", "fault_id": "test-022-f1"}]}
+{"sample_id": "test-023", "faults": [{"fault_type": "tool_error", "target_agent": "researcher", "target": "search_attractions", "fault_id": "test-023-f1"}]}
+{"sample_id": "test-024", "faults": [{"fault_type": "tool_error", "target_agent": "researcher", "target": "search_hotels", "persistent": true, "fault_id": "test-024-f1"}]}
+{"sample_id": "test-025", "faults": [{"fault_type": "tool_error", "target_agent": "researcher", "target": "search_hotels", "persistent": true, "fault_id": "test-025-f1"}]}
+{"sample_id": "test-026", "faults": [{"fault_type": "invalid_args", "target_agent": "budget", "target": "calc_budget", "fault_id": "test-026-f1"}]}
+{"sample_id": "test-027", "faults": [{"fault_type": "invalid_args", "target_agent": "researcher", "target": "search_hotels", "fault_id": "test-027-f1"}]}
+{"sample_id": "test-028", "faults": [{"fault_type": "invalid_args", "target_agent": "budget", "target": "calc_budget", "fault_id": "test-028-f1"}]}
+{"sample_id": "test-029", "faults": [{"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_hotels", "fault_id": "test-029-f1"}]}
+{"sample_id": "test-030", "faults": [{"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_flights", "fault_id": "test-030-f1"}]}
+{"sample_id": "test-031", "faults": [{"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_flights", "fault_id": "test-031-f1"}]}
+{"sample_id": "test-032", "faults": [{"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_hotels", "persistent": true, "fault_id": "test-032-f1"}]}
+{"sample_id": "test-033", "faults": [{"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_hotels", "persistent": true, "fault_id": "test-033-f1"}]}
+{"sample_id": "test-034", "faults": [{"fault_type": "duplicate_call", "target_agent": "researcher", "target": "search_attractions", "fault_id": "test-034-f1"}]}
+{"sample_id": "test-035", "faults": [{"fault_type": "duplicate_call", "target_agent": "researcher", "target": "search_attractions", "fault_id": "test-035-f1"}]}
+{"sample_id": "test-036", "faults": [{"fault_type": "corrupt_message", "target_agent": "planner", "target": "review_request", "fault_id": "test-036-f1"}]}
+{"sample_id": "test-037", "faults": [{"fault_type": "corrupt_message", "target_agent": "researcher", "target": "budget_request", "fault_id": "test-037-f1"}]}
+{"sample_id": "test-038", "faults": [{"fault_type": "corrupt_message", "target_agent": "budget", "target": "plan_request", "fault_id": "test-038-f1"}]}
+{"sample_id": "test-039", "faults": [{"fault_type": "timeout", "target_agent": "researcher", "target": "search_flights", "fault_id": "test-039-f1"}, {"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_hotels", "fault_id": "test-039-f2"}]}
+{"sample_id": "test-040", "faults": [{"fault_type": "timeout", "target_agent": "researcher", "target": "search_hotels", "fault_id": "test-040-f1"}, {"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_hotels", "fault_id": "test-040-f2"}]}

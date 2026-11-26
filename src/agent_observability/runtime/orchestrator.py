@@ -152,6 +152,8 @@ class TravelWorkflow:
                                     ResearchRequest(constraints=constraints, iteration=iteration, exclusions=exclusions),
                                     correlation_id=corr)
                 research, env = await self._researcher(env, corr)
+                if env.receiver == SUPERVISOR:
+                    self.msg.receive(sup, env)
                 self.checkpoint(sup, "research", iteration, {"constraints": constraints, "exclusions": exclusions,
                                                              "research": research})
                 if research.failures.get("search_flights") or research.failures.get("search_hotels"):
@@ -162,6 +164,8 @@ class TravelWorkflow:
                                        constraints=constraints)
 
             estimate, env = await self._budget(env, corr)
+            if env.receiver == SUPERVISOR:
+                self.msg.receive(sup, env)
             self.checkpoint(sup, "budget", iteration, {"constraints": constraints, "exclusions": exclusions,
                                                        "estimate": estimate})
             if estimate.status == "no_options":
@@ -259,9 +263,14 @@ class TravelWorkflow:
             if bundle.failures.get("search_attractions"):
                 sp.event("decision", decision="degrade", detail="attractions unavailable; continuing without them")
             sp.set_output(bundle)
-            out = self.msg.send(sp, BUDGET, "budget_request",
-                                BudgetRequest(constraints=c, research=bundle, exclusions=req.exclusions),
-                                correlation_id=corr, depends_on=deps)
+            fatal = bundle.failures.get("search_flights") or bundle.failures.get("search_hotels")
+            if fatal or not bundle.flights or not bundle.hotels:
+                # nothing a downstream agent can do: report back to the supervisor instead of handing off
+                out = self.msg.send(sp, SUPERVISOR, "research_result", bundle, correlation_id=corr, depends_on=deps)
+            else:
+                out = self.msg.send(sp, BUDGET, "budget_request",
+                                    BudgetRequest(constraints=c, research=bundle, exclusions=req.exclusions),
+                                    correlation_id=corr, depends_on=deps)
             return bundle, out
 
     async def _budget(self, env: Envelope, corr: str) -> tuple[BudgetEstimate, Envelope]:
@@ -305,8 +314,12 @@ class TravelWorkflow:
                                          rooms=rooms, breakdown=breakdown, adjustments=adjustments)
                 sp.add_dependencies([res.span_id])
             sp.set_output(est)
-            out = self.msg.send(sp, PLANNER, "plan_request", PlanRequest(constraints=c, estimate=est),
-                                correlation_id=corr, depends_on=list(sp._tel._deps.get(sp.span_id, [])))
+            deps = list(sp._tel._deps.get(sp.span_id, []))
+            if est.status == "ok":
+                out = self.msg.send(sp, PLANNER, "plan_request", PlanRequest(constraints=c, estimate=est),
+                                    correlation_id=corr, depends_on=deps)
+            else:
+                out = self.msg.send(sp, SUPERVISOR, "budget_result", est, correlation_id=corr, depends_on=deps)
             return est, out
 
     async def _planner(self, env: Envelope, corr: str) -> tuple[Itinerary, Envelope]:

@@ -37,6 +37,7 @@ class SendContext:
     message_type: str
     call_key: str
     payload: Any
+    span_id: str = ""
 
 
 class MessageInterceptor(Protocol):
@@ -70,10 +71,10 @@ class Messenger:
             attributes={"message_id": message_id, "receiver_agent_id": receiver, "correlation_id": correlation_id},
         ) as sp:
             if self.recording is not None:
-                data = self.recording.take(call_key).output
+                data = self.recording.decide_message(call_key, data)
             elif self.interceptor is not None:
                 data = self.interceptor.before_send(
-                    SendContext(sender.trace_id, sender.agent_id, receiver, message_type, call_key, data)
+                    SendContext(sender.trace_id, sender.agent_id, receiver, message_type, call_key, data, sp.span_id)
                 )
             carrier: dict[str, str] = {}
             _PROP.inject(carrier)  # current span == send span

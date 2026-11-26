@@ -1,0 +1,26 @@
+{
+  "split": "calibration",
+  "generator_version": "datasets-v1",
+  "catalog_version": "catalog-v1",
+  "seed": 202,
+  "samples": 16,
+  "samples_sha256": "781404ec5c89edc633d560bc8ea7039a8e5fd1f4da64532922ee6f5ea8c3e9f9",
+  "faults_sha256": "c20665d13af4d7ae9a224e167228d8d6894cb6125406cf9bd52980358ae4bafb",
+  "scenarios": {
+    "normal": 6,
+    "budget_conflict": 2,
+    "missing_constraints": 2,
+    "no_results": 1,
+    "tool_timeout_transient": 1,
+    "tool_timeout_persistent": 0,
+    "tool_error_transient": 1,
+    "tool_error_persistent": 0,
+    "invalid_args": 1,
+    "wrong_fact": 1,
+    "wrong_fact_persistent": 0,
+    "duplicate_call": 0,
+    "corrupt_message": 1,
+    "multi_fault": 0
+  },
+  "note": "Synthetic development data. Not statistically representative of real travel requests."
+}

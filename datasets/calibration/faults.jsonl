@@ -1,0 +1,16 @@
+{"sample_id": "calibration-001", "faults": []}
+{"sample_id": "calibration-002", "faults": []}
+{"sample_id": "calibration-003", "faults": []}
+{"sample_id": "calibration-004", "faults": []}
+{"sample_id": "calibration-005", "faults": []}
+{"sample_id": "calibration-006", "faults": []}
+{"sample_id": "calibration-007", "faults": []}
+{"sample_id": "calibration-008", "faults": []}
+{"sample_id": "calibration-009", "faults": []}
+{"sample_id": "calibration-010", "faults": []}
+{"sample_id": "calibration-011", "faults": []}
+{"sample_id": "calibration-012", "faults": [{"fault_type": "timeout", "target_agent": "researcher", "target": "search_hotels", "fault_id": "calibration-012-f1"}]}
+{"sample_id": "calibration-013", "faults": [{"fault_type": "tool_error", "target_agent": "researcher", "target": "search_attractions", "fault_id": "calibration-013-f1"}]}
+{"sample_id": "calibration-014", "faults": [{"fault_type": "invalid_args", "target_agent": "researcher", "target": "search_hotels", "fault_id": "calibration-014-f1"}]}
+{"sample_id": "calibration-015", "faults": [{"fault_type": "wrong_fact", "target_agent": "researcher", "target": "search_hotels", "fault_id": "calibration-015-f1"}]}
+{"sample_id": "calibration-016", "faults": [{"fault_type": "corrupt_message", "target_agent": "planner", "target": "review_request", "fault_id": "calibration-016-f1"}]}
