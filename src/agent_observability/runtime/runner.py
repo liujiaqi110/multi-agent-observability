@@ -32,6 +32,8 @@ class RunOptions:
     run_id: str | None = None
     attributes: dict[str, Any] = field(default_factory=dict)
     noise: Any = None  # EnvironmentNoise: unlabeled transient errors (robustness condition)
+    tenant_id: str = "default"  # v1.4: owning tenant (from the authenticated principal / work item)
+    project_id: str | None = None
 
 
 @dataclass
@@ -54,7 +56,7 @@ async def run_task(tel: Telemetry, store: Store, task: TaskInput, opts: RunOptio
     spec = get_scenario(task.workflow)
     tools = ToolExecutor(tel, store, interceptor=opts.interceptor, recording=opts.recording,
                          default_timeout_s=opts.config.tool_timeout_s, extra_tools=spec.tools,
-                         noise=opts.noise, noise_key=f"{task.task_id}:{opts.seed}")
+                         noise=opts.noise, noise_key=f"{task.task_id}:{opts.seed}", tenant_id=opts.tenant_id)
     llm = LLMClient(tel, opts.provider, recording=opts.recording, seed=opts.seed if opts.seed is not None else 7,
                     interceptor=opts.interceptor, prompts=spec.prompts)
     messenger = Messenger(tel, store, interceptor=opts.interceptor, recording=opts.recording)
@@ -87,6 +89,8 @@ async def run_task(tel: Telemetry, store: Store, task: TaskInput, opts: RunOptio
                     "workflow": task.workflow,
                 "attributes": {"runtime_config": opts.config.as_dict(), "mock_provider": opts.provider.is_mock,
                                **opts.attributes},
+                "tenant_id": opts.tenant_id,
+                "project_id": opts.project_id,
             })
             if opts.interceptor is not None and hasattr(opts.interceptor, "bind_trace"):
                 opts.interceptor.bind_trace(trace_id)

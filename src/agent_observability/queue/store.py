@@ -129,7 +129,8 @@ class QueueStore:
                 max_attempts: int = 3, idempotency_key: str | None = None, deadline_s: float | None = None,
                 actor: str | None = None) -> dict[str, Any]:
         h = _hash({"kind": kind, "payload": payload, "tenant": tenant_key})
-        if idempotency_key:
+        if idempotency_key:  # v1.4: keys are namespaced per tenant (no cross-tenant collision / lookup)
+            idempotency_key = f"{tenant_key}/{idempotency_key}"
             existing = self._by_key(idempotency_key)
             if existing:
                 if existing["request_hash"] != h or existing["tenant_key"] != tenant_key:
@@ -156,6 +157,9 @@ class QueueStore:
                 return {**existing, "deduplicated": True}
             raise
         return {**row, "deduplicated": False}
+
+    def by_key(self, tenant_key: str, key: str) -> dict[str, Any] | None:
+        return self._by_key(f"{tenant_key}/{key}")
 
     def _by_key(self, key: str) -> dict[str, Any] | None:
         with self.engine.connect() as c:

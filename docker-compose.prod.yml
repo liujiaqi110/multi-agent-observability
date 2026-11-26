@@ -1,6 +1,8 @@
 # Production REFERENCE profile (single host). Not HA: one PostgreSQL instance, no replication (see
 # docs/v1.3/release_report.md). Required secrets come from the environment / an .env file that is never committed:
-#   MAO_PG_PASSWORD, MAO_API_TOKEN   (start is refused when missing)
+#   MAO_PG_PASSWORD (owner role, migrations only)
+#   MAO_APP_DB_PASSWORD (non-superuser application DB role, row-level security applies to it)
+# Bootstrap the first platform admin token:  docker compose ... run --rm migrate python -m agent_observability admin bootstrap
 # Usage:  docker compose -f docker-compose.prod.yml -p mao-prod up -d --build
 services:
   db:
@@ -9,9 +11,11 @@ services:
       POSTGRES_USER: mao
       POSTGRES_PASSWORD: ${MAO_PG_PASSWORD:?set MAO_PG_PASSWORD}
       POSTGRES_DB: mao
+      MAO_APP_DB_PASSWORD: ${MAO_APP_DB_PASSWORD:?set MAO_APP_DB_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./deploy/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+      - ./deploy/init-db.sql:/docker-entrypoint-initdb.d/10-init-db.sql:ro
+      - ./deploy/init-app-role.sh:/docker-entrypoint-initdb.d/20-init-app-role.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U mao -d mao"]
       interval: 5s
@@ -27,9 +31,14 @@ services:
       MAO_ENV: production
       MAO_AUTO_MIGRATE: "0"
       MAO_INPROCESS_WORKER: "0"
+      MAO_ALLOW_FAULT_INJECTION: "0"
+      MAO_AUTH_MODE: ${MAO_AUTH_MODE:-token}
+      MAO_OIDC_ISSUER: ${MAO_OIDC_ISSUER:-}
+      MAO_OIDC_AUDIENCE: ${MAO_OIDC_AUDIENCE:-}
+      MAO_OIDC_JWKS_URL: ${MAO_OIDC_JWKS_URL:-}
+      # owner role: migrations only (separate env for the migrate job below)
       MAO_DB_URL: postgresql+psycopg://mao:${MAO_PG_PASSWORD}@db:5432/mao
       MAO_GROUND_TRUTH_DB_URL: postgresql+psycopg://mao:${MAO_PG_PASSWORD}@db:5432/mao_ground_truth
-      MAO_API_TOKEN: ${MAO_API_TOKEN:?set MAO_API_TOKEN}
       MAO_MODEL_PROVIDER: ${MAO_MODEL_PROVIDER:-mock}
       MAO_OLLAMA_BASE_URL: ${MAO_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
       MAO_RETENTION_DAYS: ${MAO_RETENTION_DAYS:-30}
@@ -40,7 +49,10 @@ services:
 
   api:
     build: .
-    environment: *env
+    environment: &appenv
+      <<: *env
+      MAO_DB_URL: postgresql+psycopg://mao_app:${MAO_APP_DB_PASSWORD}@db:5432/mao
+      MAO_GROUND_TRUTH_DB_URL: postgresql+psycopg://mao_app:${MAO_APP_DB_PASSWORD}@db:5432/mao_ground_truth
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -57,7 +69,7 @@ services:
   worker:
     build: .
     command: ["python", "-m", "agent_observability", "worker", "--concurrency", "2", "--lease", "30", "--heartbeat", "5", "--grace", "25"]
-    environment: *env
+    environment: *appenv
     depends_on:
       migrate:
         condition: service_completed_successfully

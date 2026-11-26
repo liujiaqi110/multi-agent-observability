@@ -170,7 +170,7 @@ def test_migrations_ledger_and_failed_migration_rolls_back(tmp_path):
     from sqlalchemy import create_engine, inspect, text
 
     eng = create_engine(f"sqlite:///{(tmp_path / 'm.db').as_posix()}")
-    assert migrations.migrate(eng) == [1, 2, 3]
+    assert migrations.migrate(eng) == [v for v, _, _ in migrations.MIGRATIONS]
     assert migrations.status(eng)["at_head"] and migrations.migrate(eng) == []
 
     def bad(conn):
@@ -178,8 +178,8 @@ def test_migrations_ledger_and_failed_migration_rolls_back(tmp_path):
         raise RuntimeError("boom")
 
     with pytest.raises(RuntimeError):
-        migrations.migrate(eng, migrations.MIGRATIONS + [(4, "bad", bad)])
-    assert 4 not in migrations.applied(eng)  # the ledger never records a failed migration
+        migrations.migrate(eng, migrations.MIGRATIONS + [(99, "bad", bad)])
+    assert 99 not in migrations.applied(eng)  # the ledger never records a failed migration
     # Known limitation (dev only): pysqlite auto-commits DDL, so the half-created table survives on SQLite.
     # Full rollback of a failed migration is asserted on PostgreSQL (tests/integration/test_v13_pg.py).
     assert "half_done" in inspect(eng).get_table_names()

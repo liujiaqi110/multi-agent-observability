@@ -66,6 +66,13 @@ class Settings:
     auto_migrate: bool = True
     inprocess_worker: bool = True
     max_request_bytes: int = 1_048_576
+    # v1.4 security
+    auth_mode: str = ""  # "" = legacy (static MAO_API_TOKEN if set, else dev anonymous) | token | oidc
+    allow_fault_injection: bool = True  # False in production: fault injection only on isolated instances
+    oidc_issuer: str = ""
+    oidc_audience: str = ""
+    oidc_jwks_url: str = ""
+    capture_payloads: str = "redacted"  # redacted | metadata
 
     def production_problems(self) -> list[str]:
         """Configuration errors that make a production start unsafe (refused at start-up)."""
@@ -74,8 +81,14 @@ class Settings:
             return p
         if not self.db_url.startswith("postgresql"):
             p.append("MAO_DB_URL must be PostgreSQL in production (SQLite is development-only)")
-        if not self.api_token and not os.environ.get("MAO_AUTH_MODE"):
-            p.append("authentication must be configured (MAO_API_TOKEN or MAO_AUTH_MODE)")
+        if self.auth_mode not in ("token", "oidc"):
+            p.append("MAO_AUTH_MODE must be 'token' or 'oidc' in production (per-principal credentials)")
+        if self.api_token:
+            p.append("the legacy shared MAO_API_TOKEN is not allowed in production; issue per-principal tokens")
+        if self.auth_mode == "oidc" and not (self.oidc_issuer and self.oidc_audience and self.oidc_jwks_url):
+            p.append("MAO_OIDC_ISSUER, MAO_OIDC_AUDIENCE and MAO_OIDC_JWKS_URL are required for oidc mode")
+        if self.allow_fault_injection:
+            p.append("MAO_ALLOW_FAULT_INJECTION must be 0 in production")
         if self.expose_ground_truth:
             p.append("MAO_EXPOSE_GROUND_TRUTH must be off in production")
         if self.auto_migrate:
@@ -113,6 +126,12 @@ class Settings:
             auto_migrate=_flag("MAO_AUTO_MIGRATE", env.get("MAO_ENV", "development") != "production"),
             inprocess_worker=_flag("MAO_INPROCESS_WORKER", env.get("MAO_ENV", "development") != "production"),
             max_request_bytes=int(env.get("MAO_MAX_REQUEST_BYTES") or 1_048_576),
+            auth_mode=env.get("MAO_AUTH_MODE", ""),
+            allow_fault_injection=_flag("MAO_ALLOW_FAULT_INJECTION", env.get("MAO_ENV", "development") != "production"),
+            oidc_issuer=env.get("MAO_OIDC_ISSUER", ""),
+            oidc_audience=env.get("MAO_OIDC_AUDIENCE", ""),
+            oidc_jwks_url=env.get("MAO_OIDC_JWKS_URL", ""),
+            capture_payloads=env.get("MAO_CAPTURE_PAYLOADS", "redacted"),
             retention_days=_opt_float("MAO_RETENTION_DAYS"),
             retention_mode=env.get("MAO_RETENTION_MODE", "payloads"),
             config_version=env.get("MAO_CONFIG_VERSION", "runtime-v1"),

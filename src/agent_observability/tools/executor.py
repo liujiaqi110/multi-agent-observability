@@ -208,7 +208,9 @@ class ToolExecutor:
         extra_tools: dict[str, Callable[..., Any]] | None = None,
         noise: Any = None,
         noise_key: str = "",
+        tenant_id: str = "default",
     ):
+        self.tenant_id = tenant_id
         self.noise = noise
         self.noise_key = noise_key
         self.tel = tel
@@ -316,9 +318,15 @@ class ToolExecutor:
             return ToolResult(value, sp.span_id, call_key)
 
     # ---------------------------------------------------------------- side effect tools
+    def _ns(self, key: str) -> str:
+        """Idempotency keys are namespaced per tenant (v1.4): another tenant can neither collide with nor read a
+        cached side-effect result. 'default' keeps the pre-v1.4 key format."""
+        return key if self.tenant_id == "default" else f"{self.tenant_id}::{key}"
+
     def _send_notification(self, trace_id: str, recipient: str, message: str, idempotency_key: str) -> dict[str, Any]:
         if not idempotency_key or not recipient:
             raise ToolArgumentError("recipient and idempotency_key required")
+        idempotency_key = self._ns(idempotency_key)
         existing = self.store.get_side_effect(idempotency_key)
         if existing:
             if existing["request"] != {"recipient": recipient, "message": message[:500]}:
@@ -336,6 +344,7 @@ class ToolExecutor:
     def _place_hold(self, trace_id: str, hotel_id: str, nights: int, travelers: int, idempotency_key: str) -> dict[str, Any]:
         if not idempotency_key:
             raise ToolArgumentError("idempotency_key required")
+        idempotency_key = self._ns(idempotency_key)
         existing = self.store.get_side_effect(idempotency_key)
         request = {"hotel_id": hotel_id, "nights": nights, "travelers": travelers}
         if existing:

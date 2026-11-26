@@ -88,7 +88,7 @@ def test_pg_migration_failure_rolls_back_completely():
         pytest.skip("MAO_TEST_PG_URL not set")
     _reset()
     eng = create_engine(URL)
-    assert migrations.migrate(eng) == [1, 2, 3]
+    assert migrations.migrate(eng) == [v for v, _, _ in migrations.MIGRATIONS]
 
     def bad(conn):
         conn.execute(text("CREATE TABLE half_done (x INTEGER)"))
@@ -96,11 +96,11 @@ def test_pg_migration_failure_rolls_back_completely():
         raise RuntimeError("boom")
 
     with pytest.raises(RuntimeError):
-        migrations.migrate(eng, migrations.MIGRATIONS + [(4, "bad", bad)])
+        migrations.migrate(eng, migrations.MIGRATIONS + [(99, "bad", bad)])
     insp = inspect(eng)
     assert "half_done" not in insp.get_table_names()
     assert "half_col" not in {c["name"] for c in insp.get_columns("traces")}
-    assert 4 not in migrations.applied(eng) and migrations.status(eng)["at_head"]
+    assert 99 not in migrations.applied(eng) and migrations.status(eng)["at_head"]
     eng.dispose()
 
 

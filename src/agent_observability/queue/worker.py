@@ -119,9 +119,15 @@ class Worker:
             pass
 
     async def _execute(self, item: Claimed) -> None:
+        from ..security.context import CURRENT_TENANT
+
         ctl = Control(item, budget=dict((item.payload or {}).get("budget") or {}))
         handler = self.handlers[item.kind]
-        work = asyncio.create_task(handler(item, ctl))
+        tok = CURRENT_TENANT.set(item.tenant_key)  # RLS context of the item's tenant (copied into the task)
+        try:
+            work = asyncio.create_task(handler(item, ctl))
+        finally:
+            CURRENT_TENANT.reset(tok)
         reason = None
         try:
             while True:

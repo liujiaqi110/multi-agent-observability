@@ -1,0 +1,7 @@
+trace tenant ownership (IDOR): control removed -> FAILS (test effective) | 1 failed, 1 warning in 1.07s
+list tenant filter: control removed -> FAILS (test effective) | 1 failed, 1 warning in 1.21s
+OTLP cross-tenant rejection: control removed -> FAILS (test effective) | 1 failed, 1 warning in 1.05s
+token revocation check: control removed -> FAILS (test effective) | 1 failed, 1 warning in 0.91s
+no-escalation grant rule: control removed -> FAILS (test effective) | 1 failed, 1 warning in 0.95s
+queue key namespacing: control removed -> FAILS (test effective) | 1 failed, 1 warning in 0.93s
+RLS context listener: control removed -> FAILS (test effective) | 1 failed in 0.75s

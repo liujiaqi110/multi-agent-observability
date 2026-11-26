@@ -66,12 +66,24 @@ def parse_otlp(body: bytes) -> list[tuple[dict[str, Any], list[dict[str, Any]]]]
     return out
 
 
-def ingest_otlp(store: Store, body: bytes, *, source: str = "otlp") -> dict[str, int]:
-    """Persist OTLP spans. Unknown traces get a placeholder trace row (scenario 'external')."""
+def ingest_otlp(store: Store, body: bytes, *, source: str = "otlp", tenant_id: str = "default",
+                project_id: str | None = None) -> dict[str, int]:
+    """Persist OTLP spans for ONE tenant (derived from the authenticated principal, never from the payload).
+    Unknown traces get a placeholder trace row (scenario 'external'). Spans addressed to a trace of another
+    tenant, or reusing a span id that exists elsewhere, are rejected (v1.4: no cross-tenant injection); the
+    response does not say which of the two happened."""
     rows = parse_otlp(body)
-    inserted = duplicates = 0
+    inserted = duplicates = rejected = 0
     for row, evs in rows:
-        if not store.trace_exists(row["trace_id"]):
+        existing = store.get_trace(row["trace_id"])
+        if existing is not None and existing.get("tenant_id", "default") != tenant_id:
+            rejected += 1
+            continue
+        other = store.span_owner(row["span_id"])
+        if other is not None and other != row["trace_id"]:
+            rejected += 1
+            continue
+        if existing is None:
             store.create_trace(
                 {
                     "trace_id": row["trace_id"],
@@ -84,10 +96,12 @@ def ingest_otlp(store: Store, body: bytes, *, source: str = "otlp") -> dict[str,
                     "started_at": ns_to_iso(row["start_ns"]),
                     "config_version": source,
                     "attributes": {"ingested_via": "otlp_http"},
+                    "tenant_id": tenant_id,
+                    "project_id": project_id,
                 }
             )
         if store.insert_span(row, evs):
             inserted += 1
         else:
             duplicates += 1
-    return {"received": len(rows), "inserted": inserted, "duplicates": duplicates}
+    return {"received": len(rows), "inserted": inserted, "duplicates": duplicates, "rejected": rejected}

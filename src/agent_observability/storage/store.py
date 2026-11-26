@@ -64,6 +64,9 @@ class Store:
     def __init__(self, url: str, auto_migrate: bool = True):
         self.url = url
         self.engine = make_engine(url)
+        from ..security.context import install_rls_context
+
+        install_rls_context(self.engine)
         if auto_migrate:  # development default; production runs `mao db migrate` explicitly (ADR-002)
             from . import migrations
 
@@ -119,9 +122,12 @@ class Store:
         experiment_id: str | None = None,
         limit: int = 100,
         offset: int = 0,
+        tenant_id: str | None = None,
     ) -> list[dict[str, Any]]:
         q = select(s.traces).order_by(s.traces.c.start_ns.desc()).limit(limit).offset(offset)
         conds = []
+        if tenant_id is not None:
+            conds.append(s.traces.c.tenant_id == tenant_id)
         if status:
             conds.append(s.traces.c.status == status)
         if scenario_id:
@@ -133,9 +139,12 @@ class Store:
         with self.engine.connect() as c:
             return [_row(r) for r in c.execute(q)]
 
-    def count_traces(self) -> int:
+    def count_traces(self, tenant_id: str | None = None) -> int:
+        q = select(func.count()).select_from(s.traces)
+        if tenant_id is not None:
+            q = q.where(s.traces.c.tenant_id == tenant_id)
         with self.engine.connect() as c:
-            return int(c.execute(select(func.count()).select_from(s.traces)).scalar_one())
+            return int(c.execute(q).scalar_one())
 
     # ------------------------------------------------------------------- spans
     def insert_span(self, row: dict[str, Any], events: Iterable[dict[str, Any]] = ()) -> bool:
@@ -155,6 +164,12 @@ class Store:
                     raise  # not a duplicate export (e.g. FK / constraint error): surface it (IR-014)
                 self.duplicate_span_exports += 1
                 return False
+
+    def span_owner(self, span_id: str) -> str | None:
+        """trace id of an existing span (v1.4 OTLP cross-tenant check)."""
+        with self.engine.connect() as c:
+            r = c.execute(select(s.spans.c.trace_id).where(s.spans.c.span_id == span_id)).first()
+            return r[0] if r else None
 
     def get_spans(self, trace_id: str) -> list[dict[str, Any]]:
         with self.engine.connect() as c:
@@ -302,14 +317,18 @@ class Store:
             return _row(r) if r else None
 
     # -------------------------------------------------------------- retention
-    def apply_retention(self, older_than_days: float, mode: str = "payloads") -> dict[str, int]:
+    def apply_retention(self, older_than_days: float, mode: str = "payloads",
+                        tenant_id: str | None = None) -> dict[str, int]:
         """mode='payloads': blank span/event/message payloads of old traces (structure kept);
         mode='delete': delete old traces and everything attached (cascade)."""
         from ..utils import now_ns
 
         cutoff = now_ns() - int(older_than_days * 86400 * 1e9)
         with self.engine.begin() as c:
-            ids = [r[0] for r in c.execute(select(s.traces.c.trace_id).where(s.traces.c.start_ns < cutoff))]
+            q = select(s.traces.c.trace_id).where(s.traces.c.start_ns < cutoff)
+            if tenant_id is not None:
+                q = q.where(s.traces.c.tenant_id == tenant_id)
+            ids = [r[0] for r in c.execute(q)]
             if not ids:
                 return {"traces": 0}
             if mode == "delete":
@@ -355,13 +374,21 @@ class Store:
             r = c.execute(select(s.benchmark_runs).where(s.benchmark_runs.c.id == run_id)).first()
             return _row(r) if r else None
 
-    def list_benchmark_runs(self) -> list[dict[str, Any]]:
+    def set_benchmark_tenant(self, run_id: str, tenant_id: str) -> None:
+        with self.engine.begin() as c:
+            c.execute(update(s.benchmark_runs).where(s.benchmark_runs.c.id == run_id).values(tenant_id=tenant_id))
+
+    def list_benchmark_runs(self, tenant_id: str | None = None) -> list[dict[str, Any]]:
         cols = [c for c in s.benchmark_runs.c if c.name != "samples"]
+        q = select(*cols).order_by(s.benchmark_runs.c.created_at.desc())
+        if tenant_id is not None:
+            q = q.where(s.benchmark_runs.c.tenant_id == tenant_id)
         with self.engine.connect() as c:
-            return [_row(r) for r in c.execute(select(*cols).order_by(s.benchmark_runs.c.created_at.desc()))]
+            return [_row(r) for r in c.execute(q)]
 
     # ------------------------------------------------------------------- stats
-    def agent_stats(self, trace_id: str | None = None, experiment_id: str | None = None) -> list[dict[str, Any]]:
+    def agent_stats(self, trace_id: str | None = None, experiment_id: str | None = None,
+                    tenant_id: str | None = None) -> list[dict[str, Any]]:
         sp = s.spans
         q = select(
             sp.c.agent_id,
@@ -380,16 +407,20 @@ class Store:
             q = q.where(sp.c.trace_id == trace_id)
         if experiment_id:
             q = q.where(sp.c.trace_id.in_(select(s.traces.c.trace_id).where(s.traces.c.experiment_id == experiment_id)))
+        if tenant_id is not None:
+            q = q.where(sp.c.trace_id.in_(select(s.traces.c.trace_id).where(s.traces.c.tenant_id == tenant_id)))
         with self.engine.connect() as c:
             return [_row(r) for r in c.execute(q)]
 
-    def trace_durations(self, limit: int = 1000) -> list[dict[str, Any]]:
+    def trace_durations(self, limit: int = 1000, tenant_id: str | None = None) -> list[dict[str, Any]]:
         t = s.traces
         q = (
             select(t.c.trace_id, t.c.scenario_id, t.c.status, t.c.outcome, t.c.duration_ms, t.c.provider)
             .order_by(t.c.start_ns.desc())
             .limit(limit)
         )
+        if tenant_id is not None:
+            q = q.where(t.c.tenant_id == tenant_id)
         with self.engine.connect() as c:
             return [_row(r) for r in c.execute(q)]
 
@@ -423,11 +454,13 @@ class BlindAnnotationStore:
         self.store = store
         self.engine = store.engine
 
-    def create_items(self, batch_id: str, trace_ids: list[str], reference_path: str | None = None) -> list[str]:
+    def create_items(self, batch_id: str, trace_ids: list[str], reference_path: str | None = None,
+                     tenant_id: str = "default") -> list[str]:
         import secrets
 
         rows = [{"item_id": "ann-" + secrets.token_hex(8), "trace_id": t, "batch_id": batch_id,
-                 "reference_path": reference_path, "created_at": utc_now_iso()} for t in trace_ids]
+                 "reference_path": reference_path, "created_at": utc_now_iso(), "tenant_id": tenant_id}
+                for t in trace_ids]
         if rows:
             with self.engine.begin() as c:
                 c.execute(insert(s.annotation_items), rows)
@@ -438,9 +471,11 @@ class BlindAnnotationStore:
             r = c.execute(select(s.annotation_items).where(s.annotation_items.c.item_id == item_id)).first()
             return _row(r) if r else None
 
-    def pending(self, annotator: str, batch_id: str | None = None) -> list[str]:
+    def pending(self, annotator: str, batch_id: str | None = None, tenant_id: str | None = None) -> list[str]:
         done = select(s.blind_labels.c.item_id).where(s.blind_labels.c.annotator == annotator)
         q = select(s.annotation_items.c.item_id).where(s.annotation_items.c.item_id.not_in(done))
+        if tenant_id is not None:
+            q = q.where(s.annotation_items.c.tenant_id == tenant_id)
         if batch_id:
             q = q.where(s.annotation_items.c.batch_id == batch_id)
         with self.engine.connect() as c:
@@ -451,9 +486,11 @@ class BlindAnnotationStore:
         with self.engine.begin() as c:
             return int(c.execute(insert(s.blind_labels).values(**row)).inserted_primary_key[0])
 
-    def labels(self, batch_id: str | None = None) -> list[dict[str, Any]]:
+    def labels(self, batch_id: str | None = None, tenant_id: str | None = None) -> list[dict[str, Any]]:
         q = select(s.blind_labels, s.annotation_items.c.batch_id).join(
             s.annotation_items, s.annotation_items.c.item_id == s.blind_labels.c.item_id)
+        if tenant_id is not None:
+            q = q.where(s.annotation_items.c.tenant_id == tenant_id)
         if batch_id:
             q = q.where(s.annotation_items.c.batch_id == batch_id)
         with self.engine.connect() as c:

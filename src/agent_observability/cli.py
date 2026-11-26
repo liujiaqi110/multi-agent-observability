@@ -242,9 +242,56 @@ def cmd_queue(args) -> int:
         _print({"requeued": args.item})
     return 0
 
+
+def cmd_admin(args) -> int:
+    """Identity bootstrap and break-glass operations (run on the server; prints a token ONCE)."""
+    from .security.identity import IdentityError, IdentityStore
+
+    ctx = build_context()
+    idn = IdentityStore(ctx.store)
+    if args.action == "bootstrap":
+        from sqlalchemy import select
+
+        from .storage import schema
+
+        with ctx.store.engine.connect() as c:
+            exists = c.execute(select(schema.role_bindings).where(schema.role_bindings.c.role == "platform_admin")).first()
+        if exists and not args.force:
+            _print({"error": "a platform admin already exists; use --force to add another (audited)"})
+            return 2
+        pr = idn.create_principal("user", args.name, issuer=args.issuer, subject=args.subject or args.name)
+        idn.bind(pr["id"], "*", "platform_admin", created_by="cli-bootstrap")
+        raw, meta = idn.issue_token(pr["id"], "*", ttl_s=args.ttl_days * 86400, created_by="cli-bootstrap")
+        from .security.audit import AuditLog
+
+        AuditLog(ctx.store).write(action="cli admin bootstrap", result="allow", actor_id="cli", actor_kind="cli",
+                                  tenant_id=None, object_type="principal", object_id=pr["id"])
+        _print({"principal_id": pr["id"], "token": raw, "token_id": meta["id"], "expires_ns": meta["expires_ns"],
+                "note": "shown once; store it in a secret manager"})
+    elif args.action == "create-tenant":
+        try:
+            _print(idn.create_tenant(args.tenant))
+        except IdentityError as exc:
+            _print({"error": str(exc)})
+            return 2
+    elif args.action == "revoke-token":
+        idn.revoke(args.token_id)
+        _print({"revoked": args.token_id})
+    return 0
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="mao", description="Multi-agent observability & evaluation platform")
     sub = p.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("admin", help="identity bootstrap / break-glass (v1.4)")
+    s.add_argument("action", choices=["bootstrap", "create-tenant", "revoke-token"])
+    s.add_argument("--name", default="platform-admin")
+    s.add_argument("--issuer", default=None)
+    s.add_argument("--subject", default=None)
+    s.add_argument("--tenant", default=None)
+    s.add_argument("--token-id", default=None)
+    s.add_argument("--ttl-days", type=float, default=30)
+    s.add_argument("--force", action="store_true")
+    s.set_defaults(fn=cmd_admin)
     s = sub.add_parser("worker", help="durable-queue worker process (v1.3)")
     s.add_argument("--concurrency", type=int, default=2)
     s.add_argument("--kinds", default="")

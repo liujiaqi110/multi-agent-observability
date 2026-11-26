@@ -33,11 +33,17 @@ from ..queue.worker import Worker
 from ..replay import engine as replay
 from ..runtime.contracts import TaskInput
 from ..runtime.runner import RunOptions, run_task
+from ..security.audit import AuditLog
+from ..security.context import CURRENT_TENANT
+from ..security.identity import TOKEN_PREFIX, IdentityStore
+from ..security.oidc import OIDCConfig, OIDCError, OIDCVerifier, looks_like_jwt
+from ..security.rbac import Principal
 from ..storage import migrations
 from ..storage.store import BlindAnnotationStore
 from ..telemetry.otlp import ingest_otlp
 from ..telemetry.validation import validate_trace
 from ..utils import new_id, utc_now_iso
+from .security_routes import install_security_routes
 
 OTLP_MAX_BYTES = 5 * 1024 * 1024
 PROBE_PATHS = {"/api/health", "/api/ready"}
@@ -84,7 +90,7 @@ class BatchIn(BaseModel):
 
 
 class BlindLabelIn(BaseModel):
-    annotator: str = Field(min_length=1, max_length=64)
+    annotator: str | None = Field(default=None, max_length=64)  # ignored for authenticated principals
     status: str
     root_span_ids: list[str] = Field(default_factory=list)
     non_fatal_span_ids: list[str] = Field(default_factory=list)
@@ -202,9 +208,17 @@ def topology(ctx: AppContext, trace_id: str) -> dict[str, Any]:
 def create_app(ctx: AppContext | None = None) -> FastAPI:
     ctx = ctx or build_context()
     problems = ctx.settings.production_problems()
-    if problems:  # refuse an unsafe production start (v1.3 config validation)
+    if problems:  # refuse an unsafe production start (v1.3/v1.4 config validation)
         raise RuntimeError("unsafe production configuration: " + "; ".join(problems))
     qs = QueueStore(ctx.store)
+    identity = IdentityStore(ctx.store)
+    auditlog = AuditLog(ctx.store)
+    blind = BlindAnnotationStore(ctx.store)
+    settings = ctx.settings
+    verifier = getattr(ctx, "oidc_verifier", None)  # tests inject a verifier bound to a local test IdP
+    if verifier is None and settings.auth_mode == "oidc":
+        verifier = OIDCVerifier(OIDCConfig(settings.oidc_issuer, settings.oidc_audience, settings.oidc_jwks_url))
+    auth_configured = bool(settings.api_token) or settings.auth_mode in ("token", "oidc")
 
     def migrate_legacy_jobs() -> list[str]:
         """v1.1 jobs left queued/running are moved into the durable queue (idempotent by legacy id)."""
@@ -219,13 +233,13 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         _app.state.draining = False
-        if ctx.settings.auto_migrate:
+        if settings.auto_migrate:
             _app.state.recovered_jobs = migrate_legacy_jobs()
-        if ctx.settings.retention_days:
-            _app.state.retention = ctx.store.apply_retention(ctx.settings.retention_days, ctx.settings.retention_mode)
+        if settings.retention_days:
+            _app.state.retention = ctx.store.apply_retention(settings.retention_days, settings.retention_mode)
         stop = asyncio.Event()
         task = None
-        if ctx.settings.inprocess_worker:
+        if settings.inprocess_worker:
             _app.state.worker = Worker(qs, make_handlers(ctx), worker_id="inprocess", concurrency=1)
             task = asyncio.create_task(_app.state.worker.run(stop))
         yield
@@ -235,39 +249,137 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
             await task
         ctx.tel.flush()
 
-    app = FastAPI(title="Multi-Agent Observability & Evaluation", version="1.1.0", lifespan=lifespan)
+    app = FastAPI(title="Multi-Agent Observability & Evaluation", version="1.4.0", lifespan=lifespan)
     app.state.ctx = ctx
 
+    # ------------------------------------------------------------- authentication
+    def resolve(request: Request) -> Principal | None:
+        raw = request.headers.get("authorization", "").removeprefix("Bearer ").strip() or \
+            request.headers.get("x-api-key", "").strip()
+        wanted = (request.headers.get("x-mao-tenant") or "").strip() or None
+        if not raw:
+            if not auth_configured and settings.env != "production":
+                return Principal("dev-anonymous", "dev_anonymous", "*", {"platform_admin"})
+            return None
+        p: Principal | None = None
+        if raw.startswith(TOKEN_PREFIX):
+            p = identity.authenticate_token(raw)
+        elif verifier is not None and looks_like_jwt(raw):
+            claims = verifier.verify(raw)  # raises OIDCError
+            pr = identity.principal_by_oidc(claims["iss"], claims["sub"])
+            if pr is None or pr["disabled"]:
+                return None
+            bindings = identity.roles(pr["id"])
+            if "*" in bindings and not wanted:
+                tenant = "*"
+            elif wanted and wanted in bindings:
+                tenant = wanted
+            elif len([t for t in bindings if t != "*"]) == 1 and not wanted:
+                tenant = next(t for t in bindings if t != "*")
+            elif wanted and "*" in bindings:
+                tenant = wanted
+            else:
+                return None  # tenant must be derived from bindings, never trusted from the client
+            roles = set(bindings.get(tenant, set())) | set(bindings.get("*", set()))
+            p = Principal(pr["id"], "user", tenant, roles)
+        elif settings.api_token and settings.auth_mode in ("", "token") and hmac.compare_digest(raw, settings.api_token):
+            p = Principal("legacy-static-token", "legacy_static", "*", {"platform_admin"})
+        if p is None:
+            return None
+        if wanted and p.is_platform_admin and p.tenant_id == "*":
+            if identity.tenant(wanted) is None:
+                return None
+            p.tenant_id = wanted  # platform admin acting inside one tenant (audited)
+        return p
+
     @app.middleware("http")
-    async def auth(request: Request, call_next):
-        token = ctx.settings.api_token
+    async def security(request: Request, call_next):
         path = request.url.path
-        # liveness/readiness probes are unauthenticated (orchestrators probe without credentials, D-028);
-        # they expose only coarse status, no data
-        if token and (path.startswith("/api/") or path.startswith("/v1/")) and path not in PROBE_PATHS:
-            sent = request.headers.get("authorization", "").removeprefix("Bearer ").strip() or                 request.headers.get("x-api-key", "")
-            if not hmac.compare_digest(sent, token):
-                return JSONResponse({"detail": "missing or invalid API token"}, status_code=401)
-        return await call_next(request)
+        rid = (request.headers.get("x-request-id") or new_id())[:64]
+        if not (path.startswith("/api/") or path.startswith("/v1/")) or path in PROBE_PATHS:
+            resp = await call_next(request)
+            resp.headers["x-request-id"] = rid
+            return resp
+        try:
+            p = resolve(request)
+        except OIDCError as exc:
+            p, why = None, f"oidc: {exc}"
+        else:
+            why = "missing or invalid credentials"
+        if p is None:
+            auditlog.write(action="authenticate", result="deny", actor_id=None, actor_kind=None, tenant_id=None,
+                           request_id=rid, object_type="path", object_id=path, status_code=401,
+                           detail={"reason": why[:200]})
+            return JSONResponse({"error": {"code": "unauthenticated", "message": "missing or invalid credentials"},
+                                 "detail": "missing or invalid API token"}, status_code=401,
+                                headers={"x-request-id": rid})
+        request.state.principal = p
+        request.state.request_id = rid
+        tok = CURRENT_TENANT.set(p.tenant_id)
+        try:
+            resp = await call_next(request)
+        finally:
+            CURRENT_TENANT.reset(tok)
+        if request.method not in ("GET", "HEAD", "OPTIONS") or resp.status_code in (401, 403) or \
+                getattr(request.state, "audit_read", None):
+            route = request.scope.get("route")
+            res = "allow" if resp.status_code < 400 else ("deny" if resp.status_code in (401, 403, 404) else "error")
+            auditlog.write(action=f"{request.method} {getattr(route, 'path', path)}"[:64], result=res, actor_id=p.id,
+                           actor_kind=p.kind, tenant_id=None if p.tenant_id == "*" else p.tenant_id, request_id=rid,
+                           object_type="path", object_id=path, status_code=resp.status_code,
+                           detail=getattr(request.state, "audit_read", None))
+        resp.headers["x-request-id"] = rid
+        return resp
+
     @app.middleware("http")
     async def body_limit(request: Request, call_next):
         # OTLP has its own (larger) limit; everything else is bounded by MAO_MAX_REQUEST_BYTES
         if request.method in ("POST", "PUT", "PATCH") and request.url.path != "/v1/traces":
             n = int(request.headers.get("content-length") or 0)
-            if n > ctx.settings.max_request_bytes:
+            if n > settings.max_request_bytes:
                 return JSONResponse({"error": {"code": "request_too_large",
-                                               "message": f"body {n} > {ctx.settings.max_request_bytes} bytes"}},
+                                               "message": f"body {n} > {settings.max_request_bytes} bytes"}},
                                     status_code=413)
         return await call_next(request)
 
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                        allow_methods=["*"], allow_headers=["*"])
 
+    # ------------------------------------------------------------- authorization helpers
+    def need(request: Request, perm: str) -> Principal:
+        p: Principal = request.state.principal
+        if not p.can(perm):
+            raise HTTPException(403, f"permission {perm} required")
+        return p
+
+    def scope_of(p: Principal) -> str | None:
+        """tenant filter for list/aggregate queries (None = all tenants: platform admin acting globally)."""
+        return None if p.tenant_id == "*" else p.tenant_id
+
+    def write_tenant(p: Principal) -> str:
+        return "default" if p.tenant_id == "*" else p.tenant_id
+
+    def own_trace(request: Request, trace_id: str, perm: str) -> dict[str, Any]:
+        p = need(request, perm)
+        t = ctx.store.get_trace(trace_id)
+        if not t or not p.owns(t.get("tenant_id")):
+            raise HTTPException(404, "trace not found")  # same answer for "absent" and "other tenant"
+        if p.tenant_id not in ("*", t.get("tenant_id")):
+            request.state.audit_read = {"cross_tenant": t.get("tenant_id")}
+        return t
+
+    def own_work(request: Request, item_id: str, perm: str) -> dict[str, Any]:
+        p = need(request, perm)
+        w = qs.get(item_id)
+        if not w or not p.owns(w["tenant_key"]):
+            raise HTTPException(404, "work item not found")
+        return w
+
     # ------------------------------------------------------------------ meta
     @app.get("/api/health")
     def health() -> dict[str, Any]:
-        return {"status": "ok", "traces": ctx.store.count_traces(), "db": ctx.store.engine.dialect.name,
-                "auth": bool(ctx.settings.api_token), "span_persistence_failures": len(ctx.tel.store_processor.failures)}
+        return {"status": "ok", "db": ctx.store.engine.dialect.name, "auth": auth_configured,
+                "span_persistence_failures": len(ctx.tel.store_processor.failures)}
 
     @app.get("/api/ready")
     def ready() -> JSONResponse:
@@ -286,21 +398,33 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
         ok = checks["db"] == "ok" and mig["at_head"] and not draining
         return JSONResponse({"ready": ok, "draining": draining, **checks}, status_code=200 if ok else 503)
 
+    @app.get("/api/whoami")
+    def whoami(request: Request) -> dict[str, Any]:
+        p: Principal = request.state.principal
+        return {"id": p.id, "kind": p.kind, "tenant_id": p.tenant_id, "roles": sorted(p.roles),
+                "permissions": sorted(p.permissions), "token_id": p.token_id,
+                "traces_in_scope": ctx.store.count_traces(scope_of(p))}
+
     @app.get("/api/meta")
-    def meta() -> dict[str, Any]:
-        s = ctx.settings
+    def meta(request: Request) -> dict[str, Any]:
+        need(request, "dataset:read")
+        s = settings
         return {
             "providers": {"mock": True, "deepseek": bool(s.deepseek_api_key), "ollama": True,
                           "openai_compatible": bool(s.openai_base_url and s.openai_model)},
             "default_provider": s.model_provider, "config_version": s.config_version,
             "fault_types": list(FAULT_TYPES), "attribution_methods": list(METHODS),
+            "attribution_status": "experimental (v1.2 algorithm gate FAIL; read-only candidates)",
+            "fault_injection_enabled": s.allow_fault_injection,
             "metric_rubrics": METRIC_RUBRICS,
             "datasets": {sp: datasets.dataset_version(sp) for sp in ("dev", "calibration", "test", "stress")},
             "gates_sha256": gates_hash(),
         }
 
     @app.get("/api/datasets/{split}/samples")
-    def samples(split: Literal["dev", "calibration", "test", "stress", "dev2", "cal2", "eval2"]) -> list[dict[str, Any]]:
+    def samples(request: Request, split: Literal["dev", "calibration", "test", "stress", "dev2", "cal2", "eval2"]
+                ) -> list[dict[str, Any]]:
+        need(request, "dataset:read")
         # inputs + expectations only; fault plans are never served
         if split.endswith("2"):
             from ..benchmark import datasets_v2
@@ -309,37 +433,42 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
 
     # ---------------------------------------------------------------- traces
     @app.get("/api/traces")
-    def list_traces(status: str | None = None, scenario_id: str | None = None, experiment_id: str | None = None,
-                    include_replays: bool = False, limit: int = 100, offset: int = 0) -> dict[str, Any]:
+    def list_traces(request: Request, status: str | None = None, scenario_id: str | None = None,
+                    experiment_id: str | None = None, include_replays: bool = False, limit: int = 100,
+                    offset: int = 0) -> dict[str, Any]:
+        p = need(request, "trace:read")
+        tenant = scope_of(p)
         rows = ctx.store.list_traces(status=status, scenario_id=scenario_id, experiment_id=experiment_id,
-                                     limit=min(limit, 500), offset=offset)
+                                     limit=min(max(limit, 1), 500), offset=max(offset, 0), tenant_id=tenant)
         if not include_replays:
             rows = [r for r in rows if not r["replay_of"]]
         keep = ("trace_id", "task_id", "scenario_id", "status", "outcome", "started_at", "duration_ms", "provider",
-                "model", "experiment_id", "replay_of", "replay_mode", "seed")
-        return {"total": ctx.store.count_traces(), "items": [{k: r[k] for k in keep} for r in rows]}
+                "model", "experiment_id", "replay_of", "replay_mode", "seed", "tenant_id", "project_id")
+        return {"total": ctx.store.count_traces(tenant), "items": [{k: r.get(k) for k in keep} for r in rows]}
 
     @app.get("/api/traces/{trace_id}")
-    def get_trace(trace_id: str) -> dict[str, Any]:
-        t = ctx.store.get_trace(trace_id)
-        if not t:
-            raise HTTPException(404, "trace not found")
+    def get_trace(request: Request, trace_id: str) -> dict[str, Any]:
+        t = own_trace(request, trace_id, "trace:read")
         return {"trace": t, "spans": ctx.store.get_spans(trace_id), "events": ctx.store.get_events(trace_id),
                 "messages": ctx.store.get_messages(trace_id), "checkpoints": ctx.store.get_checkpoints(trace_id),
                 "validation": validate_trace(ctx.store, trace_id)}
 
     @app.get("/api/traces/{trace_id}/topology")
-    def get_topology(trace_id: str) -> dict[str, Any]:
-        if not ctx.store.trace_exists(trace_id):
-            raise HTTPException(404, "trace not found")
+    def get_topology(request: Request, trace_id: str) -> dict[str, Any]:
+        own_trace(request, trace_id, "trace:read")
         return topology(ctx, trace_id)
 
     @app.get("/api/stats")
-    def stats(experiment_id: str | None = None, trace_id: str | None = None) -> dict[str, Any]:
-        per_agent = ctx.store.agent_stats(trace_id=trace_id, experiment_id=experiment_id)
-        durs = ctx.store.trace_durations(2000)
+    def stats(request: Request, experiment_id: str | None = None, trace_id: str | None = None) -> dict[str, Any]:
+        p = need(request, "trace:read")
+        if trace_id:
+            own_trace(request, trace_id, "trace:read")
+        tenant = scope_of(p)
+        per_agent = ctx.store.agent_stats(trace_id=trace_id, experiment_id=experiment_id, tenant_id=tenant)
+        durs = ctx.store.trace_durations(2000, tenant_id=tenant)
         if experiment_id:
-            ids = {t["trace_id"] for t in ctx.store.list_traces(experiment_id=experiment_id, limit=5000)}
+            ids = {t["trace_id"] for t in ctx.store.list_traces(experiment_id=experiment_id, limit=5000,
+                                                                tenant_id=tenant)}
             durs = [d for d in durs if d["trace_id"] in ids]
         statuses = Counter(d["status"] for d in durs)
         outcomes = Counter(d["outcome"] for d in durs)
@@ -354,17 +483,21 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
 
     # ------------------------------------------------------------------ runs
     @app.post("/api/runs")
-    async def create_run(body: RunIn) -> dict[str, Any]:
+    async def create_run(request: Request, body: RunIn) -> dict[str, Any]:
+        p = need(request, "trace:run")
         provider = _provider(ctx, body.provider)
         specs: list[FaultSpec] = []
-        attrs: dict[str, Any] = {"launched_via": "api"}
+        attrs: dict[str, Any] = {"launched_via": "api", "launched_by": p.id}
         scenario = body.scenario_id
+        wants_faults = bool(body.faults) or bool(body.sample_id and body.inject_sample_faults)
+        if wants_faults and not settings.allow_fault_injection:
+            raise HTTPException(403, "fault injection is disabled on this instance (isolated non-production only)")
         if body.sample_id:
             if not body.split:
                 raise HTTPException(400, "split required with sample_id")
             s = _sample(body.split, body.sample_id)
             # the scenario name reveals the fault type -> traces get an opaque label (label isolation)
-            request, scenario = s["request"], f"dataset:{body.split}"
+            request_text, scenario = s["request"], f"dataset:{body.split}"
             attrs.update({"sample_id": s["sample_id"], "split": body.split})
             if body.inject_sample_faults:
                 if body.split.endswith("2"):
@@ -374,17 +507,17 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
                     plan = datasets.load_fault_plans(body.split).get(s["sample_id"], [])
                 specs = [FaultSpec.from_dict(f) for f in plan]
         elif body.request:
-            request = body.request
+            request_text = body.request
         else:
             raise HTTPException(400, "request or sample_id required")
         for i, f in enumerate(body.faults):
             specs.append(FaultSpec.from_dict({**f.model_dump(), "fault_id": f"api-{i + 1}"}))
         inj = FaultInjector(specs, seed=body.seed, gt_store=ctx.gt_store) if specs else None
-        task = TaskInput(task_id=f"api-{new_id()[:8]}", scenario_id=scenario, request=request,
+        task = TaskInput(task_id=f"api-{new_id()[:8]}", scenario_id=scenario, request=request_text,
                          workflow=(s.get("workflow") if body.sample_id else body.workflow) or "travel")
         try:
             res = await run_task(ctx.tel, ctx.store, task, RunOptions(provider=provider, seed=body.seed, interceptor=inj,
-                                                                     attributes=attrs))
+                                                                     attributes=attrs, tenant_id=write_tenant(p)))
         except ProviderError as exc:
             raise HTTPException(502, str(exc)) from exc
         return {"trace_id": res.trace_id, "status": res.status, "outcome": res.result.outcome,
@@ -392,87 +525,108 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
 
     # ------------------------------------------------------------ evaluation
     @app.post("/api/traces/{trace_id}/evaluate")
-    async def evaluate(trace_id: str, body: EvalIn) -> dict[str, Any]:
-        t = ctx.store.get_trace(trace_id)
-        if not t:
-            raise HTTPException(404, "trace not found")
+    async def evaluate(request: Request, trace_id: str, body: EvalIn) -> dict[str, Any]:
+        t = own_trace(request, trace_id, "eval:run")
         judges = [PlanQualityJudge(_provider(ctx, body.judge_provider))] if body.judge else []
         res = await evaluate_trace(ctx.store, trace_id, _expected_for(t), judges=judges)
         return {**res, "summary": summarize(res["results"])}
 
     @app.get("/api/traces/{trace_id}/evaluations")
-    def evaluations(trace_id: str) -> dict[str, Any]:
+    def evaluations(request: Request, trace_id: str) -> dict[str, Any]:
+        own_trace(request, trace_id, "trace:read")
         run = ctx.store.latest_evaluation_run(trace_id)
         rows = ctx.store.get_evaluations(trace_id, run) if run else []
         return {"evaluation_run_id": run, "results": rows, "annotations": ctx.store.get_annotations(trace_id)}
 
     @app.post("/api/traces/{trace_id}/annotations")
-    def annotate(trace_id: str, body: AnnotationIn) -> dict[str, Any]:
-        if not ctx.store.trace_exists(trace_id):
-            raise HTTPException(404, "trace not found")
-        aid = ctx.store.insert_annotation({"trace_id": trace_id, **body.model_dump(), "created_at": utc_now_iso()})
+    def annotate(request: Request, trace_id: str, body: AnnotationIn) -> dict[str, Any]:
+        own_trace(request, trace_id, "eval:annotate")
+        p: Principal = request.state.principal
+        row = body.model_dump()
+        if p.kind in ("user", "service_account"):
+            row["annotator"] = p.id  # the annotator identity is the authenticated principal, not client input
+        aid = ctx.store.insert_annotation({"trace_id": trace_id, **row, "created_at": utc_now_iso()})
         return {"id": aid}
 
     @app.get("/api/calibration/{metric}")
-    def calibration(metric: str) -> dict[str, Any]:
+    def calibration(request: Request, metric: str) -> dict[str, Any]:
+        # aggregates annotations of every tenant -> platform scope only (tenant-scoped calibration: not yet)
+        need(request, "tenant:manage")
         return agreement_report(ctx.store, metric)
 
     # ----------------------------------------------------------- attribution
     @app.post("/api/traces/{trace_id}/attribute")
-    def run_attribution(trace_id: str, body: AttributeIn) -> dict[str, Any]:
-        if not ctx.store.trace_exists(trace_id):
-            raise HTTPException(404, "trace not found")
-        return attribute(ctx.store, trace_id, body.method).as_dict()
+    def run_attribution(request: Request, trace_id: str, body: AttributeIn) -> dict[str, Any]:
+        own_trace(request, trace_id, "attribution:run")
+        out = attribute(ctx.store, trace_id, body.method).as_dict()
+        return {**out, "experimental": True,
+                "note": "read-only candidates; the v1.2 independent algorithm gate failed -- no automatic action"}
 
     @app.get("/api/traces/{trace_id}/attributions")
-    def attributions(trace_id: str) -> list[dict[str, Any]]:
+    def attributions(request: Request, trace_id: str) -> list[dict[str, Any]]:
+        own_trace(request, trace_id, "trace:read")
         return ctx.store.get_attributions(trace_id)
 
     @app.get("/api/traces/{trace_id}/ground-truth")
-    def ground_truth(trace_id: str) -> dict[str, Any]:
-        # For human inspection only; disabled by default (R-001: would break blind annotation). Attribution
-        # methods never call this.
-        if not ctx.settings.expose_ground_truth:
+    def ground_truth(request: Request, trace_id: str) -> dict[str, Any]:
+        own_trace(request, trace_id, "groundtruth:read")
+        if not settings.expose_ground_truth:
             raise HTTPException(403, "ground truth is not exposed (set MAO_EXPOSE_GROUND_TRUTH=1 on an isolated "
                                      "evaluation instance; never while blind annotation is running)")
+        request.state.audit_read = {"ground_truth": trace_id}
         return {"trace_id": trace_id, "faults": ctx.gt_store.get(trace_id),
                 "note": "injected-fault labels from the isolated ground-truth store"}
 
     # ------------------------------------------------------- blind annotation (v1.2)
-    blind = BlindAnnotationStore(ctx.store)
+    def annotator_of(request: Request, given: str | None) -> str:
+        p: Principal = request.state.principal
+        if p.kind in ("user", "service_account"):
+            return p.id
+        if not given:
+            raise HTTPException(422, "annotator required")
+        return given
+
+    def own_item(request: Request, item_id: str, perm: str) -> dict[str, Any]:
+        p = need(request, perm)
+        item = blind.get_item(item_id)
+        if not item or not p.owns(item.get("tenant_id")):
+            raise HTTPException(404, "item not found")
+        return item
 
     @app.post("/api/annotation/batches")
-    def create_batch(body: BatchIn) -> dict[str, Any]:
-        missing = [t for t in body.trace_ids if not ctx.store.trace_exists(t)]
-        if missing:
-            raise HTTPException(404, f"unknown traces: {missing[:3]}")
+    def create_batch(request: Request, body: BatchIn) -> dict[str, Any]:
+        p = need(request, "annotation:manage")
+        for t in body.trace_ids:
+            tr = ctx.store.get_trace(t)
+            if not tr or not p.owns(tr.get("tenant_id")):
+                raise HTTPException(404, "unknown traces in batch")
         ref = None
         if body.reference_split:
             from ..benchmark.v3 import generator as g3
             ref = str(g3.split_dir(body.reference_split) / "references.jsonl")
-        items = blind.create_items(body.batch_id, list(dict.fromkeys(body.trace_ids)), ref)
+        items = blind.create_items(body.batch_id, list(dict.fromkeys(body.trace_ids)), ref, tenant_id=write_tenant(p))
         return {"batch_id": body.batch_id, "n_items": len(items)}
 
     @app.get("/api/annotation/queue")
-    def annotation_queue(annotator: str, batch_id: str | None = None) -> dict[str, Any]:
-        # only the caller's own pending items; never other annotators' labels
-        return {"annotator": annotator, "pending": blind.pending(annotator, batch_id)}
+    def annotation_queue(request: Request, annotator: str | None = None, batch_id: str | None = None
+                         ) -> dict[str, Any]:
+        p = need(request, "annotation:label")
+        who = annotator_of(request, annotator)
+        # only the caller's own pending items of its tenant; never other annotators' labels
+        return {"annotator": who, "pending": blind.pending(who, batch_id, tenant_id=scope_of(p))}
 
     @app.get("/api/annotation/items/{item_id}")
-    def annotation_item(item_id: str) -> dict[str, Any]:
-        item = blind.get_item(item_id)
-        if not item:
-            raise HTTPException(404, "item not found")
-        return blind_view(ctx.store, item)
+    def annotation_item(request: Request, item_id: str) -> dict[str, Any]:
+        return blind_view(ctx.store, own_item(request, item_id, "annotation:label"))
 
     @app.post("/api/annotation/items/{item_id}/labels")
-    def annotation_label(item_id: str, body: BlindLabelIn) -> dict[str, Any]:
-        item = blind.get_item(item_id)
-        if not item:
-            raise HTTPException(404, "item not found")
+    def annotation_label(request: Request, item_id: str, body: BlindLabelIn) -> dict[str, Any]:
+        item = own_item(request, item_id, "annotation:label")
         span_ids = {s["span_id"] for s in ctx.store.get_spans(item["trace_id"])}
+        row = body.model_dump()
+        row["annotator"] = annotator_of(request, body.annotator)
         try:
-            row = validate_label(body.model_dump(), span_ids)
+            row = validate_label(row, span_ids)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         try:
@@ -482,21 +636,20 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
         return {"id": lid}
 
     @app.get("/api/annotation/agreement")
-    def annotation_agreement(batch_id: str | None = None) -> dict[str, Any]:
-        return agreement(blind.labels(batch_id))
+    def annotation_agreement(request: Request, batch_id: str | None = None) -> dict[str, Any]:
+        p = need(request, "annotation:manage")
+        return agreement(blind.labels(batch_id, tenant_id=scope_of(p)))
 
     # ---------------------------------------------------------------- replay
     @app.get("/api/traces/{trace_id}/replay/events")
-    def replay_events(trace_id: str) -> dict[str, Any]:
-        try:
-            return replay.event_replay(ctx.store, trace_id)
-        except KeyError as exc:
-            raise HTTPException(404, "trace not found") from exc
+    def replay_events(request: Request, trace_id: str) -> dict[str, Any]:
+        own_trace(request, trace_id, "replay:sandbox")
+        return replay.event_replay(ctx.store, trace_id)
 
     @app.post("/api/traces/{trace_id}/replay")
-    async def do_replay(trace_id: str, body: ReplayIn) -> dict[str, Any]:
-        if not ctx.store.trace_exists(trace_id):
-            raise HTTPException(404, "trace not found")
+    async def do_replay(request: Request, trace_id: str, body: ReplayIn) -> dict[str, Any]:
+        # recorded replay makes no live call and no side effect; re-execution is a privileged action
+        own_trace(request, trace_id, "replay:sandbox" if body.mode == "recorded" else "replay:reexecute")
         try:
             if body.mode == "recorded":
                 return await replay.recorded_replay(ctx.tel, ctx.store, trace_id)
@@ -505,64 +658,83 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
             raise HTTPException(400, str(exc)) from exc
 
     @app.post("/api/traces/{trace_id}/counterfactual")
-    async def do_counterfactual(trace_id: str, body: CounterfactualIn) -> dict[str, Any]:
+    async def do_counterfactual(request: Request, trace_id: str, body: CounterfactualIn) -> dict[str, Any]:
+        own_trace(request, trace_id, "replay:reexecute")
         try:
             return await replay.counterfactual(ctx.tel, ctx.store, trace_id, body.span_id, _provider(ctx, body.provider))
         except KeyError as exc:
             raise HTTPException(404, "span not found") from exc
 
     @app.get("/api/traces/{trace_id}/replays")
-    def replays(trace_id: str) -> list[dict[str, Any]]:
+    def replays(request: Request, trace_id: str) -> list[dict[str, Any]]:
+        own_trace(request, trace_id, "trace:read")
         return ctx.store.get_replays(trace_id)
 
     # ------------------------------------------------------------- benchmark
+    def _job_view(w: dict[str, Any], job_id: str | None = None) -> dict[str, Any]:
+        legacy = {"succeeded": "done", "dead_letter": "failed", "timed_out": "failed"}.get(w["status"], w["status"])
+        return {"id": job_id or w["id"], "work_item_id": w["id"], "kind": w["kind"], "params": w["payload"],
+                "status": legacy, "queue_status": w["status"], "attempts": w["attempts"], "result": w["result"],
+                "error": w["error"], "created_at": w["created_at"], "updated_at": w["updated_at"]}
+
     @app.get("/api/benchmarks")
-    def benchmarks() -> dict[str, Any]:
-        jobs = [{"id": w["id"], "kind": w["kind"], "status": w["status"], "params": w["payload"], "error": w["error"],
-                 "result": w["result"], "created_at": w["created_at"], "updated_at": w["updated_at"]}
-                for w in qs.list(limit=50) if w["kind"] == "benchmark"]
-        return {"runs": ctx.store.list_benchmark_runs(), "jobs": jobs + ctx.store.list_jobs()}
+    def benchmarks(request: Request) -> dict[str, Any]:
+        p = need(request, "benchmark:read")
+        tenant = scope_of(p)
+        jobs = [_job_view(w) for w in qs.list(tenant_key=tenant, limit=50) if w["kind"] == "benchmark"]
+        legacy = ctx.store.list_jobs() if p.is_platform_admin else []
+        return {"runs": ctx.store.list_benchmark_runs(tenant), "jobs": jobs + legacy}
 
     @app.get("/api/benchmarks/{run_id}")
-    def benchmark(run_id: str) -> dict[str, Any]:
+    def benchmark(request: Request, run_id: str) -> dict[str, Any]:
+        p = need(request, "benchmark:read")
         r = ctx.store.get_benchmark_run(run_id)
-        if not r:
+        if not r or not p.owns(r.get("tenant_id")):
             raise HTTPException(404, "benchmark run not found")
         return r
 
     @app.post("/api/benchmarks")
-    async def start_benchmark(body: BenchmarkIn) -> dict[str, Any]:
+    async def start_benchmark(request: Request, body: BenchmarkIn) -> dict[str, Any]:
+        p = need(request, "benchmark:run")
+        if not settings.allow_fault_injection:
+            raise HTTPException(403, "benchmarks inject faults: disabled on this instance (isolated non-production only)")
         _provider(ctx, body.provider)  # validate early
-        item = qs.enqueue("benchmark", body.model_dump(), max_attempts=1, actor="api")
+        item = qs.enqueue("benchmark", body.model_dump(), tenant_key=write_tenant(p), max_attempts=1, actor=p.id)
         return {"job_id": item["id"], "status": item["status"]}
 
     @app.get("/api/jobs/{job_id}")
-    def get_job(job_id: str) -> dict[str, Any]:
+    def get_job(request: Request, job_id: str) -> dict[str, Any]:
+        p = need(request, "queue:read")
         w = qs.get(job_id)
-        legacy_row = None if w else ctx.store.get_job(job_id)
-        if legacy_row and legacy_row["status"] == "migrated":  # v1.1 job moved into the durable queue
-            w = qs._by_key(f"legacy-job:{job_id}")
-        if w:
-            legacy = {"succeeded": "done", "dead_letter": "failed", "timed_out": "failed"}.get(w["status"], w["status"])
-            return {"id": job_id, "work_item_id": w["id"], "kind": w["kind"], "params": w["payload"], "status": legacy,
-                    "queue_status": w["status"], "attempts": w["attempts"], "result": w["result"],
-                    "error": w["error"], "created_at": w["created_at"], "updated_at": w["updated_at"]}
-        j = ctx.store.get_job(job_id)
-        if not j:
+        if w is None:
+            legacy_row = ctx.store.get_job(job_id)
+            if legacy_row and legacy_row["status"] == "migrated":  # v1.1 job moved into the durable queue
+                w = qs.by_key("default", f"legacy-job:{job_id}")
+            elif legacy_row and p.is_platform_admin:
+                return legacy_row
+        if not w or not p.owns(w["tenant_key"]):
             raise HTTPException(404, "job not found")
-        return j
+        return _job_view(w, job_id)
 
     # ------------------------------------------------------------ durable queue (v1.3)
     def _qerr(exc: QueueError, status: int) -> JSONResponse:
         return JSONResponse({"error": {"code": exc.code, "message": str(exc)}}, status_code=status)
 
     @app.post("/api/v2/work")
-    def enqueue_work(body: WorkIn):
+    def enqueue_work(request: Request, body: WorkIn):
         if body.kind not in ("run_task", "benchmark"):
-            return JSONResponse({"error": {"code": "unknown_kind", "message": body.kind}}, status_code=422)
+            return JSONResponse({"error": {"code": "unknown_kind", "message": body.kind[:64]}}, status_code=422)
+        p = need(request, "trace:run" if body.kind == "run_task" else "benchmark:run")
+        payload = dict(body.payload)
+        if payload.get("project_id"):
+            prj = identity.project(str(payload["project_id"]))
+            if not prj or prj["tenant_id"] != write_tenant(p):
+                return JSONResponse({"error": {"code": "unknown_project", "message": "project not in tenant"}},
+                                    status_code=422)
         try:
-            item = qs.enqueue(body.kind, body.payload, priority=body.priority, max_attempts=body.max_attempts,
-                              idempotency_key=body.idempotency_key, deadline_s=body.deadline_s, actor="api")
+            item = qs.enqueue(body.kind, payload, tenant_key=write_tenant(p), priority=body.priority,
+                              max_attempts=body.max_attempts, idempotency_key=body.idempotency_key,
+                              deadline_s=body.deadline_s, actor=p.id)
         except IdempotencyMismatch as exc:
             return _qerr(exc, 409)
         except QueueFull as exc:
@@ -570,55 +742,73 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
         return {"id": item["id"], "status": item["status"], "deduplicated": item["deduplicated"]}
 
     @app.get("/api/v2/work")
-    def list_work(status: str | None = None, limit: int = 50, after: str | None = None) -> dict[str, Any]:
+    def list_work(request: Request, status: str | None = None, limit: int = 50, after: str | None = None
+                  ) -> dict[str, Any]:
+        p = need(request, "queue:read")
         cur = None
         if after:
             ns, _, iid = after.partition(":")
-            cur = (int(ns), iid)
-        rows = qs.list(status=status, limit=limit, after=cur)
+            try:
+                cur = (int(ns), iid)
+            except ValueError as exc:
+                raise HTTPException(422, "invalid cursor") from exc
+        tenant = scope_of(p)
+        rows = qs.list(tenant_key=tenant, status=status, limit=limit, after=cur)
         nxt = f"{rows[-1]['created_ns']}:{rows[-1]['id']}" if rows and len(rows) == min(max(limit, 1), 500) else None
-        return {"items": rows, "next": nxt, "depth": qs.depth()}
+        return {"items": rows, "next": nxt, "depth": qs.depth(tenant)}
 
     @app.get("/api/v2/work/{item_id}")
-    def get_work(item_id: str):
-        w = qs.get(item_id)
-        if not w:
-            return JSONResponse({"error": {"code": "not_found", "message": item_id}}, status_code=404)
+    def get_work(request: Request, item_id: str):
+        w = own_work(request, item_id, "queue:read")
         return {**w, "events": qs.events(item_id)}
 
     @app.post("/api/v2/work/{item_id}/cancel")
-    def cancel_work(item_id: str):
+    def cancel_work(request: Request, item_id: str):
+        p: Principal = request.state.principal
+        own_work(request, item_id, "queue:manage")
         try:
-            return {"id": item_id, "result": qs.cancel(item_id, actor="api")}
+            return {"id": item_id, "result": qs.cancel(item_id, actor=p.id)}
         except QueueError as exc:
             return _qerr(exc, 409 if isinstance(exc, InvalidTransition) else 404)
 
     @app.post("/api/v2/work/{item_id}/requeue")
-    def requeue_work(item_id: str, body: RequeueIn):
+    def requeue_work(request: Request, item_id: str, body: RequeueIn):
+        p: Principal = request.state.principal
+        own_work(request, item_id, "queue:manage")
         try:
-            qs.requeue_dead_letter(item_id, actor=body.actor, reason=body.reason)
+            qs.requeue_dead_letter(item_id, actor=f"{p.id} ({body.actor})", reason=body.reason)
         except QueueError as exc:
             return _qerr(exc, 409)
         return {"id": item_id, "status": "queued"}
 
     @app.post("/api/admin/retention")
-    def retention(older_than_days: float, mode: Literal["payloads", "delete"] = "payloads") -> dict[str, Any]:
-        return ctx.store.apply_retention(older_than_days, mode)
+    def retention(request: Request, older_than_days: float, mode: Literal["payloads", "delete"] = "payloads"
+                  ) -> dict[str, Any]:
+        p = need(request, "retention:manage")
+        if older_than_days < 0:
+            raise HTTPException(422, "older_than_days must be >= 0")
+        return ctx.store.apply_retention(older_than_days, mode, tenant_id=scope_of(p))
 
     @app.get("/api/gate")
-    def gate(baseline: str, candidate: str) -> dict[str, Any]:
+    def gate(request: Request, baseline: str, candidate: str) -> dict[str, Any]:
+        p = need(request, "benchmark:read")
         b, c = ctx.store.get_benchmark_run(baseline), ctx.store.get_benchmark_run(candidate)
-        if not b or not c:
+        if not b or not c or not p.owns(b.get("tenant_id")) or not p.owns(c.get("tenant_id")):
             raise HTTPException(404, "benchmark run not found")
         return compare_runs(b, c, load_gates())
 
     @app.get("/api/audit")
-    def audit() -> dict[str, Any]:
+    def audit(request: Request) -> dict[str, Any]:
+        need(request, "leakage_audit:read")
         return run_audit()
+
+    # ---------------------------------------------------- identity & governance (v1.4)
+    install_security_routes(app, ctx, identity, auditlog, need, scope_of)
 
     # ------------------------------------------------------------------ OTLP
     @app.post("/v1/traces")
     async def otlp(request: Request) -> Response:
+        p = need(request, "ingest:otlp")
         ctype = request.headers.get("content-type", "")
         if "protobuf" not in ctype:
             raise HTTPException(415, "only application/x-protobuf is supported")
@@ -627,12 +817,18 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
         body = await request.body()
         if len(body) > OTLP_MAX_BYTES:
             raise HTTPException(413, "OTLP payload too large")
+        project = request.headers.get("x-mao-project") or None
+        if project:
+            prj = identity.project(project)
+            if not prj or prj["tenant_id"] != write_tenant(p):
+                raise HTTPException(422, "unknown project for this tenant")
         try:
-            res = ingest_otlp(ctx.store, body)
+            res = ingest_otlp(ctx.store, body, tenant_id=write_tenant(p), project_id=project)
         except Exception as exc:  # malformed payload
-            raise HTTPException(400, f"invalid OTLP payload: {exc}") from exc
-        return Response(content=b"", media_type="application/x-protobuf", headers={"x-mao-ingested": str(res["inserted"]),
-                                                                                    "x-mao-duplicates": str(res["duplicates"])})
+            raise HTTPException(400, "invalid OTLP payload") from exc
+        return Response(content=b"", media_type="application/x-protobuf",
+                        headers={"x-mao-ingested": str(res["inserted"]), "x-mao-duplicates": str(res["duplicates"]),
+                                 "x-mao-rejected": str(res["rejected"])})
 
     # -------------------------------------------------------------- frontend
     dist = PROJECT_ROOT / "frontend" / "dist"

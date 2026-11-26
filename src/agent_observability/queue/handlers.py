@@ -49,7 +49,9 @@ def make_handlers(ctx: AppContext) -> dict[str, Any]:
                          request=p["request"], workflow=p.get("workflow", "travel"))
         res = await run_task(ctx.tel, ctx.store, task, RunOptions(provider=BudgetedProvider(provider, ctl),
                                                                  seed=p.get("seed", 1),
-                                                                 attributes={"work_item_id": item.id}))
+                                                                 attributes={"work_item_id": item.id},
+                                                                 tenant_id=item.tenant_key,
+                                                                 project_id=p.get("project_id")))
         if res.result.reason and "BudgetExceeded" in res.result.reason:
             raise PermanentError(f"budget exhausted inside the run: {res.result.reason}")
         return {"trace_id": res.trace_id, "status": res.status, "outcome": res.result.outcome, "usage": ctl.used}
@@ -71,6 +73,7 @@ def make_handlers(ctx: AppContext) -> dict[str, Any]:
                                       seeds=p["seeds"], name=p.get("name") or f"ui-{p['split']}-{provider.name}",
                                       with_counterfactual=p.get("counterfactual", False), limit=p.get("limit"),
                                       gates_hash=gates_hash())
+        ctx.store.set_benchmark_tenant(row["id"], item.tenant_key)
         return {"run_id": row["id"]}
 
     handlers: dict[str, Any] = {"run_task": h_run_task, "benchmark": h_benchmark}

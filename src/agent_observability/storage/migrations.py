@@ -47,10 +47,59 @@ def m3_work_queue(conn: Connection) -> None:
     _add_column(conn, "checkpoints", "schema_version", "INTEGER")
 
 
+def m4_identity_tenancy(conn: Connection) -> None:
+    s.metadata.create_all(conn, tables=[s.tenants, s.projects, s.principals, s.role_bindings, s.api_tokens,
+                                        s.audit_log])
+    for table in ("traces", "benchmark_runs", "annotation_items"):
+        _add_column(conn, table, "tenant_id", "VARCHAR(64) NOT NULL DEFAULT 'default'")
+    _add_column(conn, "traces", "project_id", "VARCHAR(64)")
+    have = {r for (r,) in conn.execute(text("SELECT id FROM tenants"))}
+    if "default" not in have:  # pre-v1.4 data belongs to the "default" tenant
+        conn.execute(text("INSERT INTO tenants (id, name, status, created_at) VALUES ('default', 'default', 'active', :t)"),
+                     {"t": utc_now_iso()})
+
+
+def m5_postgres_rls(conn: Connection) -> None:
+    """Defence in depth (PostgreSQL only): row-level security keyed by the transaction-local setting
+    ``mao.tenant_id`` (set per request/work item, see security/context.py). '*' = platform/internal context.
+    The audit log gets INSERT and SELECT policies only, so the application role cannot UPDATE/DELETE audit rows
+    through normal statements (the table owner can still ALTER the table: this is not tamper-proof storage)."""
+    if conn.dialect.name != "postgresql":
+        return
+    cond = "(current_setting('mao.tenant_id', true) = '*' OR tenant_id = current_setting('mao.tenant_id', true))"
+    for table, col in (("traces", "tenant_id"), ("benchmark_runs", "tenant_id"), ("annotation_items", "tenant_id"),
+                       ("work_items", "tenant_key")):
+        c = cond.replace("tenant_id =", f"{col} =")
+        conn.execute(text(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY"))
+        conn.execute(text(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY"))
+        conn.execute(text(f"DROP POLICY IF EXISTS mao_tenant ON {table}"))
+        conn.execute(text(f"CREATE POLICY mao_tenant ON {table} USING {c} WITH CHECK {c}"))
+    child = ("(current_setting('mao.tenant_id', true) = '*' OR "
+             "EXISTS (SELECT 1 FROM traces t WHERE t.trace_id = {tbl}.trace_id))")
+    for table in ("spans", "events", "messages", "checkpoints", "evaluations", "annotations", "attributions"):
+        c = child.format(tbl=table)
+        conn.execute(text(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY"))
+        conn.execute(text(f"ALTER TABLE {table} FORCE ROW LEVEL SECURITY"))
+        conn.execute(text(f"DROP POLICY IF EXISTS mao_tenant ON {table}"))
+        conn.execute(text(f"CREATE POLICY mao_tenant ON {table} USING {c} WITH CHECK {c}"))
+    conn.execute(text("ALTER TABLE audit_log ENABLE ROW LEVEL SECURITY"))
+    conn.execute(text("ALTER TABLE audit_log FORCE ROW LEVEL SECURITY"))
+    for name in ("mao_audit_insert", "mao_audit_select"):
+        conn.execute(text(f"DROP POLICY IF EXISTS {name} ON audit_log"))
+    conn.execute(text("CREATE POLICY mao_audit_insert ON audit_log FOR INSERT WITH CHECK (true)"))
+    conn.execute(text(f"CREATE POLICY mao_audit_select ON audit_log FOR SELECT USING {cond}"))
+    has_app_role = conn.execute(text("SELECT 1 FROM pg_roles WHERE rolname = 'mao_app'")).first() is not None
+    if has_app_role:  # the application role may append and read audit rows, never change them
+        conn.execute(text("GRANT SELECT, INSERT ON audit_log TO mao_app"))
+        conn.execute(text("REVOKE UPDATE, DELETE, TRUNCATE ON audit_log FROM mao_app"))
+
+
 MIGRATIONS: list[tuple[int, str, Callable[[Connection], None]]] = [
     (1, "baseline_v1_1", m1_baseline),
     (2, "blind_annotation_v1_2", m2_blind_annotation),
     (3, "work_queue_v1_3", m3_work_queue),
+    (4, "identity_tenancy_v1_4", m4_identity_tenancy),
+    (5, "postgres_rls_v1_4", m5_postgres_rls),
 ]
 HEAD = MIGRATIONS[-1][0]
 

@@ -52,8 +52,11 @@ traces = _Table(
     Column("output", JSON),
     Column("error", Text),
     Column("attributes", JSON),
+    Column("tenant_id", String(64), nullable=False, server_default="default"),  # v1.4
+    Column("project_id", String(64)),  # v1.4
 )
 Index("ix_traces_start", traces.c.start_ns)
+Index("ix_traces_tenant_start", traces.c.tenant_id, traces.c.start_ns)
 Index("ix_traces_experiment", traces.c.experiment_id)
 
 spans = _Table(
@@ -229,6 +232,7 @@ benchmark_runs = _Table(
     Column("summary", JSON),
     Column("samples", JSON),
     Column("created_at", String(40), nullable=False),
+    Column("tenant_id", String(64), nullable=False, server_default="default"),  # v1.4
 )
 
 # --------------------------------------------------------------------------------------
@@ -265,6 +269,7 @@ annotation_items = _Table(
     Column("batch_id", String(64), nullable=False),
     Column("reference_path", String(512)),  # FactProvider snapshot shown to annotators (optional)
     Column("created_at", String(40), nullable=False),
+    Column("tenant_id", String(64), nullable=False, server_default="default"),  # v1.4
 )
 Index("ix_annotation_items_batch", annotation_items.c.batch_id)
 
@@ -340,3 +345,86 @@ schema_migrations = _Table(
     Column("checksum", String(64), nullable=False),
     Column("applied_at", String(40), nullable=False),
 )
+
+# --------------------------------------------------------------------------------------
+# v1.4 identity, tenancy and audit (docs/v1.4/permission_matrix.md)
+# --------------------------------------------------------------------------------------
+tenants = _Table(
+    "tenants",
+    metadata,
+    Column("id", String(64), primary_key=True),
+    Column("name", String(128), nullable=False, unique=True),
+    Column("status", String(16), nullable=False, server_default="active"),  # active | disabled
+    Column("created_at", String(40), nullable=False),
+)
+
+projects = _Table(
+    "projects",
+    metadata,
+    Column("id", String(64), primary_key=True),
+    Column("tenant_id", String(64), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False),
+    Column("name", String(128), nullable=False),
+    Column("environment", String(32), nullable=False, server_default="default"),
+    Column("created_at", String(40), nullable=False),
+    UniqueConstraint("tenant_id", "name", "environment", name="uq_project_name"),
+)
+
+principals = _Table(
+    "principals",
+    metadata,
+    Column("id", String(64), primary_key=True),
+    Column("kind", String(16), nullable=False),  # user | service_account
+    Column("home_tenant_id", String(64), ForeignKey("tenants.id", ondelete="CASCADE")),  # service accounts
+    Column("display_name", String(128), nullable=False),
+    Column("issuer", String(256)),  # OIDC issuer (users)
+    Column("subject", String(256)),  # OIDC sub
+    Column("disabled", Boolean, nullable=False, server_default="0"),
+    Column("created_at", String(40), nullable=False),
+    UniqueConstraint("issuer", "subject", name="uq_principal_oidc"),
+)
+
+role_bindings = _Table(
+    "role_bindings",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("principal_id", String(64), ForeignKey("principals.id", ondelete="CASCADE"), nullable=False),
+    Column("tenant_id", String(64), nullable=False),  # "*" only for platform_admin
+    Column("role", String(32), nullable=False),
+    Column("created_by", String(64)),
+    Column("created_at", String(40), nullable=False),
+    UniqueConstraint("principal_id", "tenant_id", "role", name="uq_role_binding"),
+)
+
+api_tokens = _Table(
+    "api_tokens",
+    metadata,
+    Column("id", String(32), primary_key=True),  # public part of the token (mao_<id>_<secret>)
+    Column("principal_id", String(64), ForeignKey("principals.id", ondelete="CASCADE"), nullable=False),
+    Column("tenant_id", String(64), nullable=False),
+    Column("secret_hash", String(64), nullable=False),  # sha256 of the 256-bit secret; plaintext never stored
+    Column("scopes", JSON),  # permission subset; NULL = all permissions of the principal's role(s)
+    Column("expires_ns", BigInteger),
+    Column("revoked_at", String(40)),
+    Column("last_used_at", String(40)),
+    Column("rotated_from", String(32)),
+    Column("created_by", String(64)),
+    Column("created_at", String(40), nullable=False),
+)
+
+audit_log = _Table(
+    "audit_log",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("at", String(40), nullable=False),
+    Column("request_id", String(64)),
+    Column("actor_id", String(64)),
+    Column("actor_kind", String(24)),
+    Column("tenant_id", String(64)),
+    Column("action", String(64), nullable=False),
+    Column("object_type", String(32)),
+    Column("object_id", String(128)),
+    Column("result", String(16), nullable=False),  # allow | deny | error
+    Column("status_code", Integer),
+    Column("detail", JSON),
+)
+Index("ix_audit_tenant_at", audit_log.c.tenant_id, audit_log.c.id)
