@@ -6,7 +6,7 @@ from typing import Any
 
 import httpx
 
-from .base import ModelResponse, ProviderError
+from .base import ModelResponse, ProviderError, classify_http_error
 
 
 class OllamaProvider:
@@ -47,7 +47,7 @@ class OllamaProvider:
                 r.raise_for_status()
                 data = r.json()
         except httpx.HTTPError as exc:
-            raise ProviderError(f"ollama request failed: {exc}") from exc
+            raise classify_http_error(exc, "ollama") from exc
         version = await self.model_version()
         return ModelResponse(
             text=data.get("message", {}).get("content", ""),
@@ -90,8 +90,8 @@ class OpenAICompatibleProvider:
                 r = await c.post(f"{self.base_url}/chat/completions", json=body, headers=headers)
                 r.raise_for_status()
                 data = r.json()
-        except httpx.HTTPError as exc:
-            raise ProviderError(f"openai-compatible request failed: {exc}") from exc
+        except httpx.HTTPError as exc:  # message never includes the API key (headers are not echoed)
+            raise classify_http_error(exc, "openai-compatible") from exc
         usage = data.get("usage") or {}
         tin, tout = usage.get("prompt_tokens"), usage.get("completion_tokens")
         cost = None

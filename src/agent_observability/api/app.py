@@ -37,6 +37,7 @@ from ..security.audit import AuditLog
 from ..security.context import CURRENT_TENANT
 from ..security.identity import TOKEN_PREFIX, IdentityStore
 from ..security.oidc import OIDCConfig, OIDCError, OIDCVerifier, looks_like_jwt
+from ..security.ratelimit import TokenBucket
 from ..security.rbac import Principal
 from ..storage import migrations
 from ..storage.store import BlindAnnotationStore
@@ -219,6 +220,7 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
     if verifier is None and settings.auth_mode == "oidc":
         verifier = OIDCVerifier(OIDCConfig(settings.oidc_issuer, settings.oidc_audience, settings.oidc_jwks_url))
     auth_configured = bool(settings.api_token) or settings.auth_mode in ("token", "oidc")
+    otlp_limiter = TokenBucket(settings.otlp_rate_per_s, settings.otlp_burst)
 
     def migrate_legacy_jobs() -> list[str]:
         """v1.1 jobs left queued/running are moved into the durable queue (idempotent by legacy id)."""
@@ -809,14 +811,31 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
     @app.post("/v1/traces")
     async def otlp(request: Request) -> Response:
         p = need(request, "ingest:otlp")
+        wait = otlp_limiter.take(p.token_id or p.id)
+        if wait:
+            return JSONResponse({"error": {"code": "rate_limited", "message": "OTLP rate limit exceeded"}},
+                                status_code=429, headers={"Retry-After": str(max(1, int(wait + 0.999)))})
         ctype = request.headers.get("content-type", "")
-        if "protobuf" not in ctype:
+        if "protobuf" not in ctype:  # OTLP/HTTP JSON encoding is not supported (declared)
             raise HTTPException(415, "only application/x-protobuf is supported")
         if int(request.headers.get("content-length") or 0) > OTLP_MAX_BYTES:
             raise HTTPException(413, "OTLP payload too large")
         body = await request.body()
         if len(body) > OTLP_MAX_BYTES:
             raise HTTPException(413, "OTLP payload too large")
+        enc = (request.headers.get("content-encoding") or "identity").lower()
+        if enc == "gzip":
+            import zlib
+
+            d = zlib.decompressobj(16 + zlib.MAX_WBITS)
+            try:
+                body = d.decompress(body, OTLP_MAX_BYTES + 1)  # bounded: no decompression bomb
+            except zlib.error as exc:
+                raise HTTPException(400, "invalid gzip body") from exc
+            if len(body) > OTLP_MAX_BYTES or d.unconsumed_tail:
+                raise HTTPException(413, "OTLP payload too large after decompression")
+        elif enc != "identity":
+            raise HTTPException(415, f"unsupported content-encoding {enc[:20]}")
         project = request.headers.get("x-mao-project") or None
         if project:
             prj = identity.project(project)

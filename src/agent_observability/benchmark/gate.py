@@ -44,6 +44,21 @@ def _value(record: dict[str, Any], metric: str) -> float | None:
     return 1.0 if verdict == "pass" else 0.0
 
 
+NOT_DECISIVE = {"not_applicable", None}  # metric does not apply to the task -> excluded from the denominator
+
+
+def _undecided(record: dict[str, Any], metric: str) -> bool:
+    """True when the metric APPLIES to the task but has no pass/fail value (inconclusive, parse failure, missing
+    while other metrics exist). Not-applicable values (e.g. attribution on clean tasks) are not undecided."""
+    if metric.startswith("attribution."):
+        _, method, _fld = metric.split(".")
+        s = record["attribution"].get(method)
+        return s is None and any(v and v.get("has_fault") for v in record["attribution"].values())
+    v = record["metrics"].get(metric)
+    verdict = v["verdict"] if isinstance(v, dict) else v
+    return verdict not in ("pass", "fail") and verdict not in NOT_DECISIVE
+
+
 def _per_task(run: dict[str, Any], fn) -> dict[str, float]:
     acc: dict[str, list[float]] = defaultdict(list)
     for r in run["samples"]:
@@ -77,8 +92,17 @@ def compare_runs(baseline: dict[str, Any], candidate: dict[str, Any], gates: dic
         metric = g["metric"]
         pb_, pc_ = _per_task(baseline, lambda r, m=metric: _value(r, m)), _per_task(candidate, lambda r, m=metric: _value(r, m))
         keys = sorted(set(pb_) & set(pc_))
-        if not keys:
-            checks.append({"metric": metric, "role": g["role"], "status": "NOT_APPLICABLE", "n": 0})
+        undecided = {r["sample_id"] for run_ in (baseline, candidate) for r in run_["samples"]
+                     if r["sample_id"] in set(common_tasks) and _undecided(r, metric)} - set(keys)
+        applicable = len(keys) + len(undecided)
+        coverage = len(keys) / applicable if applicable else 0.0
+        min_cov = g.get("min_decisive_fraction", gates.get("min_decisive_fraction", 0.8))
+        if not keys or (g["role"] in ("target", "non_target") and coverage < min_cov):
+            # D-038: missing / undecided values (e.g. judge timeouts, parse failures) never count as a pass
+            checks.append({"metric": metric, "role": g["role"], "n": len(keys), "decisive_fraction": coverage,
+                           "status": "INCONCLUSIVE" if g["role"] in ("target", "non_target") else "NOT_APPLICABLE",
+                           "reason": f"only {len(keys)}/{applicable} paired tasks where the metric applies have a pass/fail value "
+                                     f"(< {min_cov:.0%})"})
             continue
         a, b = [pb_[k] for k in keys], [pc_[k] for k in keys]
         pb = paired_bootstrap(a, b, seed=gates.get("bootstrap_seed", 11), n_boot=gates.get("n_boot", 2000))
@@ -112,9 +136,11 @@ def compare_runs(baseline: dict[str, Any], candidate: dict[str, Any], gates: dic
             checks.append({"metric": "cost", "role": "budget", "n": len(keys), "baseline": sb, "candidate": sc,
                            "ratio": ratio, "status": "PASS" if ratio is not None and ratio <= cost["max_ratio"] else "FAIL"})
     failed = [c for c in checks if c["status"] == "FAIL"]
+    undecided = [c for c in checks if c["status"] == "INCONCLUSIVE"]
+    verdict = "FAIL" if failed else ("INCONCLUSIVE" if (fatal or undecided) else "PASS")
     return {
         "baseline": baseline["id"], "candidate": candidate["id"], "paired_tasks": len(common_tasks),
-        "fatal": fatal, "checks": checks, "passed": not fatal and not failed,
+        "fatal": fatal, "checks": checks, "verdict": verdict, "passed": verdict == "PASS",
         "claims": [c["metric"] for c in checks if c.get("significant_improvement")],
         "note": "Pairing unit = independent task (seeds averaged). Improvement claimed only if the paired bootstrap "
                 "95% CI lower bound > 0 and exact McNemar p < 0.05 (binary metrics).",

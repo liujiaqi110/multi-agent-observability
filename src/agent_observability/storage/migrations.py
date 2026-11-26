@@ -94,12 +94,17 @@ def m5_postgres_rls(conn: Connection) -> None:
         conn.execute(text("REVOKE UPDATE, DELETE, TRUNCATE ON audit_log FROM mao_app"))
 
 
+def m6_model_gateway(conn: Connection) -> None:
+    s.metadata.create_all(conn, tables=[s.model_budgets, s.model_reservations])
+
+
 MIGRATIONS: list[tuple[int, str, Callable[[Connection], None]]] = [
     (1, "baseline_v1_1", m1_baseline),
     (2, "blind_annotation_v1_2", m2_blind_annotation),
     (3, "work_queue_v1_3", m3_work_queue),
     (4, "identity_tenancy_v1_4", m4_identity_tenancy),
     (5, "postgres_rls_v1_4", m5_postgres_rls),
+    (6, "model_gateway_v1_5", m6_model_gateway),
 ]
 HEAD = MIGRATIONS[-1][0]
 

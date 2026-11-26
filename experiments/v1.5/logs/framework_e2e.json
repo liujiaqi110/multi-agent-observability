@@ -1,0 +1,246 @@
+{
+ "model": "qwen2.5:7b",
+ "ollama": "http://127.0.0.1:11434/v1",
+ "versions": {
+  "openai-agents": "0.26.0",
+  "langgraph": "1.2.24 (pip)",
+  "mao_sdk": "0.1.0"
+ },
+ "langgraph_runs": [
+  {
+   "task": "normal",
+   "ok": true,
+   "answer": "An apple costs 3 USD.",
+   "s": 1.470424400000411
+  },
+  {
+   "task": "failing",
+   "ok": false,
+   "error": "ValueError: unknown item 'durian'",
+   "s": 0.12163080000027549
+  },
+  {
+   "sdk_stats": {
+    "exported": 12,
+    "failed_batches": 0,
+    "failed_spans": 0
+   }
+  }
+ ],
+ "openai_agents_runs": [
+  {
+   "task": "normal",
+   "ok": true,
+   "answer": "42",
+   "s": 8.829962899999373
+  },
+  {
+   "task": "failing",
+   "ok": true,
+   "answer": "There seems to have been an issue fetching the stock level for SKU-123. Could you please try again or provide more details?",
+   "s": 2.5235625999994227
+  },
+  {
+   "sdk_stats": {
+    "exported": 21,
+    "failed_batches": 0,
+    "failed_spans": 0
+   }
+  }
+ ],
+ "platform": {
+  "acme": [
+   {
+    "trace_id": "f1b1df79fabf299f3d74ff0b20ef11d5",
+    "task": "lg-failing",
+    "framework": "langgraph",
+    "n_spans": 5,
+    "kinds": [
+     "agent",
+     "llm",
+     "run",
+     "tool"
+    ],
+    "agents": [
+     "extract",
+     "orchestrator",
+     "price"
+    ],
+    "error_spans": [
+     [
+      "run",
+      "ValueError"
+     ],
+     [
+      "lookup_price",
+      "ValueError"
+     ],
+     [
+      "price",
+      "ValueError"
+     ]
+    ],
+    "llm_tokens": [
+     [
+      55,
+      3
+     ]
+    ],
+    "messages": [],
+    "validation_valid": true,
+    "evaluation": {
+     "task_success": "not_applicable",
+     "error_free_execution": "fail",
+     "handoff_completeness": "not_applicable",
+     "duplicate_calls": "not_applicable",
+     "llm_usage_reported": "pass"
+    },
+    "topology_edges": [],
+    "cross_tenant_status": 404
+   },
+   {
+    "trace_id": "a6a9a13d9f047b1644d65727a6888ffe",
+    "task": "lg-normal",
+    "framework": "langgraph",
+    "n_spans": 7,
+    "kinds": [
+     "agent",
+     "llm",
+     "run",
+     "tool"
+    ],
+    "agents": [
+     "answer",
+     "extract",
+     "orchestrator",
+     "price"
+    ],
+    "error_spans": [],
+    "llm_tokens": [
+     [
+      54,
+      2
+     ],
+     [
+      55,
+      8
+     ]
+    ],
+    "messages": [],
+    "validation_valid": true,
+    "evaluation": {
+     "task_success": "not_applicable",
+     "error_free_execution": "pass",
+     "handoff_completeness": "not_applicable",
+     "duplicate_calls": "not_applicable",
+     "llm_usage_reported": "pass"
+    },
+    "topology_edges": [],
+    "cross_tenant_status": 404
+   }
+  ],
+  "beta": [
+   {
+    "trace_id": "c2298763b7c405f5de1eacb7c16efe99",
+    "task": "Agent workflow",
+    "framework": "openai-agents",
+    "n_spans": 8,
+    "kinds": [
+     "agent",
+     "internal",
+     "llm",
+     "run",
+     "tool"
+    ],
+    "agents": [
+     "orchestrator",
+     "stock_agent"
+    ],
+    "error_spans": [
+     [
+      "inventory",
+      "Error running tool (non-fatal)"
+     ]
+    ],
+    "llm_tokens": [
+     [
+      159,
+      23
+     ],
+     [
+      206,
+      29
+     ]
+    ],
+    "messages": [],
+    "validation_valid": true,
+    "evaluation": {
+     "task_success": "not_applicable",
+     "error_free_execution": "fail",
+     "handoff_completeness": "not_applicable",
+     "duplicate_calls": "not_applicable",
+     "llm_usage_reported": "pass"
+    },
+    "topology_edges": [],
+    "cross_tenant_status": 404
+   },
+   {
+    "trace_id": "d4a72ad19c68fb7749edf2e7521ab0ba",
+    "task": "Agent workflow",
+    "framework": "openai-agents",
+    "n_spans": 13,
+    "kinds": [
+     "agent",
+     "internal",
+     "llm",
+     "message.receive",
+     "message.send",
+     "run",
+     "tool"
+    ],
+    "agents": [
+     "math_agent",
+     "orchestrator",
+     "triage"
+    ],
+    "error_spans": [],
+    "llm_tokens": [
+     [
+      152,
+      27
+     ],
+     [
+      214,
+      27
+     ],
+     [
+      258,
+      3
+     ]
+    ],
+    "messages": [
+     [
+      "triage",
+      "math_agent",
+      true
+     ]
+    ],
+    "validation_valid": true,
+    "evaluation": {
+     "task_success": "not_applicable",
+     "error_free_execution": "pass",
+     "handoff_completeness": "pass",
+     "duplicate_calls": "not_applicable",
+     "llm_usage_reported": "pass"
+    },
+    "topology_edges": [
+     [
+      "triage",
+      "math_agent"
+     ]
+    ],
+    "cross_tenant_status": 404
+   }
+  ]
+ }
+}

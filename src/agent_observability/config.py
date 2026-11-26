@@ -73,6 +73,9 @@ class Settings:
     oidc_audience: str = ""
     oidc_jwks_url: str = ""
     capture_payloads: str = "redacted"  # redacted | metadata
+    # v1.5 OTLP ingress limits (per credential, per API process)
+    otlp_rate_per_s: float = 50.0
+    otlp_burst: float = 200.0
 
     def production_problems(self) -> list[str]:
         """Configuration errors that make a production start unsafe (refused at start-up)."""
@@ -132,6 +135,8 @@ class Settings:
             oidc_audience=env.get("MAO_OIDC_AUDIENCE", ""),
             oidc_jwks_url=env.get("MAO_OIDC_JWKS_URL", ""),
             capture_payloads=env.get("MAO_CAPTURE_PAYLOADS", "redacted"),
+            otlp_rate_per_s=float(env.get("MAO_OTLP_RATE_PER_S") or 50),
+            otlp_burst=float(env.get("MAO_OTLP_BURST") or 200),
             retention_days=_opt_float("MAO_RETENTION_DAYS"),
             retention_mode=env.get("MAO_RETENTION_MODE", "payloads"),
             config_version=env.get("MAO_CONFIG_VERSION", "runtime-v1"),

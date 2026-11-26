@@ -1,0 +1,8 @@
+D-036 event sequence assignment: control removed -> FAILS (test effective) | 1 failed in 0.89s
+D-037 ingest redaction: control removed -> FAILS (test effective) | 1 failed in 0.82s
+gzip decompression bound: control removed -> FAILS (test effective) | 1 failed in 4.60s
+OTLP rate limit: control removed -> FAILS (test effective) | 1 failed in 0.88s
+boundary-safe fallback: control removed -> FAILS (test effective) | 1 failed in 0.14s
+atomic budget condition: control removed -> FAILS (test effective) | 1 failed in 1.66s
+D-038 gate undecided -> INCONCLUSIVE: control removed -> FAILS (test effective) | 1 failed in 0.27s
+handoff receiver set at span end: NOT RUN by this script (covered only by the real-model E2E run)

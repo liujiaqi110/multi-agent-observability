@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mao-sdk"
+version = "0.1.0"
+description = "Send multi-agent traces (MAO span schema v1) to the MAO platform over OTLP/HTTP; LangGraph and OpenAI Agents SDK integrations."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["opentelemetry-sdk>=1.30", "opentelemetry-exporter-otlp-proto-http>=1.30"]
+
+[project.optional-dependencies]
+langgraph = ["langchain-core>=0.3", "langgraph>=0.2"]
+openai-agents = ["openai-agents>=0.1"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["mao_sdk*"]

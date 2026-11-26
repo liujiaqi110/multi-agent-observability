@@ -428,3 +428,36 @@ audit_log = _Table(
     Column("detail", JSON),
 )
 Index("ix_audit_tenant_at", audit_log.c.tenant_id, audit_log.c.id)
+
+# --------------------------------------------------------------------------------------
+# v1.5 model gateway budget ledger (atomic reserve -> settle)
+# --------------------------------------------------------------------------------------
+model_budgets = _Table(
+    "model_budgets",
+    metadata,
+    Column("scope", String(160), primary_key=True),  # "<tenant>|<route or *>"
+    Column("limit_tokens", BigInteger),  # NULL = unlimited
+    Column("limit_cost", Float),  # NULL = unlimited (cost only counted when a price is configured)
+    Column("reserved_tokens", BigInteger, nullable=False, server_default="0"),
+    Column("spent_tokens", BigInteger, nullable=False, server_default="0"),
+    Column("reserved_cost", Float, nullable=False, server_default="0"),
+    Column("spent_cost", Float, nullable=False, server_default="0"),
+    Column("updated_at", String(40), nullable=False),
+)
+
+model_reservations = _Table(
+    "model_reservations",
+    metadata,
+    Column("id", String(36), primary_key=True),
+    Column("scope", String(160), nullable=False),
+    Column("route", String(64), nullable=False),
+    Column("est_tokens", BigInteger, nullable=False),
+    Column("est_cost", Float, nullable=False),
+    Column("status", String(16), nullable=False),  # reserved | settled | released
+    Column("actual_tokens", BigInteger),
+    Column("actual_cost", Float),
+    Column("usage_status", String(16)),  # reported | estimated | unknown
+    Column("price_version", String(64)),
+    Column("created_at", String(40), nullable=False),
+    Column("settled_at", String(40)),
+)

@@ -153,7 +153,16 @@ class Store:
             try:
                 with self.engine.begin() as c:
                     c.execute(insert(s.spans).values(**row))
-                    evs = list(events)
+                    evs = [dict(e) for e in events]
+                    if any(not e.get("sequence") for e in evs):
+                        # D-036: external (OTLP) events carry no platform sequence; number them after the trace's
+                        # current maximum inside the same transaction (sequence is unique per trace)
+                        nxt = int(c.execute(select(func.coalesce(func.max(s.events.c.sequence), 0)).where(
+                            s.events.c.trace_id == row["trace_id"])).scalar_one()) + 1
+                        for e in evs:
+                            if not e.get("sequence"):
+                                e["sequence"] = nxt
+                                nxt += 1
                     if evs:
                         c.execute(insert(s.events), evs)
                 return True

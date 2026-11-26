@@ -1,0 +1,9 @@
+# Versioned price table used by the model gateway. Prices are NOT fetched live and are NOT asserted by this project:
+# a null price means "unknown" and the gateway then reports cost_status=unknown (token budgets still apply).
+# Operators fill in contractual prices and bump the version.
+version: prices-2026-11-27-unset
+currency: USD
+models:
+  mock-deterministic-v1: {in_per_1k: 0.0, out_per_1k: 0.0}
+  qwen2.5:7b: {in_per_1k: 0.0, out_per_1k: 0.0}   # local inference: no per-token price (hardware cost not modelled)
+  deepseek-chat: {in_per_1k: null, out_per_1k: null}

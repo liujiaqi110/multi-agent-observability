@@ -10,7 +10,7 @@ from opentelemetry.proto.trace.v1.trace_pb2 import Status
 from sqlalchemy.exc import IntegrityError
 
 from ..storage.store import Store
-from ..utils import ns_to_iso
+from ..utils import ns_to_iso, safe_payload
 from .core import build_rows
 
 _STATUS = {Status.STATUS_CODE_OK: "OK", Status.STATUS_CODE_ERROR: "ERROR", Status.STATUS_CODE_UNSET: "UNSET"}
@@ -67,6 +67,30 @@ def parse_otlp(body: bytes) -> list[tuple[dict[str, Any], list[dict[str, Any]]]]
     return out
 
 
+def _record_message(store: Store, row: dict[str, Any]) -> None:
+    """Explicit communication edges from external traces (MAO schema: message.send with ``mao.message_id`` and
+    ``mao.receiver_agent_id``; message.receive with the same ``mao.message_id``). Nothing is inferred from timing."""
+    a = row.get("attributes") or {}
+    mid = a.get("message_id")
+    if not isinstance(mid, str) or not mid:
+        return
+    try:
+        if row["span_kind"] == "message.send" and a.get("receiver_agent_id"):
+            store.insert_message({"message_id": mid, "trace_id": row["trace_id"], "sender_agent_id": row["agent_id"] or "",
+                                  "receiver_agent_id": str(a["receiver_agent_id"]), "send_span_id": row["span_id"],
+                                  "correlation_id": mid, "message_type": a.get("message_type"),
+                                  "sent_at": row["started_at"], "payload": row.get("output")})
+            # out-of-order delivery: the receive span may have been ingested before the send span
+            for s in store.get_spans(row["trace_id"]):
+                if s["span_kind"] == "message.receive" and (s.get("attributes") or {}).get("message_id") == mid:
+                    store.mark_message_received(mid, s["span_id"], s["started_at"])
+                    break
+        elif row["span_kind"] == "message.receive":
+            store.mark_message_received(mid, row["span_id"], row["started_at"])
+    except IntegrityError:
+        pass  # duplicate export of the same message
+
+
 def ingest_otlp(store: Store, body: bytes, *, source: str = "otlp", tenant_id: str = "default",
                 project_id: str | None = None) -> dict[str, int]:
     """Persist OTLP spans for ONE tenant (derived from the authenticated principal, never from the payload).
@@ -76,6 +100,12 @@ def ingest_otlp(store: Store, body: bytes, *, source: str = "otlp", tenant_id: s
     rows = parse_otlp(body)
     inserted = duplicates = rejected = 0
     for row, evs in rows:
+        # D-037: external payloads get the same redaction/size policy as native ones before storage
+        for k in ("input", "output", "attributes"):
+            if row.get(k) is not None:
+                row[k] = safe_payload(row[k])
+        for e in evs:
+            e["attributes"] = safe_payload(e.get("attributes"))
         existing = store.get_trace(row["trace_id"])
         if existing is not None and existing.get("tenant_id", "default") != tenant_id:
             rejected += 1
@@ -111,6 +141,7 @@ def ingest_otlp(store: Store, body: bytes, *, source: str = "otlp", tenant_id: s
             continue
         if ok:
             inserted += 1
+            _record_message(store, row)
         else:
             duplicates += 1
     return {"received": len(rows), "inserted": inserted, "duplicates": duplicates, "rejected": rejected}

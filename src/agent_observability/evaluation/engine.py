@@ -400,12 +400,51 @@ def generic_arguments(b: TraceBundle, expected: dict[str, Any] | None) -> Metric
     return _ratio("argument_correctness", len(calls) - len(bad), len(calls), {"bad_calls": bad})
 
 
+def external_error_free(b: TraceBundle, expected: dict[str, Any] | None) -> MetricResult:
+    """External (OTLP-ingested) traces: no unrecovered error spans. A failed attempt followed by a successful span
+    of the same agent+operation is counted as recovered."""
+    spans = [s for s in b.spans if s["span_kind"] not in ("run",)]
+    if not spans:
+        return _na("error_free_execution", "no spans")
+    errs = [s for s in spans if s["status"] == "error"]
+    unrecovered = [s for s in errs if not any(t["status"] == "ok" and t["agent_id"] == s["agent_id"] and
+                                              t["operation"] == s["operation"] and t["start_ns"] > s["start_ns"]
+                                              for t in spans)]
+    ok = not unrecovered
+    return MetricResult("error_free_execution", True, 1.0 if ok else 0.0, "pass" if ok else "fail",
+                        {"error_spans": len(errs), "unrecovered": [{"span_id": s["span_id"], "agent": s["agent_id"],
+                                                                    "operation": s["operation"],
+                                                                    "error_type": s["error_type"]} for s in unrecovered]})
+
+
+def external_handoffs(b: TraceBundle, expected: dict[str, Any] | None) -> MetricResult:
+    if not b.messages:
+        return _na("handoff_completeness", "no explicit message edges in the trace")
+    by_id = {s["span_id"]: s for s in b.spans}
+    bad = [m["message_id"] for m in b.messages if not m.get("receive_span_id") or m["send_span_id"] not in
+           {lk["span_id"] for lk in (by_id.get(m["receive_span_id"]) or {}).get("links") or []}]
+    return _ratio("handoff_completeness", len(b.messages) - len(bad), len(b.messages), {"undelivered_or_unlinked": bad})
+
+
+def external_usage_reported(b: TraceBundle, expected: dict[str, Any] | None) -> MetricResult:
+    llms = [s for s in b.spans if s["span_kind"] == "llm"]
+    if not llms:
+        return _na("llm_usage_reported", "no llm spans")
+    known = [s for s in llms if s["input_tokens"] is not None and s["output_tokens"] is not None]
+    return _ratio("llm_usage_reported", len(known), len(llms), {"note": "missing usage stays NULL (never 0)"})
+
+
+EXTERNAL_OUTCOME = [generic_task_success]
+EXTERNAL_TRAJECTORY = [external_error_free, external_handoffs, duplicate_calls, external_usage_reported]
 GENERIC_OUTCOME = [generic_task_success]
 GENERIC_TRAJECTORY = [generic_tool_selection, generic_arguments, generic_handoff, duplicate_calls, retry_policy, termination]
 
 
 def evaluate_bundle(b: TraceBundle, expected: dict[str, Any] | None, judges: list[Any] = ()) -> list[tuple[str, MetricResult]]:
     out: list[tuple[str, MetricResult]] = []
+    if b.trace.get("scenario_id") == "external":  # OTLP-ingested trace of an external agent framework (v1.5)
+        return [("outcome", fn(b, expected)) for fn in EXTERNAL_OUTCOME] + \
+            [("trajectory", fn(b, expected)) for fn in EXTERNAL_TRAJECTORY]
     if (b.trace.get("workflow") or "travel") != "travel":
         return [("outcome", fn(b, expected)) for fn in GENERIC_OUTCOME] +                [("trajectory", fn(b, expected)) for fn in GENERIC_TRAJECTORY]
     for fn in OUTCOME_METRICS:
