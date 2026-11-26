@@ -127,6 +127,9 @@ class EnvironmentConditions:
     def duplicate_tool(self, ctx) -> bool:
         return False
 
+    def before_send(self, ctx) -> Any:  # environment conditions act on tools only
+        return ctx.payload
+
     def ground_truth_rows(self, trace_id: str) -> list[dict[str, Any]]:
         return [{"trace_id": trace_id, "fault_id": c.cond_id, "fault_type": f"env_{c.kind}",
                  "target_agent": c.target_agent, "target_operation": c.target,

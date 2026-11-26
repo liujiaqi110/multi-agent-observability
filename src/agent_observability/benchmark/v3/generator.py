@@ -34,7 +34,7 @@ POOLS = {
     "eval3": {"products": (11, 18), "companies": (45, 90), "departments": (10, 16), "vendor_groups": (11, 20)},
 }
 SEEDS = {"dev3": 31001, "eval3": 31002}
-PER_DOMAIN = {"dev3": 50, "eval3": 200}
+PER_DOMAIN = {"dev3": 50, "eval3": 300}
 CATEGORIES = [  # (name, share) -- fixed before generation
     ("normal", 0.16), ("env_transient_recovered", 0.12), ("env_transient_fatal", 0.05), ("env_persistent", 0.08),
     ("reasoning", 0.08), ("omission", 0.07), ("wrong_tool_data", 0.09), ("message", 0.08),

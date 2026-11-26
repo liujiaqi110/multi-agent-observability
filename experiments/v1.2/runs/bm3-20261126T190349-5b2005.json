@@ -1,0 +1,1658 @@
+{
+ "id": "bm3-20261126T190349-5b2005",
+ "name": "dev3-deepseek-smoke",
+ "split": "dev3",
+ "dataset_version": "v3/dev3@3805522f6184+d51a20a1dc6b+5c924085820c",
+ "git_sha": "8c4f7b459c91f1a585c970675bd4c947310af0c9-dirty",
+ "config": {
+  "provider": "deepseek",
+  "model": "deepseek-chat",
+  "mock": false,
+  "seed": 1,
+  "runtime_config": {
+   "max_iterations": 3,
+   "max_tool_attempts": 3,
+   "max_parse_attempts": 2,
+   "tool_timeout_s": 0.25,
+   "attractions_per_day": 2,
+   "daily_food_per_person": 35.0,
+   "place_hold": true,
+   "version": "runtime-v1"
+  },
+  "interventions": false,
+  "twin_repeats": 1,
+  "limit": 3,
+  "subset_seed": 9,
+  "robust_cfg": {
+   "tau_conf": 0.5,
+   "tau_margin": 0.0,
+   "ref_strong_score": 0.4,
+   "random_p_fault": 0.32
+  },
+  "fact_provider": {
+   "provider": "snapshot",
+   "path": "E:/AI/multi-agent-observability/datasets/v3/dev3/references.jsonl",
+   "sha256": "5c924085820cc012f45f65b56f5f104040bd3e61329e4d49ce2b77be99695102",
+   "synthetic": true,
+   "n_keys": 1732
+  },
+  "harness_db": "sqlite:///E%3A/AI/multi-agent-observability/experiments/v1.2/harness/bm3-20261126T190349-5b2005.db",
+  "benchmark_version": "v3",
+  "evaluation_status": "provisional",
+  "human_approved": false
+ },
+ "summary": {
+  "n_records": 3
+ },
+ "samples": [
+  {
+   "sample_id": "dev3-approval-019",
+   "task_id": "t-1557949f3418",
+   "workflow": "approval",
+   "template_id": "dev3-approval-a3",
+   "trace_id": "2dc95c7bbf7e8355a2957eba7d9c7bca",
+   "category": "omission",
+   "gt": {
+    "task_class": "faulty",
+    "anomalies": [
+     {
+      "id": "t-1557949f3418-f1",
+      "origin": "injected",
+      "type": "model_error",
+      "persistent": false,
+      "applied_spans": [
+       "f1491b836ce1cd8a"
+      ],
+      "component": [
+       "intake",
+       "llm:approval_parse"
+      ],
+      "class": "omission",
+      "sufficient": true
+     }
+    ],
+    "roots": [
+     "t-1557949f3418-f1"
+    ],
+    "joint": false,
+    "outcome_affected": true,
+    "twin_stable": true,
+    "designed_identifiable": true
+   },
+   "outcome": "clarification",
+   "expected_outcome": "rejected",
+   "status": "completed",
+   "main_ms": 1238.2241999999906,
+   "input_tokens": 113,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9,
+     "top": [
+      {
+       "span_id": "f1491b836ce1cd8a",
+       "agent_id": "intake",
+       "operation": "llm:approval_parse",
+       "score": 0.9,
+       "cause_class": "agent_reasoning",
+       "signals": [
+        "omission:department"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_recovery": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_gcov": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9,
+     "top_class": "agent_reasoning",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_robust_T1": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_no_recovery": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_forced": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_no_gcov": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    }
+   },
+   "latency": {
+    "all_sync_ms": 0.9736000000657441
+   },
+   "interventions": null
+  },
+  {
+   "sample_id": "dev3-approval-046",
+   "task_id": "t-5c69b0f5d32d",
+   "workflow": "approval",
+   "template_id": "dev3-approval-a3",
+   "trace_id": "5c42ac01f49dbd6c45b358572fbc9279",
+   "category": "env_transient_recovered",
+   "gt": {
+    "task_class": "faulty",
+    "anomalies": [
+     {
+      "id": "t-5c69b0f5d32d-e1",
+      "origin": "environment",
+      "type": "env_db_reset",
+      "persistent": false,
+      "applied_spans": [
+       "879491a4da7fa9d4"
+      ],
+      "component": [
+       "budget",
+       "get_budget"
+      ],
+      "class": "environment_error",
+      "sufficient": false
+     }
+    ],
+    "roots": [
+     "t-5c69b0f5d32d-e1"
+    ],
+    "joint": true,
+    "outcome_affected": true,
+    "twin_stable": true,
+    "designed_identifiable": true
+   },
+   "outcome": "failed",
+   "expected_outcome": "approved",
+   "status": "failed",
+   "main_ms": 2186.205399999949,
+   "input_tokens": 180,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9428571428571428,
+     "top": [
+      {
+       "span_id": "f880845428e44a9c",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.9428571428571428,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "eab046e0d00095a5",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.9428571428571428,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "9ba7384b9964d80d",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.9428571428571428,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9428571428571428,
+     "top": [
+      {
+       "span_id": "f880845428e44a9c",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.9428571428571428,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "eab046e0d00095a5",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.9428571428571428,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "9ba7384b9964d80d",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.9428571428571428,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9428571428571428,
+     "top": [
+      {
+       "span_id": "f880845428e44a9c",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.9428571428571428,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "eab046e0d00095a5",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.9428571428571428,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "9ba7384b9964d80d",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.9428571428571428,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B4_earliest_error": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "879491a4da7fa9d4",
+       "agent_id": "budget",
+       "operation": "get_budget",
+       "score": 1.0,
+       "cause_class": "environment_error",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "f880845428e44a9c",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.8571428571428572,
+       "cause_class": "environment_error",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "eab046e0d00095a5",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.7142857142857143,
+       "cause_class": "environment_error",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "7712ddb45b41ecaa",
+       "agent_id": "orchestrator",
+       "operation": "run",
+       "score": 1.0,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "6f0449f28def9c05",
+       "agent_id": "supervisor",
+       "operation": "coordinate",
+       "score": 0.8571428571428572,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "cfb6bcdb060df964",
+       "agent_id": "notifier",
+       "operation": "notify",
+       "score": 0.7142857142857143,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "92cbbc0197e13fd8",
+       "agent_id": "intake",
+       "operation": "llm:approval_parse",
+       "score": 1.0,
+       "cause_class": "agent_reasoning",
+       "signals": [
+        "random"
+       ]
+      },
+      {
+       "span_id": "3658586a967865a8",
+       "agent_id": "policy",
+       "operation": "send:budget_request",
+       "score": 0.9231,
+       "cause_class": "message",
+       "signals": [
+        "random"
+       ]
+      },
+      {
+       "span_id": "eab046e0d00095a5",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.8462,
+       "cause_class": "environment_error",
+       "signals": [
+        "random"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "f880845428e44a9c",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 1.04,
+       "cause_class": "environment_error",
+       "signals": [
+        "backtrack"
+       ]
+      },
+      {
+       "span_id": "eab046e0d00095a5",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 1.04,
+       "cause_class": "environment_error",
+       "signals": [
+        "backtrack"
+       ]
+      },
+      {
+       "span_id": "9ba7384b9964d80d",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 1.04,
+       "cause_class": "environment_error",
+       "signals": [
+        "backtrack"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.256668,
+     "top": [
+      {
+       "span_id": "d6f6eb84e2f7859f",
+       "agent_id": "intake",
+       "operation": "send:policy_request",
+       "score": 0.256668,
+       "cause_class": "message",
+       "signals": [
+        "ppr"
+       ]
+      },
+      {
+       "span_id": "6f0449f28def9c05",
+       "agent_id": "supervisor",
+       "operation": "coordinate",
+       "score": 0.079286,
+       "cause_class": "agent",
+       "signals": [
+        "ppr"
+       ]
+      },
+      {
+       "span_id": "c9cc572e0dcb1c16",
+       "agent_id": "notifier",
+       "operation": "receive:notify_request",
+       "score": 0.075045,
+       "cause_class": "message",
+       "signals": [
+        "ppr"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "f880845428e44a9c",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "eab046e0d00095a5",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "9ba7384b9964d80d",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T0": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "f880845428e44a9c",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "eab046e0d00095a5",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "9ba7384b9964d80d",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9333,
+     "top": [
+      {
+       "span_id": "f880845428e44a9c",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.9333,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "eab046e0d00095a5",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.9333,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "9ba7384b9964d80d",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.9333,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "f880845428e44a9c",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "eab046e0d00095a5",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "9ba7384b9964d80d",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "f880845428e44a9c",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "eab046e0d00095a5",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "9ba7384b9964d80d",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T0_forced": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "f880845428e44a9c",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "eab046e0d00095a5",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      },
+      {
+       "span_id": "9ba7384b9964d80d",
+       "agent_id": "notifier",
+       "operation": "send_notification",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:IdempotencyConflict"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9428571428571428,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.25,
+     "rank_lenient": 4,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9428571428571428,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.25,
+     "rank_lenient": 4,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9428571428571428,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.25,
+     "rank_lenient": 4,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "B4_earliest_error": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "B5_last_error": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "agent",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.14285714285714285,
+     "rank_lenient": 7,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "B6_random": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "agent_reasoning",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.1,
+     "rank_lenient": 10,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "X_dep_backtrack": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.25,
+     "rank_lenient": 4,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "X_error_propagation": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.256668,
+     "top_class": "message",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.07142857142857142,
+     "rank_lenient": 14,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_robust_T0": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9333,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.25,
+     "rank_lenient": 4,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_T0_forced": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    }
+   },
+   "latency": {
+    "all_sync_ms": 2.8512000000091575
+   },
+   "interventions": null
+  },
+  {
+   "sample_id": "dev3-rag-019",
+   "task_id": "t-a989ab9f2ce0",
+   "workflow": "rag",
+   "template_id": "dev3-rag-r2",
+   "trace_id": "a04f214d179acefa1fca7700c4e7ba4e",
+   "category": "omission",
+   "gt": {
+    "task_class": "faulty",
+    "anomalies": [
+     {
+      "id": "t-a989ab9f2ce0-f1",
+      "origin": "injected",
+      "type": "model_error",
+      "persistent": false,
+      "applied_spans": [
+       "2f8232a2a6dde01d"
+      ],
+      "component": [
+       "planner",
+       "llm:rag_plan"
+      ],
+      "class": "omission",
+      "sufficient": true
+     }
+    ],
+    "roots": [
+     "t-a989ab9f2ce0-f1"
+    ],
+    "joint": false,
+    "outcome_affected": true,
+    "twin_stable": true,
+    "designed_identifiable": true
+   },
+   "outcome": "clarification",
+   "expected_outcome": "answered",
+   "status": "completed",
+   "main_ms": 1179.1647999999668,
+   "input_tokens": 107,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9,
+     "top": [
+      {
+       "span_id": "2f8232a2a6dde01d",
+       "agent_id": "planner",
+       "operation": "llm:rag_plan",
+       "score": 0.9,
+       "cause_class": "agent_reasoning",
+       "signals": [
+        "omission:attribute:hq",
+        "omission:attribute:sector"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_recovery": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_gcov": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9,
+     "top_class": "agent_reasoning",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_robust_T1": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_no_recovery": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_forced": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_no_gcov": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    }
+   },
+   "latency": {
+    "all_sync_ms": 0.6186000000525382
+   },
+   "interventions": null
+  }
+ ]
+}

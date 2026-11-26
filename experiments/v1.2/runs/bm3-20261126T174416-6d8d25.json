@@ -1,0 +1,6290 @@
+{
+ "id": "bm3-20261126T174416-6d8d25",
+ "name": "smoke",
+ "split": "dev3",
+ "dataset_version": "v3/dev3@3805522f6184+d51a20a1dc6b+5c924085820c",
+ "git_sha": "8c4f7b459c91f1a585c970675bd4c947310af0c9-dirty",
+ "config": {
+  "provider": "mock",
+  "model": "mock-deterministic-v1",
+  "mock": true,
+  "seed": 1,
+  "runtime_config": {
+   "max_iterations": 3,
+   "max_tool_attempts": 3,
+   "max_parse_attempts": 2,
+   "tool_timeout_s": 0.25,
+   "attractions_per_day": 2,
+   "daily_food_per_person": 35.0,
+   "place_hold": true,
+   "version": "runtime-v1"
+  },
+  "interventions": true,
+  "twin_repeats": 1,
+  "limit": 12,
+  "subset_seed": null,
+  "robust_cfg": {
+   "tau_conf": 0.3,
+   "tau_margin": 0.05,
+   "random_p_fault": 0.5
+  },
+  "fact_provider": {
+   "provider": "snapshot",
+   "path": "E:/AI/multi-agent-observability/datasets/v3/dev3/references.jsonl",
+   "sha256": "5c924085820cc012f45f65b56f5f104040bd3e61329e4d49ce2b77be99695102",
+   "synthetic": true,
+   "n_keys": 1732
+  },
+  "harness_db": "sqlite:///E%3A/AI/multi-agent-observability/experiments/v1.2/harness/bm3-20261126T174416-6d8d25.db",
+  "benchmark_version": "v3",
+  "evaluation_status": "provisional",
+  "human_approved": false
+ },
+ "summary": {
+  "n_records": 12
+ },
+ "samples": [
+  {
+   "sample_id": "dev3-data-001",
+   "task_id": "t-f12a63eb8162",
+   "workflow": "data",
+   "template_id": "dev3-data-d5",
+   "trace_id": "cfb672e1312481a9962c4980f9db080c",
+   "category": "omission",
+   "gt": {
+    "task_class": "faulty",
+    "anomalies": [
+     {
+      "id": "t-f12a63eb8162-f1",
+      "origin": "injected",
+      "type": "model_error",
+      "persistent": false,
+      "applied_spans": [
+       "d074fe7a0c9d59a3"
+      ],
+      "component": [
+       "planner",
+       "llm:data_plan"
+      ],
+      "class": "omission",
+      "sufficient": true
+     }
+    ],
+    "roots": [
+     "t-f12a63eb8162-f1"
+    ],
+    "joint": false,
+    "outcome_affected": true,
+    "twin_stable": true,
+    "designed_identifiable": true
+   },
+   "outcome": "reported",
+   "expected_outcome": "reported",
+   "status": "completed",
+   "main_ms": 130.35120000131428,
+   "input_tokens": null,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "0a3dd6f2f65a0d2c",
+       "agent_id": "checker",
+       "operation": "send:review",
+       "score": 1.0,
+       "cause_class": "message",
+       "signals": [
+        "random"
+       ]
+      },
+      {
+       "span_id": "d074fe7a0c9d59a3",
+       "agent_id": "planner",
+       "operation": "llm:data_plan",
+       "score": 0.9091,
+       "cause_class": "agent_reasoning",
+       "signals": [
+        "random"
+       ]
+      },
+      {
+       "span_id": "1fc3a5e82f81c93e",
+       "agent_id": "reporter",
+       "operation": "send:report",
+       "score": 0.8182,
+       "cause_class": "message",
+       "signals": [
+        "random"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.95,
+     "top": [
+      {
+       "span_id": "a321184e32b3d256",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.95,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00676.units:origin",
+        "reference_strong:row-00694.revenue:origin",
+        "reference_strong:row-00698.units:origin",
+        "reference_strong:row-00701.units:origin",
+        "reference_strong:row-00704.revenue:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.95,
+     "top": [
+      {
+       "span_id": "a321184e32b3d256",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.95,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00676.units:origin",
+        "reference_strong:row-00694.revenue:origin",
+        "reference_strong:row-00698.units:origin",
+        "reference_strong:row-00701.units:origin",
+        "reference_strong:row-00704.revenue:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.95,
+     "top": [
+      {
+       "span_id": "a321184e32b3d256",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.95,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00676.units:origin",
+        "reference_strong:row-00694.revenue:origin",
+        "reference_strong:row-00698.units:origin",
+        "reference_strong:row-00701.units:origin",
+        "reference_strong:row-00704.revenue:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.95,
+     "top": [
+      {
+       "span_id": "a321184e32b3d256",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.95,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00676.units:origin",
+        "reference_strong:row-00694.revenue:origin",
+        "reference_strong:row-00698.units:origin",
+        "reference_strong:row-00701.units:origin",
+        "reference_strong:row-00704.revenue:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1+cf": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.95,
+     "top": [
+      {
+       "span_id": "a321184e32b3d256",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.95,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00676.units:origin",
+        "reference_strong:row-00694.revenue:origin",
+        "reference_strong:row-00698.units:origin",
+        "reference_strong:row-00701.units:origin",
+        "reference_strong:row-00704.revenue:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "B1_semantic_v1.1": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "B6_random": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "message",
+     "hit1": false,
+     "top3": true,
+     "rr": 0.5,
+     "rank_lenient": 2,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.95,
+     "top_class": "data_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.95,
+     "top_class": "data_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.95,
+     "top_class": "data_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.95,
+     "top_class": "data_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    },
+    "M_robust_T1+cf": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.95,
+     "top_class": "data_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "omission",
+     "gt_top_origin": "injected"
+    }
+   },
+   "latency": {
+    "all_sync_ms": 10.037600004579872
+   },
+   "interventions": {
+    "A": {
+     "components": [
+      [
+       "loader",
+       "load_rows"
+      ]
+     ],
+     "recovered": true
+    },
+    "B": {
+     "components": [
+      [
+       "supervisor",
+       "*"
+      ]
+     ],
+     "recovered": true
+    },
+    "C": {
+     "components": [],
+     "recovered": true
+    },
+    "D": {
+     "components": [
+      [
+       "supervisor",
+       "question"
+      ]
+     ],
+     "recovered": true
+    },
+    "O": {
+     "components": [
+      [
+       "planner",
+       "llm:data_plan"
+      ]
+     ],
+     "recovered": true
+    },
+    "cost_ms": 802.0987000199966,
+    "n_reruns": 6,
+    "cf_single_recovered": [
+     true
+    ],
+    "cf_pair_recovered": null
+   }
+  },
+  {
+   "sample_id": "dev3-data-002",
+   "task_id": "t-c4704779425c",
+   "workflow": "data",
+   "template_id": "dev3-data-d3",
+   "trace_id": "bf42c6c9a16f5ea9a9c8c2f40c9ddee2",
+   "category": "wrong_tool_data",
+   "gt": {
+    "task_class": "nonfatal",
+    "anomalies": [
+     {
+      "id": "t-c4704779425c-f1",
+      "origin": "injected",
+      "type": "wrong_fact",
+      "persistent": false,
+      "applied_spans": [
+       "9302c89e9a04fd7b"
+      ],
+      "component": [
+       "loader",
+       "load_rows"
+      ],
+      "class": "data_error",
+      "sufficient": false
+     }
+    ],
+    "roots": [],
+    "joint": false,
+    "outcome_affected": false,
+    "twin_stable": true,
+    "designed_identifiable": true
+   },
+   "outcome": "reported",
+   "expected_outcome": "reported",
+   "status": "completed",
+   "main_ms": 135.85760002024472,
+   "input_tokens": null,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "9302c89e9a04fd7b",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "wrong_value:row-00050.revenue:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.95,
+     "top": [
+      {
+       "span_id": "9302c89e9a04fd7b",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.95,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00014.units:origin",
+        "reference_strong:row-00050.revenue:origin",
+        "reference_strong:row-00061.units:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.95,
+     "top": [
+      {
+       "span_id": "9302c89e9a04fd7b",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.95,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00014.units:origin",
+        "reference_strong:row-00050.revenue:origin",
+        "reference_strong:row-00061.units:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.95,
+     "top": [
+      {
+       "span_id": "9302c89e9a04fd7b",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.95,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00014.units:origin",
+        "reference_strong:row-00050.revenue:origin",
+        "reference_strong:row-00061.units:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.95,
+     "top": [
+      {
+       "span_id": "9302c89e9a04fd7b",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.95,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00014.units:origin",
+        "reference_strong:row-00050.revenue:origin",
+        "reference_strong:row-00061.units:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": true
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.95,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": true
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.95,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": true
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.95,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": true
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.95,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": true
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    }
+   },
+   "latency": {
+    "all_sync_ms": 3.3506000181660056
+   },
+   "interventions": null
+  },
+  {
+   "sample_id": "dev3-data-003",
+   "task_id": "t-70cbef49067d",
+   "workflow": "data",
+   "template_id": "dev3-data-d4",
+   "trace_id": "ae0c2c76488584d9bc01a94999d5ea3d",
+   "category": "wrong_tool_data",
+   "gt": {
+    "task_class": "nonfatal",
+    "anomalies": [
+     {
+      "id": "t-70cbef49067d-f1",
+      "origin": "injected",
+      "type": "wrong_fact",
+      "persistent": false,
+      "applied_spans": [
+       "678e980ebcd82608"
+      ],
+      "component": [
+       "checker",
+       "recompute"
+      ],
+      "class": "data_error",
+      "sufficient": false
+     }
+    ],
+    "roots": [],
+    "joint": false,
+    "outcome_affected": false,
+    "twin_stable": true,
+    "designed_identifiable": true
+   },
+   "outcome": "reported",
+   "expected_outcome": "reported",
+   "status": "completed",
+   "main_ms": 228.5494999960065,
+   "input_tokens": null,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.8500000000000001,
+     "top": [
+      {
+       "span_id": "73c6dde40a681011",
+       "agent_id": "reporter",
+       "operation": "send:report",
+       "score": 0.8500000000000001,
+       "cause_class": "message",
+       "signals": [
+        "contract_violation:ReportChecks"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "UNKNOWN",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": "legacy verdict unknown"
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "UNKNOWN",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": "legacy verdict unknown"
+    },
+    "B4_earliest_error": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "71b43c957bc0131b",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 1.0,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "71b43c957bc0131b",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 1.0,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "cd563816ca856ebc",
+       "agent_id": "loader",
+       "operation": "send:dataset",
+       "score": 1.0,
+       "cause_class": "message",
+       "signals": [
+        "random"
+       ]
+      },
+      {
+       "span_id": "73c6dde40a681011",
+       "agent_id": "reporter",
+       "operation": "send:report",
+       "score": 0.95,
+       "cause_class": "message",
+       "signals": [
+        "random"
+       ]
+      },
+      {
+       "span_id": "fa2f77961b6bf32b",
+       "agent_id": "supervisor",
+       "operation": "send:question",
+       "score": 0.9,
+       "cause_class": "message",
+       "signals": [
+        "random"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "71b43c957bc0131b",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 1.01,
+       "cause_class": "agent",
+       "signals": [
+        "backtrack"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.3,
+     "top": [
+      {
+       "span_id": "71b43c957bc0131b",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 0.3,
+       "cause_class": "agent",
+       "signals": [
+        "ppr"
+       ]
+      },
+      {
+       "span_id": "1fd5d35f7f7ba26b",
+       "agent_id": "planner",
+       "operation": "send:load_request",
+       "score": 0.189514,
+       "cause_class": "message",
+       "signals": [
+        "ppr"
+       ]
+      },
+      {
+       "span_id": "68a3867c443f194e",
+       "agent_id": "checker",
+       "operation": "receive:report",
+       "score": 0.112041,
+       "cause_class": "message",
+       "signals": [
+        "ppr"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "9276f7c01f3a6fbd",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "64fb0b073f6a3567",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T0": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "9276f7c01f3a6fbd",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "64fb0b073f6a3567",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "9276f7c01f3a6fbd",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "64fb0b073f6a3567",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "9276f7c01f3a6fbd",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "64fb0b073f6a3567",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "9276f7c01f3a6fbd",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "64fb0b073f6a3567",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T0_forced": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "9276f7c01f3a6fbd",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "64fb0b073f6a3567",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.8500000000000001,
+     "top_class": "message",
+     "misattr": true,
+     "localised": false
+    },
+    "B1_semantic_v1.1": {
+     "status": "UNKNOWN",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "UNKNOWN",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "B4_earliest_error": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "agent",
+     "misattr": true,
+     "localised": false
+    },
+    "B5_last_error": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "agent",
+     "misattr": true,
+     "localised": false
+    },
+    "B6_random": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "message",
+     "misattr": true,
+     "localised": true
+    },
+    "X_dep_backtrack": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "agent",
+     "misattr": true,
+     "localised": false
+    },
+    "X_error_propagation": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.3,
+     "top_class": "agent",
+     "misattr": true,
+     "localised": true
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": false
+    },
+    "M_robust_T0": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": false
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": false
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": false
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": false
+    },
+    "M_T0_forced": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": false
+    }
+   },
+   "latency": {
+    "all_sync_ms": 4.294899990782142
+   },
+   "interventions": null
+  },
+  {
+   "sample_id": "dev3-data-004",
+   "task_id": "t-9cb7391bbc36",
+   "workflow": "data",
+   "template_id": "dev3-data-d2",
+   "trace_id": "1aa93d1bdf976b6aa1c96e88a1128305",
+   "category": "reasoning",
+   "gt": {
+    "task_class": "faulty",
+    "anomalies": [
+     {
+      "id": "t-9cb7391bbc36-f1",
+      "origin": "injected",
+      "type": "model_error",
+      "persistent": false,
+      "applied_spans": [
+       "18422e0ea7f2d2c1"
+      ],
+      "component": [
+       "planner",
+       "llm:data_plan"
+      ],
+      "class": "agent_reasoning",
+      "sufficient": true
+     }
+    ],
+    "roots": [
+     "t-9cb7391bbc36-f1"
+    ],
+    "joint": false,
+    "outcome_affected": true,
+    "twin_stable": true,
+    "designed_identifiable": true
+   },
+   "outcome": "reported",
+   "expected_outcome": "reported",
+   "status": "completed",
+   "main_ms": 135.98520000232384,
+   "input_tokens": null,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_recovery": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_gcov": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1+cf": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "agent_reasoning",
+     "gt_top_origin": "injected"
+    },
+    "B1_semantic_v1.1": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "agent_reasoning",
+     "gt_top_origin": "injected"
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "agent_reasoning",
+     "gt_top_origin": "injected"
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "agent_reasoning",
+     "gt_top_origin": "injected"
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "agent_reasoning",
+     "gt_top_origin": "injected"
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "agent_reasoning",
+     "gt_top_origin": "injected"
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "agent_reasoning",
+     "gt_top_origin": "injected"
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "agent_reasoning",
+     "gt_top_origin": "injected"
+    },
+    "M_robust_T1": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "agent_reasoning",
+     "gt_top_origin": "injected"
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "agent_reasoning",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_no_recovery": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "agent_reasoning",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_forced": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "agent_reasoning",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_no_gcov": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "agent_reasoning",
+     "gt_top_origin": "injected"
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "agent_reasoning",
+     "gt_top_origin": "injected"
+    },
+    "M_robust_T1+cf": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "agent_reasoning",
+     "gt_top_origin": "injected"
+    }
+   },
+   "latency": {
+    "all_sync_ms": 1.6249000327661633
+   },
+   "interventions": {
+    "A": null,
+    "B": {
+     "components": [
+      [
+       "supervisor",
+       "*"
+      ]
+     ],
+     "recovered": true
+    },
+    "C": {
+     "components": [],
+     "recovered": true
+    },
+    "D": {
+     "components": [
+      [
+       "analyst",
+       "result"
+      ]
+     ],
+     "recovered": true
+    },
+    "O": {
+     "components": [
+      [
+       "planner",
+       "llm:data_plan"
+      ]
+     ],
+     "recovered": true
+    },
+    "cost_ms": 510.0425999844447,
+    "n_reruns": 4,
+    "cf_single_recovered": [],
+    "cf_pair_recovered": null
+   }
+  },
+  {
+   "sample_id": "dev3-data-005",
+   "task_id": "t-9ab7e805b426",
+   "workflow": "data",
+   "template_id": "dev3-data-d6",
+   "trace_id": "02f26722e3df223e00360cd4a83c21cc",
+   "category": "normal",
+   "gt": {
+    "task_class": "clean",
+    "anomalies": [],
+    "roots": [],
+    "joint": false,
+    "outcome_affected": false,
+    "twin_stable": true,
+    "designed_identifiable": true
+   },
+   "outcome": "clarification",
+   "expected_outcome": "clarification",
+   "status": "completed",
+   "main_ms": 31.788900028914213,
+   "input_tokens": null,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_recovery": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_gcov": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "B1_semantic_v1.1": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_robust_T1": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_T1_no_recovery": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_T1_forced": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_T1_no_gcov": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    }
+   },
+   "latency": {
+    "all_sync_ms": 0.582600012421608
+   },
+   "interventions": null
+  },
+  {
+   "sample_id": "dev3-data-006",
+   "task_id": "t-44d032ed6258",
+   "workflow": "data",
+   "template_id": "dev3-data-d3",
+   "trace_id": "72abec9e3bd9a8e3d0b3c2304c9e2bfd",
+   "category": "wrong_tool_data",
+   "gt": {
+    "task_class": "nonfatal",
+    "anomalies": [
+     {
+      "id": "t-44d032ed6258-f1",
+      "origin": "injected",
+      "type": "wrong_fact",
+      "persistent": false,
+      "applied_spans": [
+       "7b03d10d7b5ca5ea"
+      ],
+      "component": [
+       "analyst",
+       "aggregate"
+      ],
+      "class": "data_error",
+      "sufficient": false
+     }
+    ],
+    "roots": [],
+    "joint": false,
+    "outcome_affected": false,
+    "twin_stable": true,
+    "designed_identifiable": true
+   },
+   "outcome": "reported",
+   "expected_outcome": "reported",
+   "status": "completed",
+   "main_ms": 226.996399986092,
+   "input_tokens": null,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.8500000000000001,
+     "top": [
+      {
+       "span_id": "0085995b8e172c51",
+       "agent_id": "reporter",
+       "operation": "send:report",
+       "score": 0.8500000000000001,
+       "cause_class": "message",
+       "signals": [
+        "contract_violation:ReportChecks"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "UNKNOWN",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": "legacy verdict unknown"
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "UNKNOWN",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": "legacy verdict unknown"
+    },
+    "B4_earliest_error": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "0410053df3e2a21e",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 1.0,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "0410053df3e2a21e",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 1.0,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "0410053df3e2a21e",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 1.01,
+       "cause_class": "agent",
+       "signals": [
+        "backtrack"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.3,
+     "top": [
+      {
+       "span_id": "0410053df3e2a21e",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 0.3,
+       "cause_class": "agent",
+       "signals": [
+        "ppr"
+       ]
+      },
+      {
+       "span_id": "3ffc16750147535b",
+       "agent_id": "planner",
+       "operation": "send:load_request",
+       "score": 0.189514,
+       "cause_class": "message",
+       "signals": [
+        "ppr"
+       ]
+      },
+      {
+       "span_id": "cb1db84ab52eef8b",
+       "agent_id": "checker",
+       "operation": "receive:report",
+       "score": 0.112041,
+       "cause_class": "message",
+       "signals": [
+        "ppr"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "3e865d95ad5ed4f1",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00747.revenue:origin"
+       ]
+      },
+      {
+       "span_id": "e216de17d8a63ae8",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.95,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00747.revenue:origin"
+       ]
+      },
+      {
+       "span_id": "7b03d10d7b5ca5ea",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 0.225,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T0": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "7b03d10d7b5ca5ea",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "3e865d95ad5ed4f1",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00747.revenue:origin"
+       ]
+      },
+      {
+       "span_id": "e216de17d8a63ae8",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.95,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00747.revenue:origin"
+       ]
+      },
+      {
+       "span_id": "7b03d10d7b5ca5ea",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 0.225,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "3e865d95ad5ed4f1",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00747.revenue:origin"
+       ]
+      },
+      {
+       "span_id": "e216de17d8a63ae8",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.95,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00747.revenue:origin"
+       ]
+      },
+      {
+       "span_id": "7b03d10d7b5ca5ea",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 0.225,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "3e865d95ad5ed4f1",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00747.revenue:origin"
+       ]
+      },
+      {
+       "span_id": "e216de17d8a63ae8",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.95,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00747.revenue:origin"
+       ]
+      },
+      {
+       "span_id": "7b03d10d7b5ca5ea",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 0.225,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T0_forced": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "7b03d10d7b5ca5ea",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.8500000000000001,
+     "top_class": "message",
+     "misattr": true,
+     "localised": false
+    },
+    "B1_semantic_v1.1": {
+     "status": "UNKNOWN",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "UNKNOWN",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "B4_earliest_error": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "agent",
+     "misattr": true,
+     "localised": false
+    },
+    "B5_last_error": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "agent",
+     "misattr": true,
+     "localised": false
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "X_dep_backtrack": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "agent",
+     "misattr": true,
+     "localised": false
+    },
+    "X_error_propagation": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.3,
+     "top_class": "agent",
+     "misattr": true,
+     "localised": true
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": true
+    },
+    "M_robust_T0": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": true
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": true
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": true
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": true
+    },
+    "M_T0_forced": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": true
+    }
+   },
+   "latency": {
+    "all_sync_ms": 4.977000004146248
+   },
+   "interventions": null
+  },
+  {
+   "sample_id": "dev3-data-007",
+   "task_id": "t-e13a8cf69e4e",
+   "workflow": "data",
+   "template_id": "dev3-data-d4",
+   "trace_id": "fc65120fd7bbc720d6a21dc1b9c83fb7",
+   "category": "normal",
+   "gt": {
+    "task_class": "clean",
+    "anomalies": [],
+    "roots": [],
+    "joint": false,
+    "outcome_affected": false,
+    "twin_stable": true,
+    "designed_identifiable": true
+   },
+   "outcome": "reported",
+   "expected_outcome": "reported",
+   "status": "completed",
+   "main_ms": 130.44979999540374,
+   "input_tokens": null,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "66593dac0427e0d1",
+       "agent_id": "reporter",
+       "operation": "send:report",
+       "score": 1.0,
+       "cause_class": "message",
+       "signals": [
+        "random"
+       ]
+      },
+      {
+       "span_id": "754a7112a96df5cd",
+       "agent_id": "planner",
+       "operation": "llm:data_plan",
+       "score": 0.9091,
+       "cause_class": "agent_reasoning",
+       "signals": [
+        "random"
+       ]
+      },
+      {
+       "span_id": "e5b7bc099ba0ce09",
+       "agent_id": "reporter",
+       "operation": "llm:data_report",
+       "score": 0.8182,
+       "cause_class": "agent_reasoning",
+       "signals": [
+        "random"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_recovery": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_gcov": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "B1_semantic_v1.1": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "B6_random": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "message",
+     "fp": true
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_robust_T1": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_T1_no_recovery": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_T1_forced": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_T1_no_gcov": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "fp": false
+    }
+   },
+   "latency": {
+    "all_sync_ms": 1.2946000206284225
+   },
+   "interventions": null
+  },
+  {
+   "sample_id": "dev3-data-008",
+   "task_id": "t-cb99e246b5a5",
+   "workflow": "data",
+   "template_id": "dev3-data-d5",
+   "trace_id": "6868901c7b43e661eb82d8d5dfbde9ec",
+   "category": "propagation",
+   "gt": {
+    "task_class": "nonfatal",
+    "anomalies": [
+     {
+      "id": "t-cb99e246b5a5-f1",
+      "origin": "injected",
+      "type": "wrong_fact",
+      "persistent": true,
+      "applied_spans": [
+       "2835d93990176278"
+      ],
+      "component": [
+       "loader",
+       "load_rows"
+      ],
+      "class": "data_error",
+      "sufficient": false
+     }
+    ],
+    "roots": [],
+    "joint": false,
+    "outcome_affected": false,
+    "twin_stable": true,
+    "designed_identifiable": true
+   },
+   "outcome": "reported",
+   "expected_outcome": "reported",
+   "status": "completed",
+   "main_ms": 139.80260002426803,
+   "input_tokens": null,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "2835d93990176278",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "wrong_value:row-00193.revenue:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "da2273d5636bc375",
+       "agent_id": "analyst",
+       "operation": "send:result",
+       "score": 1.0,
+       "cause_class": "message",
+       "signals": [
+        "random"
+       ]
+      },
+      {
+       "span_id": "faad1036c63f94dd",
+       "agent_id": "planner",
+       "operation": "llm:data_plan",
+       "score": 0.9091,
+       "cause_class": "agent_reasoning",
+       "signals": [
+        "random"
+       ]
+      },
+      {
+       "span_id": "d03800e4434d6639",
+       "agent_id": "planner",
+       "operation": "send:load_request",
+       "score": 0.8182,
+       "cause_class": "message",
+       "signals": [
+        "random"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.95,
+     "top": [
+      {
+       "span_id": "2835d93990176278",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.95,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00145.revenue:origin",
+        "reference_strong:row-00164.units:origin",
+        "reference_strong:row-00171.revenue:origin",
+        "reference_strong:row-00183.revenue:origin",
+        "reference_strong:row-00192.revenue:origin",
+        "reference_strong:row-00193.revenue:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.95,
+     "top": [
+      {
+       "span_id": "2835d93990176278",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.95,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00145.revenue:origin",
+        "reference_strong:row-00164.units:origin",
+        "reference_strong:row-00171.revenue:origin",
+        "reference_strong:row-00183.revenue:origin",
+        "reference_strong:row-00192.revenue:origin",
+        "reference_strong:row-00193.revenue:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.95,
+     "top": [
+      {
+       "span_id": "2835d93990176278",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.95,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00145.revenue:origin",
+        "reference_strong:row-00164.units:origin",
+        "reference_strong:row-00171.revenue:origin",
+        "reference_strong:row-00183.revenue:origin",
+        "reference_strong:row-00192.revenue:origin",
+        "reference_strong:row-00193.revenue:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.95,
+     "top": [
+      {
+       "span_id": "2835d93990176278",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.95,
+       "cause_class": "data_error",
+       "signals": [
+        "reference_strong:row-00145.revenue:origin",
+        "reference_strong:row-00164.units:origin",
+        "reference_strong:row-00171.revenue:origin",
+        "reference_strong:row-00183.revenue:origin",
+        "reference_strong:row-00192.revenue:origin",
+        "reference_strong:row-00193.revenue:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": true
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "B4_earliest_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "B5_last_error": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "B6_random": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "message",
+     "misattr": true,
+     "localised": true
+    },
+    "X_dep_backtrack": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "X_error_propagation": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.95,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": true
+    },
+    "M_robust_T0": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.95,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": true
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.95,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": true
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.95,
+     "top_class": "data_error",
+     "misattr": true,
+     "localised": true
+    },
+    "M_T0_forced": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    }
+   },
+   "latency": {
+    "all_sync_ms": 9.1283000074327
+   },
+   "interventions": null
+  },
+  {
+   "sample_id": "dev3-data-009",
+   "task_id": "t-7e0d76aeec8a",
+   "workflow": "data",
+   "template_id": "dev3-data-d2",
+   "trace_id": "918f9937f3aad9b0f0ad2bf181ad45ed",
+   "category": "message",
+   "gt": {
+    "task_class": "faulty",
+    "anomalies": [
+     {
+      "id": "t-7e0d76aeec8a-f1",
+      "origin": "injected",
+      "type": "corrupt_message",
+      "persistent": false,
+      "applied_spans": [
+       "d65179a857cda485"
+      ],
+      "component": [
+       "planner",
+       "load_request"
+      ],
+      "class": "message",
+      "sufficient": true
+     }
+    ],
+    "roots": [
+     "t-7e0d76aeec8a-f1"
+    ],
+    "joint": false,
+    "outcome_affected": true,
+    "twin_stable": true,
+    "designed_identifiable": true
+   },
+   "outcome": "failed",
+   "expected_outcome": "reported",
+   "status": "failed",
+   "main_ms": 105.45259999344125,
+   "input_tokens": null,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9500000000000001,
+     "top": [
+      {
+       "span_id": "e7d32cd185d53d1d",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "af85180ff5016700",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "130ba9d4f7d97986",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9500000000000001,
+     "top": [
+      {
+       "span_id": "e7d32cd185d53d1d",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "af85180ff5016700",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "130ba9d4f7d97986",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9500000000000001,
+     "top": [
+      {
+       "span_id": "e7d32cd185d53d1d",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "af85180ff5016700",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "130ba9d4f7d97986",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B4_earliest_error": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "e7d32cd185d53d1d",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 1.0,
+       "cause_class": "environment_error",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "af85180ff5016700",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.8333333333333334,
+       "cause_class": "environment_error",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "130ba9d4f7d97986",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.6666666666666667,
+       "cause_class": "environment_error",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "e4ee85dd8ab37ae1",
+       "agent_id": "orchestrator",
+       "operation": "run",
+       "score": 1.0,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "34a416495d05a391",
+       "agent_id": "supervisor",
+       "operation": "coordinate",
+       "score": 0.8333333333333334,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "763e3603ecf5c2f7",
+       "agent_id": "loader",
+       "operation": "load",
+       "score": 0.6666666666666667,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "130ba9d4f7d97986",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 1.0,
+       "cause_class": "environment_error",
+       "signals": [
+        "random"
+       ]
+      },
+      {
+       "span_id": "af85180ff5016700",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.8333,
+       "cause_class": "environment_error",
+       "signals": [
+        "random"
+       ]
+      },
+      {
+       "span_id": "a20ccac2758d34a3",
+       "agent_id": "planner",
+       "operation": "llm:data_plan",
+       "score": 0.6667,
+       "cause_class": "agent_reasoning",
+       "signals": [
+        "random"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "e7d32cd185d53d1d",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 1.04,
+       "cause_class": "environment_error",
+       "signals": [
+        "backtrack"
+       ]
+      },
+      {
+       "span_id": "af85180ff5016700",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 1.04,
+       "cause_class": "environment_error",
+       "signals": [
+        "backtrack"
+       ]
+      },
+      {
+       "span_id": "130ba9d4f7d97986",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 1.04,
+       "cause_class": "environment_error",
+       "signals": [
+        "backtrack"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.54889,
+     "top": [
+      {
+       "span_id": "d65179a857cda485",
+       "agent_id": "planner",
+       "operation": "send:load_request",
+       "score": 0.54889,
+       "cause_class": "message",
+       "signals": [
+        "ppr"
+       ]
+      },
+      {
+       "span_id": "1144db67cf39c7f3",
+       "agent_id": "supervisor",
+       "operation": "send:question",
+       "score": 0.126284,
+       "cause_class": "message",
+       "signals": [
+        "ppr"
+       ]
+      },
+      {
+       "span_id": "34a416495d05a391",
+       "agent_id": "supervisor",
+       "operation": "coordinate",
+       "score": 0.0925,
+       "cause_class": "agent",
+       "signals": [
+        "ppr"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "e7d32cd185d53d1d",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "af85180ff5016700",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "130ba9d4f7d97986",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T0": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "e7d32cd185d53d1d",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "af85180ff5016700",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "130ba9d4f7d97986",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "e7d32cd185d53d1d",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "af85180ff5016700",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "130ba9d4f7d97986",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "e7d32cd185d53d1d",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "af85180ff5016700",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "130ba9d4f7d97986",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "e7d32cd185d53d1d",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "af85180ff5016700",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "130ba9d4f7d97986",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T0_forced": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "e7d32cd185d53d1d",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "af85180ff5016700",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "130ba9d4f7d97986",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1+cf": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "e7d32cd185d53d1d",
+       "agent_id": "loader",
+       "operation": "load_rows",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "763e3603ecf5c2f7",
+       "agent_id": "loader",
+       "operation": "load",
+       "score": 0.1,
+       "cause_class": "agent",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      },
+      {
+       "span_id": "34a416495d05a391",
+       "agent_id": "supervisor",
+       "operation": "coordinate",
+       "score": 0.08,
+       "cause_class": "agent",
+       "signals": [
+        "error:ToolArgumentError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9500000000000001,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "message",
+     "gt_top_origin": "injected"
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9500000000000001,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "message",
+     "gt_top_origin": "injected"
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9500000000000001,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "message",
+     "gt_top_origin": "injected"
+    },
+    "B4_earliest_error": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "message",
+     "gt_top_origin": "injected"
+    },
+    "B5_last_error": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "agent",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "message",
+     "gt_top_origin": "injected"
+    },
+    "B6_random": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.25,
+     "rank_lenient": 4,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "message",
+     "gt_top_origin": "injected"
+    },
+    "X_dep_backtrack": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "message",
+     "gt_top_origin": "injected"
+    },
+    "X_error_propagation": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.54889,
+     "top_class": "message",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "message",
+     "gt_top_origin": "injected"
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "message",
+     "gt_top_origin": "injected"
+    },
+    "M_robust_T0": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "message",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "message",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "message",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "message",
+     "gt_top_origin": "injected"
+    },
+    "M_T0_forced": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "message",
+     "gt_top_origin": "injected"
+    },
+    "M_robust_T1+cf": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "message",
+     "gt_top_origin": "injected"
+    }
+   },
+   "latency": {
+    "all_sync_ms": 1.317800022661686
+   },
+   "interventions": {
+    "A": {
+     "components": [
+      [
+       "loader",
+       "load_rows"
+      ]
+     ],
+     "recovered": true
+    },
+    "B": {
+     "components": [
+      [
+       "orchestrator",
+       "*"
+      ]
+     ],
+     "recovered": true
+    },
+    "C": {
+     "components": [],
+     "recovered": true
+    },
+    "D": {
+     "components": [
+      [
+       "supervisor",
+       "question"
+      ]
+     ],
+     "recovered": true
+    },
+    "O": {
+     "components": [
+      [
+       "planner",
+       "load_request"
+      ]
+     ],
+     "recovered": true
+    },
+    "cost_ms": 1060.5382000212558,
+    "n_reruns": 8,
+    "cf_single_recovered": [
+     true,
+     true,
+     true
+    ],
+    "cf_pair_recovered": null
+   }
+  },
+  {
+   "sample_id": "dev3-data-010",
+   "task_id": "t-37b2ad6ba2b0",
+   "workflow": "data",
+   "template_id": "dev3-data-d2",
+   "trace_id": "2c06cc5a85471ab6313319b5e4a7f81f",
+   "category": "multi_root",
+   "gt": {
+    "task_class": "faulty",
+    "anomalies": [
+     {
+      "id": "t-37b2ad6ba2b0-f2",
+      "origin": "injected",
+      "type": "corrupt_message",
+      "persistent": false,
+      "applied_spans": [
+       "2329b99d6ad24f08"
+      ],
+      "component": [
+       "reporter",
+       "report"
+      ],
+      "class": "message",
+      "sufficient": false
+     },
+     {
+      "id": "t-37b2ad6ba2b0-e1",
+      "origin": "environment",
+      "type": "env_outage",
+      "persistent": true,
+      "applied_spans": [
+       "c6e88afd4b51b8ec",
+       "a029c274ab5e6c15",
+       "154e3ee6b7e4a5a9"
+      ],
+      "component": [
+       "checker",
+       "recompute"
+      ],
+      "class": "environment_error",
+      "sufficient": true
+     }
+    ],
+    "roots": [
+     "t-37b2ad6ba2b0-e1"
+    ],
+    "joint": false,
+    "outcome_affected": true,
+    "twin_stable": true,
+    "designed_identifiable": true
+   },
+   "outcome": "failed",
+   "expected_outcome": "reported",
+   "status": "failed",
+   "main_ms": 133.8541000150144,
+   "input_tokens": null,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9500000000000001,
+     "top": [
+      {
+       "span_id": "c6e88afd4b51b8ec",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "a029c274ab5e6c15",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "154e3ee6b7e4a5a9",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9500000000000001,
+     "top": [
+      {
+       "span_id": "c6e88afd4b51b8ec",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "a029c274ab5e6c15",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "154e3ee6b7e4a5a9",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9500000000000001,
+     "top": [
+      {
+       "span_id": "c6e88afd4b51b8ec",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "a029c274ab5e6c15",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "154e3ee6b7e4a5a9",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.9500000000000001,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B4_earliest_error": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "c6e88afd4b51b8ec",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 1.0,
+       "cause_class": "environment_error",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "a029c274ab5e6c15",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.8333333333333334,
+       "cause_class": "environment_error",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "154e3ee6b7e4a5a9",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.6666666666666667,
+       "cause_class": "environment_error",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "c1d72f9f5c04a975",
+       "agent_id": "orchestrator",
+       "operation": "run",
+       "score": 1.0,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "a451d8b3c70638a7",
+       "agent_id": "supervisor",
+       "operation": "coordinate",
+       "score": 0.8333333333333334,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "b420cfbcfbc07460",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 0.6666666666666667,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "a029c274ab5e6c15",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 1.0,
+       "cause_class": "environment_error",
+       "signals": [
+        "random"
+       ]
+      },
+      {
+       "span_id": "c6e88afd4b51b8ec",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.9167,
+       "cause_class": "environment_error",
+       "signals": [
+        "random"
+       ]
+      },
+      {
+       "span_id": "cb69a1453296a4b3",
+       "agent_id": "planner",
+       "operation": "send:load_request",
+       "score": 0.8333,
+       "cause_class": "message",
+       "signals": [
+        "random"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "c6e88afd4b51b8ec",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 1.04,
+       "cause_class": "environment_error",
+       "signals": [
+        "backtrack"
+       ]
+      },
+      {
+       "span_id": "a029c274ab5e6c15",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 1.04,
+       "cause_class": "environment_error",
+       "signals": [
+        "backtrack"
+       ]
+      },
+      {
+       "span_id": "154e3ee6b7e4a5a9",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 1.04,
+       "cause_class": "environment_error",
+       "signals": [
+        "backtrack"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.219122,
+     "top": [
+      {
+       "span_id": "cb69a1453296a4b3",
+       "agent_id": "planner",
+       "operation": "send:load_request",
+       "score": 0.219122,
+       "cause_class": "message",
+       "signals": [
+        "ppr"
+       ]
+      },
+      {
+       "span_id": "a451d8b3c70638a7",
+       "agent_id": "supervisor",
+       "operation": "coordinate",
+       "score": 0.0925,
+       "cause_class": "agent",
+       "signals": [
+        "ppr"
+       ]
+      },
+      {
+       "span_id": "ed2d5a3d37d2c48a",
+       "agent_id": "checker",
+       "operation": "receive:report",
+       "score": 0.087552,
+       "cause_class": "message",
+       "signals": [
+        "ppr"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "c6e88afd4b51b8ec",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "a029c274ab5e6c15",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "154e3ee6b7e4a5a9",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T0": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "c6e88afd4b51b8ec",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "a029c274ab5e6c15",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "154e3ee6b7e4a5a9",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "c6e88afd4b51b8ec",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "a029c274ab5e6c15",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "154e3ee6b7e4a5a9",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "c6e88afd4b51b8ec",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "a029c274ab5e6c15",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "154e3ee6b7e4a5a9",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "c6e88afd4b51b8ec",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "a029c274ab5e6c15",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "154e3ee6b7e4a5a9",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T0_forced": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "c6e88afd4b51b8ec",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "a029c274ab5e6c15",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "154e3ee6b7e4a5a9",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1+cf": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.94,
+     "top": [
+      {
+       "span_id": "c6e88afd4b51b8ec",
+       "agent_id": "checker",
+       "operation": "recompute",
+       "score": 0.94,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "b420cfbcfbc07460",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 0.1,
+       "cause_class": "agent",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      },
+      {
+       "span_id": "a451d8b3c70638a7",
+       "agent_id": "supervisor",
+       "operation": "coordinate",
+       "score": 0.08,
+       "cause_class": "agent",
+       "signals": [
+        "error:ToolUpstreamError"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9500000000000001,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9500000000000001,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9500000000000001,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "B4_earliest_error": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "B5_last_error": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "agent",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.25,
+     "rank_lenient": 4,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "B6_random": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "X_dep_backtrack": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "X_error_propagation": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.219122,
+     "top_class": "message",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.2,
+     "rank_lenient": 5,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_robust_T0": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_T0_forced": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    },
+    "M_robust_T1+cf": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.94,
+     "top_class": "environment_error",
+     "hit1": true,
+     "top3": true,
+     "rr": 1.0,
+     "rank_lenient": 1,
+     "n_pred": 1,
+     "pred_hits": 1,
+     "recall": 1.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "environment_error",
+     "gt_top_origin": "environment"
+    }
+   },
+   "latency": {
+    "all_sync_ms": 3.0107999918982387
+   },
+   "interventions": {
+    "A": {
+     "components": [
+      [
+       "checker",
+       "recompute"
+      ]
+     ],
+     "recovered": true
+    },
+    "B": {
+     "components": [
+      [
+       "orchestrator",
+       "*"
+      ]
+     ],
+     "recovered": false
+    },
+    "C": {
+     "components": [],
+     "recovered": false
+    },
+    "D": {
+     "components": [
+      [
+       "reporter",
+       "llm:data_report"
+      ]
+     ],
+     "recovered": false
+    },
+    "O": {
+     "components": [
+      [
+       "checker",
+       "recompute"
+      ]
+     ],
+     "recovered": true
+    },
+    "cost_ms": 1030.701300012879,
+    "n_reruns": 8,
+    "cf_single_recovered": [
+     true,
+     true,
+     false
+    ],
+    "cf_pair_recovered": null
+   }
+  },
+  {
+   "sample_id": "dev3-data-011",
+   "task_id": "t-ca5059de2d57",
+   "workflow": "data",
+   "template_id": "dev3-data-d1",
+   "trace_id": "8037f9896943139b082099f2936c0d01",
+   "category": "env_transient_recovered",
+   "gt": {
+    "task_class": "nonfatal",
+    "anomalies": [
+     {
+      "id": "t-ca5059de2d57-e1",
+      "origin": "environment",
+      "type": "env_db_reset",
+      "persistent": false,
+      "applied_spans": [
+       "e8abd6b68e9067b5"
+      ],
+      "component": [
+       "analyst",
+       "aggregate"
+      ],
+      "class": "environment_error",
+      "sufficient": false
+     }
+    ],
+    "roots": [],
+    "joint": false,
+    "outcome_affected": false,
+    "twin_stable": true,
+    "designed_identifiable": true
+   },
+   "outcome": "reported",
+   "expected_outcome": "reported",
+   "status": "completed",
+   "main_ms": 116.88549997052178,
+   "input_tokens": null,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9,
+     "top": [
+      {
+       "span_id": "e8abd6b68e9067b5",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 0.9,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9,
+     "top": [
+      {
+       "span_id": "e8abd6b68e9067b5",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 0.9,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9,
+     "top": [
+      {
+       "span_id": "e8abd6b68e9067b5",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 0.9,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B4_earliest_error": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "e8abd6b68e9067b5",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "environment_error",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "e8abd6b68e9067b5",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "environment_error",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "4cc38a70fb2ee880",
+       "agent_id": "reporter",
+       "operation": "send:report",
+       "score": 1.0,
+       "cause_class": "message",
+       "signals": [
+        "random"
+       ]
+      },
+      {
+       "span_id": "e8abd6b68e9067b5",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 0.9167,
+       "cause_class": "environment_error",
+       "signals": [
+        "random"
+       ]
+      },
+      {
+       "span_id": "58a32f78f76183db",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 0.8333,
+       "cause_class": "data_error",
+       "signals": [
+        "random"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "e8abd6b68e9067b5",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.01,
+       "cause_class": "environment_error",
+       "signals": [
+        "backtrack"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.482856,
+     "top": [
+      {
+       "span_id": "a2236f2b232bf8b3",
+       "agent_id": "planner",
+       "operation": "send:load_request",
+       "score": 0.482856,
+       "cause_class": "message",
+       "signals": [
+        "ppr"
+       ]
+      },
+      {
+       "span_id": "e8abd6b68e9067b5",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 0.3,
+       "cause_class": "environment_error",
+       "signals": [
+        "ppr"
+       ]
+      },
+      {
+       "span_id": "40761ba99050c3a9",
+       "agent_id": "analyst",
+       "operation": "receive:dataset",
+       "score": 0.1275,
+       "cause_class": "message",
+       "signals": [
+        "ppr"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "NON_FATAL_ONLY",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": "only recovered anomalies observed"
+    },
+    "M_robust_T0": {
+     "status": "NON_FATAL_ONLY",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": "only recovered anomalies observed"
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.9,
+     "top": [
+      {
+       "span_id": "e8abd6b68e9067b5",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 0.9,
+       "cause_class": "environment_error",
+       "signals": [
+        "error:DatabaseUnavailable"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "NON_FATAL_ONLY",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": "only recovered anomalies observed"
+    },
+    "M_T1_no_gcov": {
+     "status": "NON_FATAL_ONLY",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": "only recovered anomalies observed"
+    },
+    "M_T0_forced": {
+     "status": "NON_FATAL_ONLY",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": "only recovered anomalies observed"
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9,
+     "top_class": "environment_error",
+     "misattr": true,
+     "localised": true
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9,
+     "top_class": "environment_error",
+     "misattr": true,
+     "localised": true
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9,
+     "top_class": "environment_error",
+     "misattr": true,
+     "localised": true
+    },
+    "B4_earliest_error": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "environment_error",
+     "misattr": true,
+     "localised": true
+    },
+    "B5_last_error": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "environment_error",
+     "misattr": true,
+     "localised": true
+    },
+    "B6_random": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "message",
+     "misattr": true,
+     "localised": true
+    },
+    "X_dep_backtrack": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "environment_error",
+     "misattr": true,
+     "localised": true
+    },
+    "X_error_propagation": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.482856,
+     "top_class": "message",
+     "misattr": true,
+     "localised": true
+    },
+    "M_robust_T1": {
+     "status": "NON_FATAL_ONLY",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "M_robust_T0": {
+     "status": "NON_FATAL_ONLY",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.9,
+     "top_class": "environment_error",
+     "misattr": true,
+     "localised": true
+    },
+    "M_T1_forced": {
+     "status": "NON_FATAL_ONLY",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "M_T1_no_gcov": {
+     "status": "NON_FATAL_ONLY",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    },
+    "M_T0_forced": {
+     "status": "NON_FATAL_ONLY",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "misattr": false,
+     "localised": false
+    }
+   },
+   "latency": {
+    "all_sync_ms": 2.187000005505979
+   },
+   "interventions": null
+  },
+  {
+   "sample_id": "dev3-data-012",
+   "task_id": "t-281f085c9500",
+   "workflow": "data",
+   "template_id": "dev3-data-d1",
+   "trace_id": "d3f16cdf89dc245f460cd24b42159e61",
+   "category": "propagation",
+   "gt": {
+    "task_class": "faulty",
+    "anomalies": [
+     {
+      "id": "t-281f085c9500-f1",
+      "origin": "injected",
+      "type": "wrong_fact",
+      "persistent": true,
+      "applied_spans": [
+       "c6cdb593a65076eb",
+       "9a2a1a6270cc4475",
+       "f930e0f6ec90ffe0"
+      ],
+      "component": [
+       "checker",
+       "recompute"
+      ],
+      "class": "data_error",
+      "sufficient": true
+     }
+    ],
+    "roots": [
+     "t-281f085c9500-f1"
+    ],
+    "joint": false,
+    "outcome_affected": true,
+    "twin_stable": true,
+    "designed_identifiable": true
+   },
+   "outcome": "failed",
+   "expected_outcome": "reported",
+   "status": "failed",
+   "main_ms": 346.6288999770768,
+   "input_tokens": null,
+   "attribution": {
+    "B0_graph_v1.0": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.8285714285714286,
+     "top": [
+      {
+       "span_id": "c68d80511083ca4b",
+       "agent_id": "reporter",
+       "operation": "send:report",
+       "score": 0.8285714285714286,
+       "cause_class": "message",
+       "signals": [
+        "contract_violation:ReportChecks"
+       ]
+      },
+      {
+       "span_id": "28803e262c794190",
+       "agent_id": "reporter",
+       "operation": "send:report",
+       "score": 0.8285714285714286,
+       "cause_class": "message",
+       "signals": [
+        "contract_violation:ReportChecks"
+       ]
+      },
+      {
+       "span_id": "8ac9f58bd1195818",
+       "agent_id": "reporter",
+       "operation": "send:report",
+       "score": 0.8285714285714286,
+       "cause_class": "message",
+       "signals": [
+        "contract_violation:ReportChecks"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.4,
+     "top": [
+      {
+       "span_id": "eac27f67686d0e54",
+       "agent_id": "orchestrator",
+       "operation": "run",
+       "score": 0.4,
+       "cause_class": "agent",
+       "signals": [
+        "error:WorkflowFailure"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.4,
+     "top": [
+      {
+       "span_id": "eac27f67686d0e54",
+       "agent_id": "orchestrator",
+       "operation": "run",
+       "score": 0.4,
+       "cause_class": "agent",
+       "signals": [
+        "error:WorkflowFailure"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B4_earliest_error": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "02f1bd318c6eefec",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 1.0,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "aea23e4fb87c685a",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 0.75,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "bef2bed1e08accb4",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 0.5,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B5_last_error": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "eac27f67686d0e54",
+       "agent_id": "orchestrator",
+       "operation": "run",
+       "score": 1.0,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "bef2bed1e08accb4",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 0.75,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      },
+      {
+       "span_id": "aea23e4fb87c685a",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 0.5,
+       "cause_class": "agent",
+       "signals": [
+        "error_or_anomaly_event"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "confidence": null,
+     "top": [],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_dep_backtrack": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "02f1bd318c6eefec",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 1.02,
+       "cause_class": "agent",
+       "signals": [
+        "backtrack"
+       ]
+      },
+      {
+       "span_id": "aea23e4fb87c685a",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 1.02,
+       "cause_class": "agent",
+       "signals": [
+        "backtrack"
+       ]
+      },
+      {
+       "span_id": "bef2bed1e08accb4",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 1.02,
+       "cause_class": "agent",
+       "signals": [
+        "backtrack"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "X_error_propagation": {
+     "status": "ATTRIBUTED",
+     "confidence": 0.077709,
+     "top": [
+      {
+       "span_id": "02f1bd318c6eefec",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 0.077709,
+       "cause_class": "agent",
+       "signals": [
+        "ppr"
+       ]
+      },
+      {
+       "span_id": "aea23e4fb87c685a",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 0.077709,
+       "cause_class": "agent",
+       "signals": [
+        "ppr"
+       ]
+      },
+      {
+       "span_id": "bef2bed1e08accb4",
+       "agent_id": "checker",
+       "operation": "check",
+       "score": 0.077709,
+       "cause_class": "agent",
+       "signals": [
+        "ppr"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "6ce83cb2fbef8bca",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "9777181b4874b76b",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "0f18d4add8a4aa90",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T0": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "6ce83cb2fbef8bca",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "9777181b4874b76b",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "0f18d4add8a4aa90",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "6ce83cb2fbef8bca",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "9777181b4874b76b",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "0f18d4add8a4aa90",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "6ce83cb2fbef8bca",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "9777181b4874b76b",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "0f18d4add8a4aa90",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "6ce83cb2fbef8bca",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "9777181b4874b76b",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "0f18d4add8a4aa90",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_T0_forced": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "6ce83cb2fbef8bca",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "9777181b4874b76b",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "0f18d4add8a4aa90",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    },
+    "M_robust_T1+cf": {
+     "status": "ATTRIBUTED",
+     "confidence": 1.0,
+     "top": [
+      {
+       "span_id": "6ce83cb2fbef8bca",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "9777181b4874b76b",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      },
+      {
+       "span_id": "0f18d4add8a4aa90",
+       "agent_id": "analyst",
+       "operation": "aggregate",
+       "score": 1.0,
+       "cause_class": "data_error",
+       "signals": [
+        "checker_mismatch:None.value:origin"
+       ]
+      }
+     ],
+     "candidate_set": [],
+     "abstention_reason": null
+    }
+   },
+   "scores": {
+    "B0_graph_v1.0": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.8285714285714286,
+     "top_class": "message",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "data_error",
+     "gt_top_origin": "injected"
+    },
+    "B1_semantic_v1.1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.4,
+     "top_class": "agent",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "data_error",
+     "gt_top_origin": "injected"
+    },
+    "B2_semantic_v1.1_no_same_source": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.4,
+     "top_class": "agent",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "data_error",
+     "gt_top_origin": "injected"
+    },
+    "B4_earliest_error": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "agent",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "data_error",
+     "gt_top_origin": "injected"
+    },
+    "B5_last_error": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "agent",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "data_error",
+     "gt_top_origin": "injected"
+    },
+    "B6_random": {
+     "status": "NO_FAULT",
+     "claim": false,
+     "confidence": null,
+     "top_class": null,
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 0,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": true,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "data_error",
+     "gt_top_origin": "injected"
+    },
+    "X_dep_backtrack": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "agent",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "data_error",
+     "gt_top_origin": "injected"
+    },
+    "X_error_propagation": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 0.077709,
+     "top_class": "agent",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.05,
+     "rank_lenient": 20,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "data_error",
+     "gt_top_origin": "injected"
+    },
+    "M_robust_T1": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "data_error",
+     "gt_top_origin": "injected"
+    },
+    "M_robust_T0": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "data_error",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_no_recovery": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "data_error",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_forced": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "data_error",
+     "gt_top_origin": "injected"
+    },
+    "M_T1_no_gcov": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "data_error",
+     "gt_top_origin": "injected"
+    },
+    "M_T0_forced": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "data_error",
+     "gt_top_origin": "injected"
+    },
+    "M_robust_T1+cf": {
+     "status": "ATTRIBUTED",
+     "claim": true,
+     "confidence": 1.0,
+     "top_class": "data_error",
+     "hit1": false,
+     "top3": false,
+     "rr": 0.0,
+     "rank_lenient": null,
+     "n_pred": 1,
+     "pred_hits": 0,
+     "recall": 0.0,
+     "abstain": false,
+     "top_is_nonroot_anomaly": false,
+     "gt_top_class": "data_error",
+     "gt_top_origin": "injected"
+    }
+   },
+   "latency": {
+    "all_sync_ms": 5.860400036908686
+   },
+   "interventions": {
+    "A": {
+     "components": [
+      [
+       "analyst",
+       "aggregate"
+      ]
+     ],
+     "recovered": false
+    },
+    "B": {
+     "components": [
+      [
+       "orchestrator",
+       "*"
+      ]
+     ],
+     "recovered": false
+    },
+    "C": {
+     "components": [],
+     "recovered": false
+    },
+    "D": {
+     "components": [
+      [
+       "planner",
+       "load_request"
+      ]
+     ],
+     "recovered": false
+    },
+    "O": {
+     "components": [
+      [
+       "checker",
+       "recompute"
+      ]
+     ],
+     "recovered": true
+    },
+    "cost_ms": 1704.8575000371784,
+    "n_reruns": 6,
+    "cf_single_recovered": [
+     false
+    ],
+    "cf_pair_recovered": null
+   }
+  }
+ ]
+}

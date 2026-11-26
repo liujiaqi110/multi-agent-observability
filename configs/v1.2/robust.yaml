@@ -1,0 +1,8 @@
+# robust (v1.2 candidate) hyper-parameters. Tuned ONLY on dev3 (experiments/v1.2/tune_dev.py, log
+# experiments/v1.2/logs/tune_dev_round1.json; objective top1 - nonfatal_misattr - clean_fpr, ties -> higher
+# coverage, then smaller tau_conf). Frozen with its sha256 in the pre-registration before eval3 exists.
+tau_conf: 0.5
+tau_margin: 0.0
+ref_strong_score: 0.4
+# B6 random baseline: P(declare a fault) = share of dev3 tasks whose ground-truth class is "faulty" (48/150)
+random_p_fault: 0.32

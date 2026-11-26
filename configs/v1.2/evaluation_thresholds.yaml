@@ -1,0 +1,21 @@
+# v1.2 pre-registered thresholds (frozen before eval3 is generated; sha256 recorded in preregistration.md).
+# Algorithm promotion gate (G-ALG) and engineering gate are separate.
+alpha: 0.05                       # family-wise, Holm over H1 H2 H3 H4a H4b H5
+bootstrap_reps: 10000
+bootstrap_seed: 20261126
+cluster_unit: template_id
+h1_min_gain: 0.10                 # Top-1 gain of M_robust_T0 over B0 (v1.0) required for promotion
+h3_recall_noninferiority_margin: 0.05   # noise handling may cost at most 5 pp Top-1 (CI lower bound)
+h5_effective_coverage_margin: 0.05      # abstention may cost at most 5 pp Top-1 vs forced (CI lower bound)
+max_nonfatal_misattribution: 0.05 # M_robust_T1 on non-fatal tasks
+max_clean_fpr: 0.05               # M_robust_T1 on clean tasks
+min_coverage: 0.60                # share of faulty identifiable tasks where M_robust_T1 claims (ATTRIBUTED/CANDIDATE_SET)
+human_annotation_required_for_promotion: true
+min_annotators: 2
+min_kappa_for_promotion: 0.6
+sample_size:
+  eval3_mock_tasks: 900           # 300 per domain (power analysis in preregistration.md)
+  eval3_ollama_tasks: 240         # seeded random subset (subset_seed 1202), twin_repeats 2
+  eval3_deepseek_tasks: 3         # smoke only; full run BLOCKED (no paid budget authorization)
+  llm_attribution_ollama_tasks: 300   # B3o on a seeded subset (subset_seed 77) of the mock run
+  llm_attribution_deepseek_calls: 20  # B3 smoke cap

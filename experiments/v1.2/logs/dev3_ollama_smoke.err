@@ -1,0 +1,6 @@
+[dev3] 1/6 dev3-approval-014 normal -> clean M=False B0=None
+[dev3] 2/6 dev3-approval-016 normal -> clean M=True B0=None
+[dev3] 3/6 dev3-approval-042 propagation -> faulty M=False B0=False
+[dev3] 4/6 dev3-data-008 propagation -> nonfatal M=False B0=None
+[dev3] 5/6 dev3-rag-020 reasoning -> faulty M=True B0=False
+[dev3] 6/6 dev3-rag-036 wrong_tool_data -> nonfatal M=False B0=None
