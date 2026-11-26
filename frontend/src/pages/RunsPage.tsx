@@ -34,18 +34,22 @@ export default function RunsPage() {
     api.meta().then(setMeta).catch((e) => setError(String(e)));
   }, []);
   useEffect(() => {
-    api.samples(split).then((s) => {
-      setSamples(s);
-      setSampleId(s[0]?.sample_id ?? "");
-    });
+    api.samples(split)
+      .then((s) => {
+        setSamples(s);
+        setSampleId(s[0]?.sample_id ?? "");
+      })
+      .catch((e) => setError(String(e)));
   }, [split]);
   const load = () => {
     const q: Record<string, any> = { limit: 200, include_replays: filter.showReplays };
     if (filter.status) q.status = filter.status;
-    api.traces(q).then((r) => {
-      setTraces(r.items);
-      setTotal(r.total);
-    });
+    api.traces(q)
+      .then((r) => {
+        setTraces(r.items);
+        setTotal(r.total);
+      })
+      .catch((e) => setError(String(e)));
   };
   useEffect(load, [filter]);
 
@@ -85,7 +89,7 @@ export default function RunsPage() {
                   <div>
                     <label>Split</label>
                     <select value={split} onChange={(e) => setSplit(e.target.value)}>
-                      {["dev", "calibration", "test", "stress"].map((s) => (
+                      {["dev", "calibration", "test", "stress", "dev2", "cal2", "eval2"].map((s) => (
                         <option key={s}>{s}</option>
                       ))}
                     </select>

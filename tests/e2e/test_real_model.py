@@ -41,3 +41,34 @@ async def test_deepseek_end_to_end(ctx, deepseek):
     judge = next(r for r in ev["results"] if r["metric"] == "plan_quality_judge")
     assert judge["judge"]["parse_status"] in ("ok", "ok_extracted")
     assert judge["judge"]["self_evaluation"] is False or judge["judge"]["model"]  # recorded either way
+
+
+@pytest.fixture()
+def ollama():
+    import httpx
+
+    s = Settings.from_env()
+    try:
+        tags = httpx.get(f"{s.ollama_base_url}/api/tags", timeout=5).json()
+    except Exception:  # noqa: BLE001
+        pytest.skip("Ollama not reachable")
+    if not any(m.get("name") == s.ollama_model for m in tags.get("models", [])):
+        pytest.skip(f"Ollama model {s.ollama_model} not pulled")
+    return make_provider(s, "ollama")
+
+
+async def test_ollama_end_to_end_travel_and_rag(ctx, ollama):
+    from agent_observability.scenarios import rag
+
+    res = await run_task(ctx.tel, ctx.store, TaskInput(task_id="ol-1", request=NORMAL_REQUEST), RunOptions(provider=ollama))
+    assert validate_trace(ctx.store, res.trace_id)["valid"]
+    llm = [s for s in ctx.store.get_spans(res.trace_id) if s["span_kind"] == "llm"]
+    assert llm and all(s["model"].startswith("qwen2.5:7b@") and s["input_tokens"] for s in llm)
+    assert res.result.outcome == "plan", res.result
+    c = list(rag.kb()["companies"].values())[50]
+    res2 = await run_task(ctx.tel, ctx.store, TaskInput(task_id="ol-2", workflow="rag",
+                                                        request=f"When was {c['name']} founded and how many employees does it have?"),
+                          RunOptions(provider=ollama))
+    assert validate_trace(ctx.store, res2.trace_id)["valid"]
+    assert res2.result.outcome == "answered" and res2.result.artifact["founded"] == c["founded"]
+    print("ollama outcomes:", res.result.outcome, res.result.reason, "|", res2.result.outcome, res2.result.artifact)

@@ -45,7 +45,7 @@ export default function BenchmarksPage({ runId }: { runId?: string }) {
       <div className="panel">
         <h3>Start a benchmark</h3>
         <div className="row small" style={{ alignItems: "flex-end" }}>
-          <div><label>split</label><select value={form.split} onChange={(e) => setForm({ ...form, split: e.target.value })}>{["dev", "calibration", "test", "stress"].map((s) => <option key={s}>{s}</option>)}</select></div>
+          <div><label>split</label><select value={form.split} onChange={(e) => setForm({ ...form, split: e.target.value })}>{["dev", "calibration", "test", "stress", "dev2", "cal2", "eval2"].map((s) => <option key={s}>{s}</option>)}</select></div>
           <div><label>seeds</label><input value={form.seeds} onChange={(e) => setForm({ ...form, seeds: e.target.value })} style={{ width: 80 }} /></div>
           <div><label>provider</label><select value={form.provider} onChange={(e) => setForm({ ...form, provider: e.target.value })}><option>mock</option><option>deepseek</option><option>ollama</option></select></div>
           <div><label>limit</label><input value={form.limit} placeholder="all" onChange={(e) => setForm({ ...form, limit: e.target.value })} style={{ width: 60 }} /></div>
@@ -53,8 +53,11 @@ export default function BenchmarksPage({ runId }: { runId?: string }) {
           <button onClick={start}>Start</button>
         </div>
         <ErrorBox error={error} />
-        {(list?.jobs ?? []).filter((j: Json) => j.status !== "done").map((j: Json) => (
-          <div key={j.job_id} className="small">job {short(j.job_id)} <Chip v={j.status} /> {j.error}</div>
+        {(list?.jobs ?? []).slice(0, 8).map((j: Json) => (
+          <div key={j.id} className="small">
+            job {short(j.id)} · {j.params?.split} · <Chip v={j.status === "done" ? "pass" : j.status === "failed" ? "fail" : "running"} label={j.status} />
+            {j.result?.run_id && <a onClick={() => go(`/benchmarks/${j.result.run_id}`)}> {j.result.run_id}</a>} <span className="muted">{(j.error ?? "").slice(0, 160)}</span>
+          </div>
         ))}
       </div>
       <div className="panel">
@@ -129,6 +132,7 @@ function BenchmarkDetail({ runId }: { runId: string }) {
     };
   }, [r, methods]);
   if (!r) return <div className="muted">loading…</div>;
+  if (r.config?.benchmark_version === "v2") return <V2Detail r={r} />;
   const s = r.summary;
   return (
     <>
@@ -176,6 +180,69 @@ function BenchmarkDetail({ runId }: { runId: string }) {
                 <td>{x.attribution.earliest_error?.has_fault ? x.attribution.earliest_error.rank ?? "miss" : ""}</td>
                 <td className="small">{Object.entries(x.metrics).filter(([, v]: any) => v.verdict === "fail").map(([k]) => k).join(", ")}</td>
                 <td>{fmtMs(x.duration_ms)}</td>
+                <td><a onClick={() => go(`/trace/${x.trace_id}`)}>{short(x.trace_id)}</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+function V2Detail({ r }: { r: Json }) {
+  const recs: Json[] = r.samples;
+  const methods = Object.keys(recs[0]?.attribution ?? {});
+  const faulty = recs.filter((x) => x.manifested);
+  const clean = recs.filter((x) => x.stratum === "clean");
+  const rate = (xs: Json[], f: (x: Json) => boolean) => (xs.length ? xs.filter(f).length / xs.length : null);
+  const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+  return (
+    <>
+      <div className="panel">
+        <a onClick={() => go("/benchmarks")}>← all runs</a>
+        <h3>{r.name} <span className="small muted">{r.id}</span></h3>
+        <div className="kv small">
+          <div>dataset</div><div>{r.dataset_version} · {recs.length} independent tasks (seed {r.config.seeds.join(",")})</div>
+          <div>provider / model</div><div>{r.config.provider} / {r.config.model} {r.config.mock ? <Chip v="inconclusive" label="MOCK" /> : <Chip v="ok" label="real model" />}</div>
+          <div>git / freeze</div><div>{r.git_sha} · {r.config.frozen?.freeze_tag ?? "—"}</div>
+          <div>noise</div><div>{r.config.noise_rate ?? 0}</div>
+          <div>population</div><div>{faulty.length} manifested faulty · {recs.filter((x) => x.manifested === false).length} non-manifested · {clean.length} clean</div>
+        </div>
+      </div>
+      <div className="panel">
+        <h3>Attribution (manifested faulty tasks; FP on clean tasks)</h3>
+        <table>
+          <thead><tr><th>method</th><th>Top-1</th><th>Top-3</th><th>MRR</th><th>missed</th><th>unknown</th><th>clean FP</th><th>mean latency</th></tr></thead>
+          <tbody>
+            {methods.map((m) => (
+              <tr key={m}>
+                <td>{m}</td>
+                <td>{fmtPct(rate(faulty, (x) => !!x.attribution[m]?.top1))}</td>
+                <td>{fmtPct(rate(faulty, (x) => !!x.attribution[m]?.top3))}</td>
+                <td>{mean(faulty.map((x) => x.attribution[m]?.rr ?? 0))?.toFixed(3)}</td>
+                <td>{fmtPct(rate(faulty, (x) => x.attribution[m]?.verdict === "no_fault"))}</td>
+                <td>{fmtPct(rate(faulty, (x) => x.attribution[m]?.verdict === "unknown"))}</td>
+                <td>{fmtPct(rate(clean, (x) => !!x.attribution[m]?.false_positive))}</td>
+                <td>{fmtMs(mean(faulty.map((x) => x.attribution[m]?.latency_ms ?? 0)))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="note">Point estimates only; confidence intervals and paired tests are in docs/reports/statistics_v1.1.md.</div>
+      </div>
+      <div className="panel">
+        <h3>Task-level results</h3>
+        <table>
+          <thead><tr><th>task</th><th>workflow</th><th>stratum</th><th>fault classes</th><th>manifested</th><th>expected → actual</th><th>semantic rank</th><th>v1 graph rank</th><th>trace</th></tr></thead>
+          <tbody>
+            {recs.map((x) => (
+              <tr key={x.sample_id}>
+                <td className="small">{x.sample_id}</td><td>{x.workflow}</td><td>{x.stratum}</td>
+                <td className="small">{(x.fault_classes ?? []).join(", ")}</td><td>{x.manifested == null ? "" : String(x.manifested)}</td>
+                <td><Chip v={x.metrics?.task_success === "pass" ? "pass" : "fail"} label={`${x.expected_outcome} → ${x.outcome}`} /></td>
+                <td>{x.attribution.semantic_graph?.rank ?? (x.stratum === "clean" ? "" : "miss")}</td>
+                <td>{x.attribution.graph?.rank ?? (x.stratum === "clean" ? "" : "miss")}</td>
                 <td><a onClick={() => go(`/trace/${x.trace_id}`)}>{short(x.trace_id)}</a></td>
               </tr>
             ))}

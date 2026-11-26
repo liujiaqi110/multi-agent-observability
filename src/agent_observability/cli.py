@@ -76,6 +76,34 @@ def cmd_benchmark(args) -> int:
     return 0
 
 
+def cmd_benchmark2(args) -> int:
+    from .benchmark.runner_v2 import run_v2
+    from .providers import make_provider
+
+    ctx = build_context()
+    row = asyncio.run(run_v2(ctx.store, ctx.gt_store, ctx.tel, split=args.split,
+                             provider=make_provider(ctx.settings, args.provider), seed=args.seed,
+                             name=args.name or f"{args.split}-{args.provider}", with_cf=args.cf, limit=args.limit,
+                             noise_rate=args.noise, progress=False))
+    _print({"run_id": row["id"], "dataset_version": row["dataset_version"], "n_tasks": len(row["samples"]),
+            "file": f"experiments/runs/{row['id']}.json"})
+    return 0
+
+
+def cmd_audit2(args) -> int:
+    from .benchmark.audit_v2 import run_audit_v2
+
+    res = run_audit_v2()
+    _print(res)
+    return 0 if res["passed"] else 1
+
+
+def cmd_retention(args) -> int:
+    ctx = build_context()
+    _print(ctx.store.apply_retention(args.days, args.mode))
+    return 0
+
+
 def cmd_gate(args) -> int:
     from .benchmark.gate import compare_runs, load_gates
 
@@ -169,6 +197,21 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--candidate", required=True)
     s.add_argument("--gates", default=None, help="gates YAML (default experiments/gates.yaml; v2: experiments/gates_v2.yaml)")
     s.set_defaults(fn=cmd_gate)
+    s = sub.add_parser("benchmark2", help="benchmark v2 (one record per independent task)")
+    s.add_argument("--split", default="dev2", choices=["dev2", "cal2", "eval2"])
+    s.add_argument("--provider", default="mock")
+    s.add_argument("--seed", type=int, default=1)
+    s.add_argument("--name", default=None)
+    s.add_argument("--cf", action="store_true")
+    s.add_argument("--limit", type=int, default=None)
+    s.add_argument("--noise", type=float, default=0.0)
+    s.set_defaults(fn=cmd_benchmark2)
+    s = sub.add_parser("audit2")
+    s.set_defaults(fn=cmd_audit2)
+    s = sub.add_parser("retention")
+    s.add_argument("--days", type=float, required=True)
+    s.add_argument("--mode", default="payloads", choices=["payloads", "delete"])
+    s.set_defaults(fn=cmd_retention)
     s = sub.add_parser("audit")
     s.set_defaults(fn=cmd_audit)
     s = sub.add_parser("eval")

@@ -22,7 +22,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.5"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.5", "playwright>=1.45"]
 
 [project.scripts]
 mao = "agent_observability.cli:main"
@@ -40,8 +40,9 @@ asyncio_default_fixture_loop_scope = "function"
 markers = [
   "real_model: requires a configured real model provider (Ollama/OpenAI-compatible); skipped by default",
   "docker: requires a running Docker daemon",
+  "browser: drives a real Chromium via Playwright (needs frontend/dist)",
 ]
-addopts = "-m 'not real_model'"
+addopts = "-m 'not real_model and not browser'"
 
 [tool.ruff]
 line-length = 110

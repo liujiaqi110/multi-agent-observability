@@ -26,7 +26,7 @@ from agent_observability.replay.engine import counterfactual, recorded_replay
 from agent_observability.runtime.contracts import TaskInput
 from agent_observability.runtime.orchestrator import RuntimeConfig
 from agent_observability.runtime.runner import RunOptions, run_task
-from agent_observability.scenarios import approval, rag
+from agent_observability.scenarios import rag
 from agent_observability.telemetry.validation import validate_trace
 from agent_observability.tools.executor import EnvironmentNoise, IdempotencyConflict
 from tests.conftest import NORMAL_REQUEST
@@ -283,11 +283,3 @@ def test_jobs_survive_restart(tmp_path):
                 break
             time.sleep(0.1)
     assert j["status"] == "done" and j["attempts"] == 2 and j["result"]["run_id"]
-
-
-def test_concurrent_runs_stay_isolated(client_factory=None, tmp_path=None):
-    pass  # covered by tests/integration/test_concurrency.py
-
-
-def _unused():  # keep imports referenced
-    return approval

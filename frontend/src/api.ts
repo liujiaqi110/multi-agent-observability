@@ -3,9 +3,14 @@
 export type Json = Record<string, any>;
 
 async function req<T = any>(path: string, init?: RequestInit): Promise<T> {
+  const token = localStorage.getItem("mao_token");
   const r = await fetch(path, {
     ...init,
-    headers: { "content-type": "application/json", ...(init?.headers || {}) },
+    headers: {
+      "content-type": "application/json",
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+      ...(init?.headers || {}),
+    },
   });
   const text = await r.text();
   const body = text ? JSON.parse(text) : null;
@@ -40,6 +45,7 @@ export const api = {
   benchmarks: () => req("/api/benchmarks"),
   benchmark: (id: string) => req(`/api/benchmarks/${id}`),
   startBenchmark: (body: Json) => req("/api/benchmarks", { method: "POST", body: JSON.stringify(body) }),
+  job: (id: string) => req(`/api/jobs/${id}`),
   gate: (baseline: string, candidate: string) =>
     req(`/api/gate?${new URLSearchParams({ baseline, candidate })}`),
   audit: () => req("/api/audit"),

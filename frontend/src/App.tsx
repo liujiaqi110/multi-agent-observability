@@ -53,6 +53,18 @@ export default function App() {
         </nav>
         <span className="health">
           API: {health?.status ?? "…"} · traces: {health?.traces ?? "—"} · db: {health?.db ?? "—"}
+          {health?.auth && (
+            <>
+              {" "}· token{" "}
+              <input
+                aria-label="API token"
+                type="password"
+                defaultValue={localStorage.getItem("mao_token") ?? ""}
+                onChange={(e) => localStorage.setItem("mao_token", e.target.value)}
+                style={{ width: 110, padding: "1px 4px" }}
+              />
+            </>
+          )}
         </span>
       </header>
       <main>{page}</main>

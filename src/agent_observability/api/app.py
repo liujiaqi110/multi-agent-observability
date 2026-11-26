@@ -49,13 +49,14 @@ class FaultIn(BaseModel):
 
 class RunIn(BaseModel):
     request: str | None = None
-    split: Literal["dev", "calibration", "test", "stress"] | None = None
+    split: Literal["dev", "calibration", "test", "stress", "dev2", "cal2", "eval2"] | None = None
     sample_id: str | None = None
     inject_sample_faults: bool = True
     faults: list[FaultIn] = Field(default_factory=list)
     provider: str = "mock"
     seed: int = 1
     scenario_id: str = "custom"
+    workflow: Literal["travel", "rag", "code", "data", "approval"] = "travel"
 
 
 class EvalIn(BaseModel):
@@ -95,7 +96,12 @@ class BenchmarkIn(BaseModel):
 
 
 def _sample(split: str, sample_id: str) -> dict[str, Any]:
-    for s in datasets.load_samples(split):
+    if split.endswith("2"):
+        from ..benchmark import datasets_v2
+        rows = datasets_v2.load(split)[0]
+    else:
+        rows = datasets.load_samples(split)
+    for s in rows:
         if s["sample_id"] == sample_id:
             return s
     raise HTTPException(404, f"sample {sample_id} not in {split}")
@@ -238,8 +244,12 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
         }
 
     @app.get("/api/datasets/{split}/samples")
-    def samples(split: Literal["dev", "calibration", "test", "stress"]) -> list[dict[str, Any]]:
-        return datasets.load_samples(split)  # inputs + expectations only; no fault plans
+    def samples(split: Literal["dev", "calibration", "test", "stress", "dev2", "cal2", "eval2"]) -> list[dict[str, Any]]:
+        # inputs + expectations only; fault plans are never served
+        if split.endswith("2"):
+            from ..benchmark import datasets_v2
+            return datasets_v2.load(split)[0]
+        return datasets.load_samples(split)
 
     # ---------------------------------------------------------------- traces
     @app.get("/api/traces")
@@ -301,7 +311,12 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
             request, scenario = s["request"], f"dataset:{body.split}"
             attrs.update({"sample_id": s["sample_id"], "split": body.split})
             if body.inject_sample_faults:
-                specs = [FaultSpec.from_dict(f) for f in datasets.load_fault_plans(body.split).get(s["sample_id"], [])]
+                if body.split.endswith("2"):
+                    from ..benchmark import datasets_v2
+                    plan = datasets_v2.load(body.split)[1][s["sample_id"]]["faults"]
+                else:
+                    plan = datasets.load_fault_plans(body.split).get(s["sample_id"], [])
+                specs = [FaultSpec.from_dict(f) for f in plan]
         elif body.request:
             request = body.request
         else:
@@ -309,7 +324,8 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
         for i, f in enumerate(body.faults):
             specs.append(FaultSpec.from_dict({**f.model_dump(), "fault_id": f"api-{i + 1}"}))
         inj = FaultInjector(specs, seed=body.seed, gt_store=ctx.gt_store) if specs else None
-        task = TaskInput(task_id=f"api-{new_id()[:8]}", scenario_id=scenario, request=request)
+        task = TaskInput(task_id=f"api-{new_id()[:8]}", scenario_id=scenario, request=request,
+                         workflow=(s.get("workflow") if body.sample_id else body.workflow) or "travel")
         try:
             res = await run_task(ctx.tel, ctx.store, task, RunOptions(provider=provider, seed=body.seed, interceptor=inj,
                                                                      attributes=attrs))
