@@ -79,6 +79,7 @@ class TraceWriter:
         self.pending = 0
         self.per_trace: dict[str, int] = defaultdict(int)
         self.failed_traces: dict[str, str] = {}
+        self._poisoned_ops: set[int] = set()  # ids of operations already counted as poisoned
         self.stats = WriterStats()
         self._wake = asyncio.Event()
         self._changed = asyncio.Condition()
@@ -219,6 +220,7 @@ class TraceWriter:
 
     def _done(self, op: Op) -> None:
         self.pending -= 1
+        self._poisoned_ops.discard(id(op))
         self.per_trace[op.trace_id] -= 1
         if self.metrics is not None:
             self.metrics.writer_pending.set(self.pending)
@@ -235,6 +237,9 @@ class TraceWriter:
                 op = batch[0]
                 msg = f"{op.kind} rejected: {type(exc).__name__}: {str(exc).splitlines()[0][:200]}"
                 self.failed_traces[op.trace_id] = msg
+                if id(op) in self._poisoned_ops:  # D-070: re-isolated after a transient retry of the same batch
+                    return 1
+                self._poisoned_ops.add(id(op))
                 self.stats.poisoned += 1
                 self.stats.failures.append(f"{op.trace_id}: {msg}")
                 del self.stats.failures[:-100]

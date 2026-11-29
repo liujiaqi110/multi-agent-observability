@@ -2,11 +2,35 @@
 
 from __future__ import annotations
 
+import ssl
+import threading
 from typing import Any
 
 import httpx
 
 from .base import ModelResponse, ProviderError, classify_http_error
+
+_SSL: ssl.SSLContext | None = None
+_SSL_LOCK = threading.Lock()
+
+
+def _ssl_context() -> ssl.SSLContext:
+    """D-065: ``httpx.AsyncClient()`` builds a new SSLContext and loads the CA bundle synchronously (~0.25 s of CPU on
+    the event loop per model call, measured). Build it once per process and share it (SSLContext is thread-safe)."""
+    global _SSL
+    if _SSL is None:
+        with _SSL_LOCK:
+            if _SSL is None:
+                _SSL = httpx.create_ssl_context()
+    return _SSL
+
+
+async def _client(timeout: float) -> httpx.AsyncClient:
+    if _SSL is None:  # first call of the process: build the context off the event loop
+        import asyncio
+
+        await asyncio.to_thread(_ssl_context)
+    return httpx.AsyncClient(timeout=timeout, verify=_ssl_context())
 
 
 class OllamaProvider:
@@ -21,7 +45,7 @@ class OllamaProvider:
 
     async def model_version(self) -> str:
         if self._digest is None:
-            async with httpx.AsyncClient(timeout=10) as c:
+            async with await _client(10) as c:
                 r = await c.get(f"{self.base_url}/api/tags")
                 r.raise_for_status()
                 for m in r.json().get("models", []):
@@ -42,7 +66,7 @@ class OllamaProvider:
         if json_mode:
             body["format"] = "json"
         try:
-            async with httpx.AsyncClient(timeout=self.timeout_s) as c:
+            async with await _client(self.timeout_s) as c:
                 r = await c.post(f"{self.base_url}/api/chat", json=body)
                 r.raise_for_status()
                 data = r.json()
@@ -86,7 +110,7 @@ class OpenAICompatibleProvider:
             body["response_format"] = {"type": "json_object"}
         headers = {"Authorization": f"Bearer {self._api_key}"} if self._api_key else {}
         try:
-            async with httpx.AsyncClient(timeout=self.timeout_s) as c:
+            async with await _client(self.timeout_s) as c:
                 r = await c.post(f"{self.base_url}/chat/completions", json=body, headers=headers)
                 r.raise_for_status()
                 data = r.json()

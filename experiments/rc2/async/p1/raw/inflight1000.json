@@ -1,0 +1,406 @@
+{
+ "meta": {
+  "git_head": "8e9726aa434bae4d07912ca0b02be46a703e39c1",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22621-SP0",
+  "cpu_count": 32,
+  "db": "127.0.0.1:55432/mao_test",
+  "started": "2026-11-30T00:27:17+0800"
+ },
+ "enqueue_s": 4.29,
+ "status_before_workers": {
+  "queued": 1000
+ },
+ "capacity": "2 processes x concurrency 16 = 32 executing at most",
+ "final": {
+  "succeeded": 1000
+ },
+ "wall_s": 29.26,
+ "peak_running": 32,
+ "peak_queued": 1000,
+ "traces_by_status": {
+  "completed": 1000
+ },
+ "succeeded_items_with_completed_trace": 1000,
+ "attempts": {
+  "1": 1000
+ },
+ "spans_total_and_traces": [
+  27000,
+  1000
+ ],
+ "open_spans": 0,
+ "throughput_tasks_per_s": 34.18,
+ "max_loop_lag_ms_per_worker": [
+  75.0,
+  75.0
+ ],
+ "loop_lag_over_100ms_per_worker": [
+  0,
+  0
+ ],
+ "worker_stats": [
+  {
+   "worker": "inflight1000-w0",
+   "stats": {
+    "claimed": 500,
+    "succeeded": 500,
+    "failed": 0,
+    "retried": 0,
+    "dead_letter": 0,
+    "cancelled": 0,
+    "stale": 0,
+    "released": 0,
+    "writer_pressure_waits": 0,
+    "max_loop_lag_ms": 75.0,
+    "loop_lag_over_100ms": 0
+   }
+  },
+  {
+   "worker": "inflight1000-w1",
+   "stats": {
+    "claimed": 500,
+    "succeeded": 500,
+    "failed": 0,
+    "retried": 0,
+    "dead_letter": 0,
+    "cancelled": 0,
+    "stale": 0,
+    "released": 0,
+    "writer_pressure_waits": 0,
+    "max_loop_lag_ms": 75.0,
+    "loop_lag_over_100ms": 0
+   }
+  }
+ ],
+ "samples": [
+  {
+   "t": 0.04,
+   "queued": 1000
+  },
+  {
+   "t": 0.58,
+   "queued": 1000
+  },
+  {
+   "t": 1.12,
+   "queued": 1000
+  },
+  {
+   "t": 1.64,
+   "running": 32,
+   "queued": 967,
+   "succeeded": 1
+  },
+  {
+   "t": 2.17,
+   "running": 28,
+   "queued": 967,
+   "succeeded": 5
+  },
+  {
+   "t": 2.69,
+   "running": 32,
+   "queued": 930,
+   "succeeded": 38
+  },
+  {
+   "t": 3.21,
+   "running": 13,
+   "queued": 922,
+   "succeeded": 65
+  },
+  {
+   "t": 3.73,
+   "running": 32,
+   "queued": 893,
+   "succeeded": 75
+  },
+  {
+   "t": 4.26,
+   "running": 22,
+   "queued": 876,
+   "succeeded": 102
+  },
+  {
+   "t": 4.8,
+   "running": 23,
+   "queued": 859,
+   "succeeded": 118
+  },
+  {
+   "t": 5.32,
+   "running": 32,
+   "queued": 834,
+   "succeeded": 134
+  },
+  {
+   "t": 5.85,
+   "running": 32,
+   "queued": 818,
+   "succeeded": 150
+  },
+  {
+   "t": 6.39,
+   "running": 32,
+   "queued": 797,
+   "succeeded": 171
+  },
+  {
+   "t": 6.92,
+   "running": 25,
+   "queued": 777,
+   "succeeded": 198
+  },
+  {
+   "t": 7.45,
+   "running": 21,
+   "queued": 765,
+   "succeeded": 214
+  },
+  {
+   "t": 7.98,
+   "running": 27,
+   "queued": 738,
+   "succeeded": 235
+  },
+  {
+   "t": 8.51,
+   "running": 32,
+   "queued": 722,
+   "succeeded": 246
+  },
+  {
+   "t": 9.04,
+   "running": 32,
+   "queued": 701,
+   "succeeded": 267
+  },
+  {
+   "t": 9.57,
+   "running": 31,
+   "queued": 675,
+   "succeeded": 294
+  },
+  {
+   "t": 10.1,
+   "running": 23,
+   "queued": 667,
+   "succeeded": 310
+  },
+  {
+   "t": 10.63,
+   "running": 29,
+   "queued": 640,
+   "succeeded": 331
+  },
+  {
+   "t": 11.16,
+   "running": 28,
+   "queued": 626,
+   "succeeded": 346
+  },
+  {
+   "t": 11.69,
+   "running": 32,
+   "queued": 605,
+   "succeeded": 363
+  },
+  {
+   "t": 12.22,
+   "running": 32,
+   "queued": 578,
+   "succeeded": 390
+  },
+  {
+   "t": 12.76,
+   "running": 26,
+   "queued": 568,
+   "succeeded": 406
+  },
+  {
+   "t": 13.29,
+   "running": 29,
+   "queued": 544,
+   "succeeded": 427
+  },
+  {
+   "t": 13.82,
+   "running": 21,
+   "queued": 530,
+   "succeeded": 449
+  },
+  {
+   "t": 14.36,
+   "running": 32,
+   "queued": 509,
+   "succeeded": 459
+  },
+  {
+   "t": 14.89,
+   "running": 32,
+   "queued": 482,
+   "succeeded": 486
+  },
+  {
+   "t": 15.41,
+   "running": 25,
+   "queued": 473,
+   "succeeded": 502
+  },
+  {
+   "t": 15.95,
+   "running": 28,
+   "queued": 449,
+   "succeeded": 523
+  },
+  {
+   "t": 16.48,
+   "running": 28,
+   "queued": 434,
+   "succeeded": 538
+  },
+  {
+   "t": 17.02,
+   "running": 32,
+   "queued": 413,
+   "succeeded": 555
+  },
+  {
+   "t": 17.55,
+   "running": 30,
+   "queued": 388,
+   "succeeded": 582
+  },
+  {
+   "t": 18.09,
+   "running": 30,
+   "queued": 372,
+   "succeeded": 598
+  },
+  {
+   "t": 18.62,
+   "running": 32,
+   "queued": 349,
+   "succeeded": 619
+  },
+  {
+   "t": 19.15,
+   "running": 21,
+   "queued": 333,
+   "succeeded": 646
+  },
+  {
+   "t": 19.69,
+   "running": 21,
+   "queued": 317,
+   "succeeded": 662
+  },
+  {
+   "t": 20.21,
+   "running": 32,
+   "queued": 290,
+   "succeeded": 678
+  },
+  {
+   "t": 20.75,
+   "running": 30,
+   "queued": 276,
+   "succeeded": 694
+  },
+  {
+   "t": 21.29,
+   "running": 32,
+   "queued": 253,
+   "succeeded": 715
+  },
+  {
+   "t": 21.82,
+   "running": 23,
+   "queued": 235,
+   "succeeded": 742
+  },
+  {
+   "t": 22.36,
+   "running": 21,
+   "queued": 221,
+   "succeeded": 758
+  },
+  {
+   "t": 22.88,
+   "running": 32,
+   "queued": 194,
+   "succeeded": 774
+  },
+  {
+   "t": 23.42,
+   "running": 28,
+   "queued": 178,
+   "succeeded": 794
+  },
+  {
+   "t": 23.96,
+   "running": 32,
+   "queued": 157,
+   "succeeded": 811
+  },
+  {
+   "t": 24.5,
+   "running": 22,
+   "queued": 140,
+   "succeeded": 838
+  },
+  {
+   "t": 25.03,
+   "running": 32,
+   "queued": 125,
+   "succeeded": 843
+  },
+  {
+   "t": 25.57,
+   "running": 32,
+   "queued": 98,
+   "succeeded": 870
+  },
+  {
+   "t": 26.1,
+   "running": 27,
+   "queued": 87,
+   "succeeded": 886
+  },
+  {
+   "t": 26.63,
+   "running": 29,
+   "queued": 64,
+   "succeeded": 907
+  },
+  {
+   "t": 27.16,
+   "running": 21,
+   "queued": 50,
+   "succeeded": 929
+  },
+  {
+   "t": 27.69,
+   "running": 32,
+   "queued": 29,
+   "succeeded": 939
+  },
+  {
+   "t": 28.21,
+   "running": 29,
+   "queued": 5,
+   "succeeded": 966
+  },
+  {
+   "t": 28.74,
+   "running": 18,
+   "succeeded": 982
+  },
+  {
+   "t": 29.26,
+   "succeeded": 1000
+  }
+ ],
+ "elapsed_s": 34.5
+}

@@ -1,0 +1,1144 @@
+{
+ "a": {
+  "label": "m0-rc1-fresh",
+  "meta": {
+   "image": "mao:rc1-app",
+   "image_id": "sha256:039df92f13b3bceaa6b9cd4ad611b3743bac6c2ea7da0c432adcbf58f0979c4c",
+   "git_head": "14ce53fc9bbff0f4ed6976e4ad203736756f3806",
+   "extra_env": [
+    "MAO_PG_ARCHIVE=0"
+   ],
+   "started": "2026-11-29T18:57:04+0800",
+   "project": "mao-perf",
+   "keep_data": false,
+   "ready_after_s": 10.5,
+   "counts_before": {
+    "traces": 0,
+    "spans": 0,
+    "events": 0,
+    "work_items": 0
+   },
+   "counts": {
+    "traces": 3601,
+    "spans": 84627,
+    "events": 84647,
+    "work_items": 1801
+   },
+   "work_status": "{ \"succeeded\" : 1801 }",
+   "finished": "2026-11-29T19:04:16+0800"
+  },
+  "phases": {
+   "warmup": {
+    "enqueue_work": {
+     "n": 75,
+     "p50_ms": 22.891099999924336,
+     "p95_ms": 28.76990000004298,
+     "p99_ms": 37.59330000002592,
+     "mean_ms": 23.289700000016943,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 75
+    },
+    "get_work": {
+     "n": 150,
+     "p50_ms": 15.015599999969709,
+     "p95_ms": 21.600499999749445,
+     "p99_ms": 25.654199999735283,
+     "mean_ms": 15.003652666661461,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 1,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 150
+    },
+    "list_traces": {
+     "n": 300,
+     "p50_ms": 11.324600000079954,
+     "p95_ms": 20.728100000269478,
+     "p99_ms": 24.18600000009974,
+     "mean_ms": 12.797176000008221,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 300
+    },
+    "otlp_batch": {
+     "n": 75,
+     "p50_ms": 19.431900000199676,
+     "p95_ms": 24.546399999962887,
+     "p99_ms": 57.120100000247476,
+     "mean_ms": 20.49463199998475,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 75
+    },
+    "_wall_s": 29.927681699999994
+   },
+   "step_25": {
+    "get_work": {
+     "n": 150,
+     "p50_ms": 15.480399999887595,
+     "p95_ms": 21.68889999984458,
+     "p99_ms": 24.13750000005166,
+     "mean_ms": 15.573374000002028,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 150
+    },
+    "list_traces": {
+     "n": 300,
+     "p50_ms": 11.972299999797542,
+     "p95_ms": 20.76169999963895,
+     "p99_ms": 24.00820000002568,
+     "mean_ms": 13.443761666655215,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 300
+    },
+    "otlp_batch": {
+     "n": 75,
+     "p50_ms": 20.031699999890407,
+     "p95_ms": 24.752100000114297,
+     "p99_ms": 31.580100000155653,
+     "mean_ms": 20.542637333322393,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 75
+    },
+    "enqueue_work": {
+     "n": 75,
+     "p50_ms": 23.577599999953236,
+     "p95_ms": 29.391800000212243,
+     "p99_ms": 70.03549999990355,
+     "mean_ms": 24.508497333342046,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 75
+    },
+    "_wall_s": 59.82486919999974
+   },
+   "step_50": {
+    "get_work": {
+     "n": 300,
+     "p50_ms": 16.6599999997743,
+     "p95_ms": 23.733099999844853,
+     "p99_ms": 32.17320000021573,
+     "mean_ms": 17.20109566666755,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 300
+    },
+    "list_traces": {
+     "n": 600,
+     "p50_ms": 13.073200000235374,
+     "p95_ms": 23.41180000030363,
+     "p99_ms": 29.60990000019592,
+     "mean_ms": 14.816641000013533,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 600
+    },
+    "otlp_batch": {
+     "n": 150,
+     "p50_ms": 21.317000000180997,
+     "p95_ms": 28.76800000012736,
+     "p99_ms": 33.94150000031004,
+     "mean_ms": 22.046090666717646,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 150
+    },
+    "enqueue_work": {
+     "n": 150,
+     "p50_ms": 26.17419999978665,
+     "p95_ms": 36.07250000004569,
+     "p99_ms": 39.24700000015946,
+     "mean_ms": 26.86253999998674,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 150
+    },
+    "_wall_s": 59.92707359999986
+   },
+   "step_100": {
+    "get_work": {
+     "n": 1200,
+     "p50_ms": 17.241899999589805,
+     "p95_ms": 26.360299999851122,
+     "p99_ms": 40.063699999791424,
+     "mean_ms": 17.898828499996473,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 1200
+    },
+    "list_traces": {
+     "n": 2400,
+     "p50_ms": 13.85519999985263,
+     "p95_ms": 25.523599999814905,
+     "p99_ms": 36.62350000013248,
+     "mean_ms": 15.95265212500389,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 2400
+    },
+    "otlp_batch": {
+     "n": 600,
+     "p50_ms": 22.069199999805278,
+     "p95_ms": 34.00319999991552,
+     "p99_ms": 52.51100000032238,
+     "mean_ms": 23.55167300001843,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 600
+    },
+    "enqueue_work": {
+     "n": 600,
+     "p50_ms": 27.564500000153203,
+     "p95_ms": 39.78460000007544,
+     "p99_ms": 48.900400000093214,
+     "mean_ms": 28.690702333349236,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 600
+    },
+    "_wall_s": 119.97111010000026
+   },
+   "step_150": {
+    "list_traces": {
+     "n": 1800,
+     "p50_ms": 17.40350000000035,
+     "p95_ms": 42.11440000017319,
+     "p99_ms": 51.743099999839615,
+     "mean_ms": 20.548705611108492,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 1800
+    },
+    "get_work": {
+     "n": 900,
+     "p50_ms": 17.626799999561626,
+     "p95_ms": 35.7004000006782,
+     "p99_ms": 46.628900000087015,
+     "mean_ms": 18.78496744445076,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 900
+    },
+    "otlp_batch": {
+     "n": 450,
+     "p50_ms": 24.937799999861454,
+     "p95_ms": 60.67050000001473,
+     "p99_ms": 78.14019999932498,
+     "mean_ms": 33.68977133332717,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 450
+    },
+    "enqueue_work": {
+     "n": 450,
+     "p50_ms": 30.401400000300782,
+     "p95_ms": 52.48149999988527,
+     "p99_ms": 65.15410000019983,
+     "mean_ms": 34.32135711109772,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 450
+    },
+    "_wall_s": 59.993072400000074
+   },
+   "burst_300": {
+    "otlp_batch": {
+     "n": 300,
+     "p50_ms": 30.772300000535324,
+     "p95_ms": 91.2359000003562,
+     "p99_ms": 126.7243000002054,
+     "mean_ms": 43.96739200001624,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 300
+    },
+    "get_work": {
+     "n": 600,
+     "p50_ms": 19.45979999982228,
+     "p95_ms": 61.002100000223436,
+     "p99_ms": 71.92709999981162,
+     "mean_ms": 27.916722166696673,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 600
+    },
+    "list_traces": {
+     "n": 1200,
+     "p50_ms": 18.092799999976705,
+     "p95_ms": 62.03929999992397,
+     "p99_ms": 77.96270000017103,
+     "mean_ms": 26.988796500014967,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 1200
+    },
+    "enqueue_work": {
+     "n": 300,
+     "p50_ms": 38.33810000014637,
+     "p95_ms": 74.3518999997832,
+     "p99_ms": 91.93520000007993,
+     "mean_ms": 41.75053333333684,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 300
+    },
+    "_wall_s": 20.018722300000263
+   },
+   "recovery_50": {
+    "get_work": {
+     "n": 300,
+     "p50_ms": 16.13050000014482,
+     "p95_ms": 22.982000000411063,
+     "p99_ms": 26.561300000139454,
+     "mean_ms": 16.464322999988024,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 300
+    },
+    "list_traces": {
+     "n": 600,
+     "p50_ms": 13.708399999813992,
+     "p95_ms": 23.631500000192318,
+     "p99_ms": 27.786000000560307,
+     "mean_ms": 15.388012000001558,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 600
+    },
+    "otlp_batch": {
+     "n": 150,
+     "p50_ms": 21.127699999851757,
+     "p95_ms": 26.64420000019163,
+     "p99_ms": 34.03900000012072,
+     "mean_ms": 21.767634000031343,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 150
+    },
+    "enqueue_work": {
+     "n": 150,
+     "p50_ms": 25.302600000031816,
+     "p95_ms": 32.19910000007076,
+     "p99_ms": 39.242700000613695,
+     "mean_ms": 26.128471333346777,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 150
+    },
+    "_wall_s": 59.919387999999344
+   }
+  },
+  "otlp": {
+   "requests_ok": 1800,
+   "spans_accepted": 36000,
+   "spans_stored": 36000,
+   "completeness": 1.0
+  },
+  "work": {
+   "enqueued": 1800,
+   "final_status": {
+    "succeeded": 1800
+   },
+   "completed_fraction": 1.0
+  },
+  "verdicts": {
+   "control_plane_p95_ms": {
+    "values": {
+     "list_traces": 25.523599999814905,
+     "get_work": 26.360299999851122,
+     "enqueue_work": 39.78460000007544
+    },
+    "target": 200,
+    "status": "PASS"
+   },
+   "control_plane_5xx_rate": {
+    "value": 0.0,
+    "target": 0.001,
+    "status": "PASS"
+   },
+   "otlp_p95_ms": {
+    "value": 34.00319999991552,
+    "target": 500,
+    "status": "PASS"
+   },
+   "trace_completeness": {
+    "otlp": 1.0,
+    "work_completed": 1.0,
+    "target": 0.999,
+    "status": "PASS"
+   },
+   "overload_no_crash": {
+    "5xx_or_client_error_rate": 0.0,
+    "status": "PASS"
+   },
+   "recovery_p95_ms": {
+    "values": [
+     23.631500000192318,
+     22.982000000411063,
+     32.19910000007076
+    ],
+    "status": "PASS"
+   }
+  },
+  "slo_sha": "c489d75ba18bbcbf98bc231ea35c897ec8474abb5381dc57f9e4a3c920fce5f6",
+  "drain_after_load_s": 5.359926700592041,
+  "statements_calls": 883833,
+  "statements_total_ms": 39465,
+  "top_statements": [
+   [
+    "INSERT INTO spans (span_id, trace_id, parent_span_id, name, agent_id, operation, span_kind",
+    84627,
+    8104.8
+   ],
+   [
+    "SELECT checkpoints.checkpoint_id, checkpoints.trace_id, checkpoints.span_id, checkpoints.s",
+    7204,
+    7216.6
+   ],
+   [
+    "INSERT INTO events (event_id, trace_id, span_id, event_type, timestamp, ts_ns, sequence, a",
+    84647,
+    6884.8
+   ],
+   [
+    "SELECT count(*) AS count_1 FROM traces WHERE traces.tenant_id = $1::VARCHAR",
+    7200,
+    6501.0
+   ],
+   [
+    "SELECT $2 FROM ONLY \"public\".\"traces\" x WHERE \"trace_id\"::pg_catalog.text OPERATOR(pg_cata",
+    185483,
+    2413.6
+   ],
+   [
+    "SELECT traces.trace_id, traces.task_id, traces.session_id, traces.run_id, traces.scenario_",
+    7200,
+    1336.4
+   ],
+   [
+    "INSERT INTO messages (message_id, trace_id, sender_agent_id, receiver_agent_id, send_span_",
+    9005,
+    994.2
+   ],
+   [
+    "UPDATE messages SET receive_span_id=$1::VARCHAR, received_at=$2::VARCHAR WHERE messages.me",
+    9005,
+    782.6
+   ]
+  ],
+  "waits": [
+   [
+    "Client:ClientRead|idle in transaction",
+    127
+   ],
+   [
+    "IO:WALSync|active",
+    106
+   ],
+   [
+    "CPU/none:-|active",
+    67
+   ],
+   [
+    "CPU/none:-|idle in transaction",
+    19
+   ],
+   [
+    "LWLock:WALWrite|active",
+    16
+   ],
+   [
+    "Client:ClientRead|active",
+    6
+   ],
+   [
+    "IO:WALWrite|idle in transaction",
+    1
+   ],
+   [
+    "IO:DataFileExtend|active",
+    1
+   ],
+   [
+    "Timeout:VacuumDelay|active",
+    1
+   ],
+   [
+    "LWLock:WALWrite|idle in transaction",
+    1
+   ]
+  ],
+  "max_lock_waiters": 0,
+  "resources": {
+   "worker-1": {
+    "cpu_pct_mean": 19.4,
+    "cpu_pct_max": 37.9,
+    "mem_mib_max": 52.0
+   },
+   "worker-2": {
+    "cpu_pct_mean": 19.8,
+    "cpu_pct_max": 36.9,
+    "mem_mib_max": 52.3
+   },
+   "api-1": {
+    "cpu_pct_mean": 35.6,
+    "cpu_pct_max": 164.2,
+    "mem_mib_max": 319.9
+   },
+   "db-1": {
+    "cpu_pct_mean": 44.8,
+    "cpu_pct_max": 108.8,
+    "mem_mib_max": 241.2
+   }
+  }
+ },
+ "b": {
+  "label": "m1-rc2-async",
+  "meta": {
+   "image": "mao:rc2-async",
+   "image_id": "sha256:8eb2615c7368a2ae9c722c6d3b29e8c1d82929f2944621b6919105b74fe0fa33",
+   "git_head": "8e9726aa434bae4d07912ca0b02be46a703e39c1",
+   "extra_env": [
+    "MAO_PG_ARCHIVE=0"
+   ],
+   "started": "2026-11-29T23:57:38+0800",
+   "project": "mao-perf",
+   "keep_data": false,
+   "ready_after_s": 12.0,
+   "counts_before": {
+    "traces": 0,
+    "spans": 0,
+    "events": 0,
+    "work_items": 0
+   },
+   "counts": {
+    "traces": 3601,
+    "spans": 84627,
+    "events": 84647,
+    "work_items": 1801
+   },
+   "work_status": "{ \"succeeded\" : 1801 }",
+   "finished": "2026-11-30T00:04:46+0800"
+  },
+  "phases": {
+   "warmup": {
+    "enqueue_work": {
+     "n": 75,
+     "p50_ms": 17.856599999504397,
+     "p95_ms": 23.315400001592934,
+     "p99_ms": 30.80029999910039,
+     "mean_ms": 18.6201413331825,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 75
+    },
+    "get_work": {
+     "n": 150,
+     "p50_ms": 11.816499998531071,
+     "p95_ms": 15.970099997502984,
+     "p99_ms": 22.978699998930097,
+     "mean_ms": 12.722514000124647,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 1,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 150
+    },
+    "list_traces": {
+     "n": 300,
+     "p50_ms": 10.688999998819781,
+     "p95_ms": 14.766699998290278,
+     "p99_ms": 20.368799996504094,
+     "mean_ms": 11.221073666674783,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 300
+    },
+    "otlp_batch": {
+     "n": 75,
+     "p50_ms": 27.568900000915164,
+     "p95_ms": 37.503100000321865,
+     "p99_ms": 65.87650000074063,
+     "mean_ms": 29.166594666506477,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 75
+    },
+    "_wall_s": 29.93303569999989
+   },
+   "step_25": {
+    "list_traces": {
+     "n": 300,
+     "p50_ms": 10.027100001025246,
+     "p95_ms": 12.853700001869584,
+     "p99_ms": 15.215600000374252,
+     "mean_ms": 10.45805299996573,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 300
+    },
+    "get_work": {
+     "n": 150,
+     "p50_ms": 11.609000001044478,
+     "p95_ms": 13.895800002501346,
+     "p99_ms": 16.487599998072255,
+     "mean_ms": 11.865489333382964,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 150
+    },
+    "enqueue_work": {
+     "n": 75,
+     "p50_ms": 17.710199997964082,
+     "p95_ms": 20.532200000161538,
+     "p99_ms": 23.656800000026124,
+     "mean_ms": 17.995766666814838,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 75
+    },
+    "otlp_batch": {
+     "n": 75,
+     "p50_ms": 25.8211999971536,
+     "p95_ms": 30.495900002279086,
+     "p99_ms": 62.39080000159447,
+     "mean_ms": 26.65821466677395,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 75
+    },
+    "_wall_s": 59.80701520000002
+   },
+   "step_50": {
+    "list_traces": {
+     "n": 600,
+     "p50_ms": 10.117899997567292,
+     "p95_ms": 12.924599999678321,
+     "p99_ms": 15.124600002309307,
+     "mean_ms": 10.569911499963684,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 600
+    },
+    "get_work": {
+     "n": 300,
+     "p50_ms": 11.541299998498289,
+     "p95_ms": 14.066099996853154,
+     "p99_ms": 15.941900001053,
+     "mean_ms": 11.932740999933836,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 300
+    },
+    "enqueue_work": {
+     "n": 150,
+     "p50_ms": 17.045799999323208,
+     "p95_ms": 20.16910000020289,
+     "p99_ms": 30.51449999838951,
+     "mean_ms": 17.444071333472188,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 150
+    },
+    "otlp_batch": {
+     "n": 150,
+     "p50_ms": 26.172100002440857,
+     "p95_ms": 30.730400001630187,
+     "p99_ms": 33.28719999990426,
+     "mean_ms": 26.892419999906757,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 150
+    },
+    "_wall_s": 59.91812189999837
+   },
+   "step_100": {
+    "list_traces": {
+     "n": 2400,
+     "p50_ms": 10.511000000406057,
+     "p95_ms": 13.255199999548495,
+     "p99_ms": 15.912099999695783,
+     "mean_ms": 10.83828450005664,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 2400
+    },
+    "get_work": {
+     "n": 1200,
+     "p50_ms": 11.643699999694945,
+     "p95_ms": 14.118799997959286,
+     "p99_ms": 17.653699997026706,
+     "mean_ms": 12.056035250013034,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 1200
+    },
+    "enqueue_work": {
+     "n": 600,
+     "p50_ms": 16.988100000162376,
+     "p95_ms": 21.94930000041495,
+     "p99_ms": 31.863100000919076,
+     "mean_ms": 17.880902666614322,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 600
+    },
+    "otlp_batch": {
+     "n": 600,
+     "p50_ms": 26.866600001085317,
+     "p95_ms": 34.3685000007099,
+     "p99_ms": 60.77690000165603,
+     "mean_ms": 28.185213333175245,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 600
+    },
+    "_wall_s": 119.97902749999776
+   },
+   "step_150": {
+    "list_traces": {
+     "n": 1800,
+     "p50_ms": 11.343699999997625,
+     "p95_ms": 14.4466999990982,
+     "p99_ms": 16.875100001925603,
+     "mean_ms": 11.527278666651707,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 1800
+    },
+    "get_work": {
+     "n": 900,
+     "p50_ms": 11.509899999509798,
+     "p95_ms": 14.311400002043229,
+     "p99_ms": 18.017499998677522,
+     "mean_ms": 11.711674777745632,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 900
+    },
+    "enqueue_work": {
+     "n": 450,
+     "p50_ms": 17.075100000511156,
+     "p95_ms": 21.56499999910011,
+     "p99_ms": 29.738699999143137,
+     "mean_ms": 17.995789111187655,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 450
+    },
+    "otlp_batch": {
+     "n": 450,
+     "p50_ms": 27.0591999978933,
+     "p95_ms": 34.21850000086124,
+     "p99_ms": 68.35460000002058,
+     "mean_ms": 28.601504222226342,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 450
+    },
+    "_wall_s": 59.970808200003376
+   },
+   "burst_300": {
+    "get_work": {
+     "n": 600,
+     "p50_ms": 12.243799999851035,
+     "p95_ms": 23.644099997909507,
+     "p99_ms": 28.517499998997664,
+     "mean_ms": 13.843062166549014,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 600
+    },
+    "list_traces": {
+     "n": 1200,
+     "p50_ms": 11.892899998201756,
+     "p95_ms": 18.889400002080947,
+     "p99_ms": 24.125799998728326,
+     "mean_ms": 12.786973916584731,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 1200
+    },
+    "enqueue_work": {
+     "n": 300,
+     "p50_ms": 18.94439999887254,
+     "p95_ms": 26.4188999972248,
+     "p99_ms": 36.59899999911431,
+     "mean_ms": 19.93695499992706,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 300
+    },
+    "otlp_batch": {
+     "n": 300,
+     "p50_ms": 28.555299999425188,
+     "p95_ms": 37.60630000033416,
+     "p99_ms": 76.42979999945965,
+     "mean_ms": 30.262262333368806,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 300
+    },
+    "_wall_s": 19.99120600000242
+   },
+   "recovery_50": {
+    "list_traces": {
+     "n": 600,
+     "p50_ms": 11.829200000647688,
+     "p95_ms": 14.307299999927636,
+     "p99_ms": 18.807800002832664,
+     "mean_ms": 12.191907666735156,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 600
+    },
+    "get_work": {
+     "n": 300,
+     "p50_ms": 11.764299997594208,
+     "p95_ms": 13.811299999360926,
+     "p99_ms": 17.33579999927315,
+     "mean_ms": 11.992122666609552,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 300
+    },
+    "enqueue_work": {
+     "n": 150,
+     "p50_ms": 17.42989999911515,
+     "p95_ms": 19.91709999856539,
+     "p99_ms": 23.462599998310907,
+     "mean_ms": 18.262496666575316,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 150
+    },
+    "otlp_batch": {
+     "n": 150,
+     "p50_ms": 27.027500000258442,
+     "p95_ms": 32.990300001984,
+     "p99_ms": 65.14750000133063,
+     "mean_ms": 28.262575999979163,
+     "5xx": 0,
+     "429": 0,
+     "other_4xx": 0,
+     "client_errors": 0,
+     "shed": 0,
+     "sent": 150
+    },
+    "_wall_s": 59.916698000000906
+   }
+  },
+  "otlp": {
+   "requests_ok": 1800,
+   "spans_accepted": 36000,
+   "spans_stored": 36000,
+   "completeness": 1.0
+  },
+  "work": {
+   "enqueued": 1800,
+   "final_status": {
+    "succeeded": 1800
+   },
+   "completed_fraction": 1.0
+  },
+  "verdicts": {
+   "control_plane_p95_ms": {
+    "values": {
+     "list_traces": 13.255199999548495,
+     "get_work": 14.118799997959286,
+     "enqueue_work": 21.94930000041495
+    },
+    "target": 200,
+    "status": "PASS"
+   },
+   "control_plane_5xx_rate": {
+    "value": 0.0,
+    "target": 0.001,
+    "status": "PASS"
+   },
+   "otlp_p95_ms": {
+    "value": 34.3685000007099,
+    "target": 500,
+    "status": "PASS"
+   },
+   "trace_completeness": {
+    "otlp": 1.0,
+    "work_completed": 1.0,
+    "target": 0.999,
+    "status": "PASS"
+   },
+   "overload_no_crash": {
+    "5xx_or_client_error_rate": 0.0,
+    "status": "PASS"
+   },
+   "recovery_p95_ms": {
+    "values": [
+     14.307299999927636,
+     13.811299999360926,
+     19.91709999856539
+    ],
+    "status": "PASS"
+   }
+  },
+  "slo_sha": "c489d75ba18bbcbf98bc231ea35c897ec8474abb5381dc57f9e4a3c920fce5f6",
+  "drain_after_load_s": 0.15814208984375,
+  "statements_calls": 566094,
+  "statements_total_ms": 25533,
+  "top_statements": [
+   [
+    "INSERT INTO events (event_id, trace_id, span_id, event_type, timestamp, ts_ns, sequence, a",
+    84647,
+    6909.4
+   ],
+   [
+    "SELECT count(*) AS count_1 FROM traces WHERE traces.tenant_id = $1::VARCHAR",
+    7200,
+    5002.7
+   ],
+   [
+    "INSERT INTO spans (span_id, trace_id, parent_span_id, name, agent_id, operation, span_kind",
+    10206,
+    1792.7
+   ],
+   [
+    "SELECT $2 FROM ONLY \"public\".\"traces\" x WHERE \"trace_id\"::pg_catalog.text OPERATOR(pg_cata",
+    194488,
+    1714.5
+   ],
+   [
+    "INSERT INTO spans (span_id, trace_id, parent_span_id, name, agent_id, operation, span_kind",
+    1800,
+    1230.4
+   ],
+   [
+    "SELECT traces.trace_id, traces.task_id, traces.session_id, traces.run_id, traces.scenario_",
+    7200,
+    1078.1
+   ],
+   [
+    "INSERT INTO messages (message_id, trace_id, sender_agent_id, receiver_agent_id, send_span_",
+    9005,
+    828.3
+   ],
+   [
+    "UPDATE messages SET receive_span_id=$1::VARCHAR, received_at=$2::VARCHAR WHERE messages.me",
+    9005,
+    787.6
+   ]
+  ],
+  "waits": [
+   [
+    "Client:ClientRead|idle in transaction",
+    77
+   ],
+   [
+    "CPU/none:-|active",
+    40
+   ],
+   [
+    "CPU/none:-|idle in transaction",
+    22
+   ],
+   [
+    "IO:WALSync|active",
+    17
+   ],
+   [
+    "Client:ClientRead|active",
+    5
+   ],
+   [
+    "LWLock:WALWrite|active",
+    4
+   ]
+  ],
+  "max_lock_waiters": 0,
+  "resources": {
+   "worker-1": {
+    "cpu_pct_mean": 8.5,
+    "cpu_pct_max": 17.4,
+    "mem_mib_max": 58.7
+   },
+   "worker-2": {
+    "cpu_pct_mean": 9.5,
+    "cpu_pct_max": 18.4,
+    "mem_mib_max": 59.0
+   },
+   "api-1": {
+    "cpu_pct_mean": 31.5,
+    "cpu_pct_max": 104.9,
+    "mem_mib_max": 367.9
+   },
+   "db-1": {
+    "cpu_pct_mean": 25.2,
+    "cpu_pct_max": 92.2,
+    "mem_mib_max": 248.3
+   }
+  }
+ }
+}

@@ -1,0 +1,185 @@
+{
+ "meta": {
+  "git_head": "8e9726aa434bae4d07912ca0b02be46a703e39c1",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22621-SP0",
+  "cpu_count": 32,
+  "db": "127.0.0.1:55432/mao_test",
+  "started": "2026-11-30T00:40:34+0800"
+ },
+ "idempotency": {
+  "same_key_same_item": true,
+  "different_payload_same_key": "IdempotencyMismatch",
+  "evaluation_runs_for_trace": 1,
+  "item": {
+   "status": "succeeded",
+   "attempts": 1,
+   "error_code": null,
+   "error": null,
+   "result": {
+    "trace_id": "d98b83aed17c82b903070bbbcc63c144",
+    "evaluation_run_id": "46ae81fa-8758-4123-895f-c750d78e672a",
+    "summary": {
+     "outcome": {
+      "task_success": {
+       "verdict": "not_applicable",
+       "score": null
+      },
+      "constraint_satisfaction": {
+       "verdict": "pass",
+       "score": 1.0
+      },
+      "factual_correctness": {
+       "verdict": "pass",
+       "score": 1.0
+      },
+      "completeness": {
+       "verdict": "pass",
+       "score": 1.0
+      }
+     },
+     "trajectory": {
+      "tool_selection": {
+       "verdict": "pass",
+       "score": 1.0
+      },
+      "argument_correctness": {
+       "verdict": "pass",
+       "score": 1.0
+      },
+      "handoff_compliance": {
+       "verdict": "pass",
+       "score": 1.0
+      },
+      "duplicate_calls": {
+       "verdict": "pass",
+       "score": 1.0
+      },
+      "retry_policy": {
+       "verdict": "not_applicable",
+       "score": null
+      },
+      "termination": {
+       "verdict": "pass",
+       "score": 1.0
+      },
+      "efficiency": {
+       "verdict": "pass",
+       "score": 1.0
+      }
+     }
+    }
+   }
+  }
+ },
+ "cancel_queued": {
+  "cancel_result": "cancelled",
+  "item": {
+   "status": "cancelled",
+   "attempts": 0,
+   "error_code": "cancelled",
+   "error": null,
+   "result": null
+  },
+  "evaluations_for_trace": 0
+ },
+ "permanent_unknown_trace": {
+  "status": "failed",
+  "attempts": 1,
+  "error_code": "permanent",
+  "error": "trace not found in this tenant",
+  "result": null
+ },
+ "unfinished_trace": {
+  "item": {
+   "status": "succeeded",
+   "attempts": 1,
+   "error_code": null,
+   "error": null
+  },
+  "summary_keys": [
+   "outcome",
+   "trajectory"
+  ],
+  "trace_closed_results": [
+   [
+    "termination",
+    "fail",
+    "{\"numerator\": 3, \"denominator\": 4, \"checks\": {\"trace_closed\": false, \"termination_event\": true, \"iterations_bounded\": true, \"all_spans_closed\": true}, \"expected"
+   ]
+  ]
+ },
+ "db_outage_during_evaluate": {
+  "outage_s": 8.1,
+  "final": {
+   "succeeded": 4
+  },
+  "items": [
+   {
+    "status": "succeeded",
+    "attempts": 1,
+    "error_code": null,
+    "error": null,
+    "result": null
+   },
+   {
+    "status": "succeeded",
+    "attempts": 1,
+    "error_code": null,
+    "error": null,
+    "result": null
+   },
+   {
+    "status": "succeeded",
+    "attempts": 1,
+    "error_code": null,
+    "error": null,
+    "result": null
+   },
+   {
+    "status": "succeeded",
+    "attempts": 1,
+    "error_code": null,
+    "error": null,
+    "result": null
+   }
+  ],
+  "worker_stats": {
+   "worker": "ev-outage",
+   "stats": {
+    "claimed": 4,
+    "succeeded": 4,
+    "failed": 0,
+    "retried": 0,
+    "dead_letter": 0,
+    "cancelled": 0,
+    "stale": 0,
+    "released": 0,
+    "writer_pressure_waits": 0,
+    "max_loop_lag_ms": 13.0,
+    "loop_lag_over_100ms": 0
+   }
+  }
+ },
+ "worker_stats": {
+  "worker": "ev-1",
+  "stats": {
+   "claimed": 3,
+   "succeeded": 2,
+   "failed": 1,
+   "retried": 0,
+   "dead_letter": 0,
+   "cancelled": 0,
+   "stale": 0,
+   "released": 0,
+   "writer_pressure_waits": 0,
+   "max_loop_lag_ms": 0.0,
+   "loop_lag_over_100ms": 0
+  }
+ },
+ "final_first_batch": {
+  "failed": 1,
+  "succeeded": 2
+ },
+ "elapsed_s": 15.5
+}

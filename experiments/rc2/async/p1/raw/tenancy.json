@@ -1,0 +1,196 @@
+{
+ "meta": {
+  "git_head": "8e9726aa434bae4d07912ca0b02be46a703e39c1",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22621-SP0",
+  "cpu_count": 32,
+  "db": "127.0.0.1:55432/mao_test",
+  "started": "2026-11-30T00:43:33+0800"
+ },
+ "tenants": [
+  "t-alpha",
+  "t-beta",
+  "t-gamma"
+ ],
+ "role": "mao_app NOSUPERUSER NOBYPASSRLS",
+ "pool_per_engine": "1 + 1 overflow (connection reuse across tenants)",
+ "phase1_s": 5.0,
+ "phase1_status": {
+  "succeeded": 150
+ },
+ "evaluate_jobs": {
+  "succeeded": 150
+ },
+ "hostile_evaluate": {
+  "jobs": 60,
+  "outcomes": [
+   [
+    "failed",
+    "permanent",
+    "trace not found in this tenant",
+    60
+   ]
+  ],
+  "succeeded": 0
+ },
+ "control_evaluate": {
+  "jobs": 15,
+  "outcomes": {
+   "succeeded": 15
+  }
+ },
+ "evaluation_rows_added_by_phase2": 165,
+ "owner_checks": {
+  "run_task_trace_tenant_mismatch": 0,
+  "evaluate_success_on_foreign_trace": 0,
+  "orphan_spans": 0,
+  "traces_per_tenant": {
+   "t-alpha": 50,
+   "t-beta": 50,
+   "t-gamma": 50
+  }
+ },
+ "app_role_visibility": {
+  "t-alpha": {
+   "traces_visible_by_tenant": {
+    "t-alpha": 50
+   },
+   "foreign_spans_via_join": 0,
+   "foreign_spans_by_id": 0,
+   "work_items_visible": {
+    "t-alpha": 125
+   },
+   "foreign_trace_insert": "rejected: ProgrammingError"
+  },
+  "t-beta": {
+   "traces_visible_by_tenant": {
+    "t-beta": 50
+   },
+   "foreign_spans_via_join": 0,
+   "foreign_spans_by_id": 0,
+   "work_items_visible": {
+    "t-beta": 125
+   },
+   "foreign_trace_insert": "rejected: ProgrammingError"
+  },
+  "t-gamma": {
+   "traces_visible_by_tenant": {
+    "t-gamma": 50
+   },
+   "foreign_spans_via_join": 0,
+   "foreign_spans_by_id": 0,
+   "work_items_visible": {
+    "t-gamma": 125
+   },
+   "foreign_trace_insert": "rejected: ProgrammingError"
+  },
+  "<no context>": {
+   "traces_visible": 0,
+   "spans_visible": 0
+  }
+ },
+ "worker_stats": {
+  "phase1": [
+   {
+    "worker": "ten0",
+    "stats": {
+     "claimed": 106,
+     "succeeded": 106,
+     "failed": 0,
+     "retried": 0,
+     "dead_letter": 0,
+     "cancelled": 0,
+     "stale": 0,
+     "released": 0,
+     "writer_pressure_waits": 0,
+     "max_loop_lag_ms": 13.0,
+     "loop_lag_over_100ms": 0
+    }
+   },
+   {
+    "worker": "ten1",
+    "stats": {
+     "claimed": 94,
+     "succeeded": 94,
+     "failed": 0,
+     "retried": 0,
+     "dead_letter": 0,
+     "cancelled": 0,
+     "stale": 0,
+     "released": 0,
+     "writer_pressure_waits": 0,
+     "max_loop_lag_ms": 28.0,
+     "loop_lag_over_100ms": 0
+    }
+   },
+   {
+    "worker": "ten2",
+    "stats": {
+     "claimed": 100,
+     "succeeded": 100,
+     "failed": 0,
+     "retried": 0,
+     "dead_letter": 0,
+     "cancelled": 0,
+     "stale": 0,
+     "released": 0,
+     "writer_pressure_waits": 0,
+     "max_loop_lag_ms": 13.0,
+     "loop_lag_over_100ms": 0
+    }
+   }
+  ],
+  "phase2": [
+   {
+    "worker": "hos0",
+    "stats": {
+     "claimed": 17,
+     "succeeded": 5,
+     "failed": 12,
+     "retried": 0,
+     "dead_letter": 0,
+     "cancelled": 0,
+     "stale": 0,
+     "released": 0,
+     "writer_pressure_waits": 0,
+     "max_loop_lag_ms": 13.0,
+     "loop_lag_over_100ms": 0
+    }
+   },
+   {
+    "worker": "hos1",
+    "stats": {
+     "claimed": 24,
+     "succeeded": 2,
+     "failed": 22,
+     "retried": 0,
+     "dead_letter": 0,
+     "cancelled": 0,
+     "stale": 0,
+     "released": 0,
+     "writer_pressure_waits": 0,
+     "max_loop_lag_ms": 13.0,
+     "loop_lag_over_100ms": 0
+    }
+   },
+   {
+    "worker": "hos2",
+    "stats": {
+     "claimed": 34,
+     "succeeded": 8,
+     "failed": 26,
+     "retried": 0,
+     "dead_letter": 0,
+     "cancelled": 0,
+     "stale": 0,
+     "released": 0,
+     "writer_pressure_waits": 0,
+     "max_loop_lag_ms": 13.0,
+     "loop_lag_over_100ms": 0
+    }
+   }
+  ]
+ },
+ "cross_tenant_successes": 0,
+ "elapsed_s": 11.3
+}

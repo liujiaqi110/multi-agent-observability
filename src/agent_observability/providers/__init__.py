@@ -12,7 +12,8 @@ def make_provider(settings: Settings, name: str | None = None) -> ModelProvider:
     """rc.2: real providers are wrapped by the per-(provider, model) concurrency quota (providers/limits.py)."""
     from .limits import limit_model_concurrency
 
-    return limit_model_concurrency(_make_provider(settings, name), settings.model_max_concurrency)
+    return limit_model_concurrency(_make_provider(settings, name), settings.model_max_concurrency,
+                                   db_url=settings.db_url)
 
 
 def _make_provider(settings: Settings, name: str | None = None) -> ModelProvider:

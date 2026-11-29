@@ -1,0 +1,99 @@
+{
+ "meta": {
+  "git_head": "8e9726aa434bae4d07912ca0b02be46a703e39c1",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22621-SP0",
+  "cpu_count": 32,
+  "db": "127.0.0.1:55432/mao_test",
+  "started": "2026-11-30T00:17:16+0800"
+ },
+ "limit": 4,
+ "stub_delay_s": 0.3,
+ "runs": {
+  "process-1": {
+   "scope": "process",
+   "processes": 1,
+   "final": {
+    "succeeded": 48
+   },
+   "wall_s": 48.24,
+   "stub_requests": 144,
+   "stub_max_inflight": 4,
+   "expected_if_global": 4,
+   "expected_if_per_process": 4
+  },
+  "process-2": {
+   "scope": "process",
+   "processes": 2,
+   "final": {
+    "succeeded": 48
+   },
+   "wall_s": 27.64,
+   "stub_requests": 144,
+   "stub_max_inflight": 8,
+   "expected_if_global": 4,
+   "expected_if_per_process": 8
+  },
+  "process-3": {
+   "scope": "process",
+   "processes": 3,
+   "final": {
+    "succeeded": 48
+   },
+   "wall_s": 23.43,
+   "stub_requests": 144,
+   "stub_max_inflight": 10,
+   "expected_if_global": 4,
+   "expected_if_per_process": 12
+  },
+  "global-1": {
+   "scope": "global",
+   "processes": 1,
+   "final": {
+    "succeeded": 48
+   },
+   "wall_s": 38.7,
+   "stub_requests": 144,
+   "stub_max_inflight": 4,
+   "expected_if_global": 4,
+   "expected_if_per_process": 4
+  },
+  "global-2": {
+   "scope": "global",
+   "processes": 2,
+   "final": {
+    "succeeded": 48
+   },
+   "wall_s": 26.5,
+   "stub_requests": 144,
+   "stub_max_inflight": 4,
+   "expected_if_global": 4,
+   "expected_if_per_process": 8
+  },
+  "global-3": {
+   "scope": "global",
+   "processes": 3,
+   "final": {
+    "succeeded": 48
+   },
+   "wall_s": 28.59,
+   "stub_requests": 144,
+   "stub_max_inflight": 4,
+   "expected_if_global": 4,
+   "expected_if_per_process": 12
+  }
+ },
+ "global_after_hard_kill": {
+  "survivor_max_inflight_after_kill": 3,
+  "advisory_locks_held_during": 4,
+  "final": {
+   "succeeded": 16
+  },
+  "survivor_stats": {
+   "unparsed_stdout_tail": "{\n  \"worker\": \"mqkill-b\",\n  \"stats\": {\n    \"claimed\": 16,\n    \"succeeded\": 16,\n    \"failed\": 0,\n    \"retried\": 0,\n    \"dead_letter\": 0,\n    \"cancelled\": 0,\n    \"stale\": 0,\n    \"released\": 0,\n    \"writer_pressure_waits\": 0,\n    \"max_loop_lag_ms\": 669.0,\n    \"loop_lag_over_100ms\": 293\n  }\n}\n",
+   "stderr_tail": " OK\"\n2026-11-30 00:22:06,165 INFO httpx HTTP Request: POST http://127.0.0.1:18911/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-11-30 00:22:06,407 INFO httpx HTTP Request: POST http://127.0.0.1:18911/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-11-30 00:22:06,649 INFO httpx HTTP Request: POST http://127.0.0.1:18911/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-11-30 00:22:06,889 INFO httpx HTTP Request: POST http://127.0.0.1:18911/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-11-30 00:22:07,132 INFO httpx HTTP Request: POST http://127.0.0.1:18911/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-11-30 00:22:07,373 INFO httpx HTTP Request: POST http://127.0.0.1:18911/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-11-30 00:22:07,616 INFO httpx HTTP Request: POST http://127.0.0.1:18911/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-11-30 00:22:07,856 INFO httpx HTTP Request: POST http://127.0.0.1:18911/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-11-30 00:22:08,114 INFO httpx HTTP Request: POST http://127.0.0.1:18911/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-11-30 00:22:08,358 INFO httpx HTTP Request: POST http://127.0.0.1:18911/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-11-30 00:22:08,615 INFO httpx HTTP Request: POST http://127.0.0.1:18911/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-11-30 00:22:08,681 INFO httpx HTTP Request: POST http://127.0.0.1:18911/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-11-30 00:22:08,931 INFO httpx HTTP Request: POST http://127.0.0.1:18911/v1/chat/completions \"HTTP/1.1 200 OK\"\n"
+  },
+  "advisory_locks_after": 0
+ },
+ "elapsed_s": 292.8
+}

@@ -1,0 +1,16 @@
+{
+  "worker": "scale1-w0",
+  "stats": {
+    "claimed": 600,
+    "succeeded": 600,
+    "failed": 0,
+    "retried": 0,
+    "dead_letter": 0,
+    "cancelled": 0,
+    "stale": 0,
+    "released": 0,
+    "writer_pressure_waits": 0,
+    "max_loop_lag_ms": 13.0,
+    "loop_lag_over_100ms": 0
+  }
+}

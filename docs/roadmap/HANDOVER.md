@@ -1,11 +1,11 @@
-# 交接文档（rc.2 进行中，2026-11-29，P0 完成后更新）
+# 交接文档（rc.2 进行中，2026-11-30，P1 完成后更新）
 
 ## 1. 断点
 | 项 | 值 |
 |---|---|
 | 工作目录 | `E:\AI\mao-v13`（git worktree），分支 `feature/v2.0-production-release` |
-| 最新提交 | 见 `git log -1`（P0：背压点 + 配额 + 评测作业化）；上一功能提交 `2722499`；rc.1 标签 `v2.0-rc.1` = `bce6473` 未移动 |
-| 工作区 | 干净（本文档与 STATUS.md 随交接提交） |
+| 最新提交 | 见 `git log -1`（P1：11 项异步并发专项验证 + D-065–D-070 修复 + M1）；P0 = `8e9726a`；rc.1 标签 `v2.0-rc.1` = `bce6473` 未移动 |
+| 工作区 | 仅 `AGENTS.md` 为用户未提交修改（V3，保留不动，不要提交）；其余已提交 |
 | 远端 | 从未推送，任何分支/标签都未推送 |
 | Python 环境 | `E:\AI\multi-agent-observability\.venv`，在 worktree 中运行时需 `PYTHONPATH=src` |
 | 工具 | `E:\AI\.tools\kind.exe` v0.29.0、`helm.exe` v3.18.4（已核对官方 SHA-256）；扫描镜像 trivy / syft / gitleaks / zap-stable 已拉取 |
@@ -27,6 +27,8 @@
 | 测试 | Windows 262 passed / 2 skipped；PostgreSQL 12 passed；R3 变异 7/7；rc.2 变异 3/3；ruff 干净 | `experiments/rc2/async/*_handover.txt` |
 | P0 背压与配额 | 编排器 `call_tool` / `llm.call` 的 `await tel.admit()`（慢写入 + 20 并发：缓冲峰值 198/860，去掉 admit 为 780/860）；单 trace span 上限（SDK `SpanLimitExceeded` → 运行以 `span_limit_exceeded` 失败；OTLP `over_limit`）；API 在途上限（503 + `Retry-After`，探针豁免）；模型级并发（每 provider/base_url/model 每事件循环信号量，mock 不限）；评测作业 `evaluate` + `evaluate_after` + `as_job`（202） | `tests/unit/test_rc2_quotas.py`（10 项）；P0 变异 **6/6**（`experiments/rc2/async/mutation_p0.json`）；全量 **272 passed / 2 skipped**；PG **12 passed**；R3 变异 **7/7**；阻塞审计仍为 0（`audit_blocking_after-p0.json`） |
 
+| P1 异步并发专项 | 11 项：1/2/3/4/5/6/7/8/9/11 PASS（8 首轮实验准备无效已复测），10 部分 PASS + 延迟归因 INCONCLUSIVE；追加：模型配额默认仅进程内（D-066，新增 `MAO_MODEL_CONCURRENCY_SCOPE=global`），evaluate 作业 PASS（重试路径未触发），trace 超限修复后 PASS（D-067）；修复 D-065（模型调用在事件循环上重建 SSLContext）、D-069、D-070 | `docs/rc2/ASYNC_CONCURRENCY_REPORT.md`、`docs/rc2/DEFECTS_RC2.md`、`experiments/rc2/async/p1/raw/`；全量 275 passed / 2 skipped，PG 14 passed，R3 7/7，P0 6/6，阻塞审计 0 |
+| P2 M1 | rc.2 镜像 `mao:rc2-async` 冻结 profile 全部 SLO PASS；step_100 控制面 P95 13–22 ms（M0 25–40），burst_300 P95 19–38 ms（M0 61–91），语句调用 −36%；OTLP P50 小幅回退（27 vs 22 ms，未归因）；单次运行 | `experiments/rc2/perf/runs/m1-rc2-async/`、`runs/compare_m0-rc1-fresh_vs_m1-rc2-async.md` |
 ## 4. 关键结论与根因
 * **v1.6 的性能 FAIL 无法复现**：同代码、同数据、同冻结负载下全部 PASS。数据库规模已被对照实验排除；具体环境因素未能确定 → 结论为 **INCONCLUSIVE**。v1.6 的原始 FAIL 记录保留不改。
 * py-spy（M0 worker）：55.5% 的时间在 `psycopg wait`，47% 在逐 span 同步写入 → ADR-003 改造的依据。
@@ -46,17 +48,19 @@
 | # | 事项 | 验收标准 |
 |---|---|---|
 | 1 | ~~编排器背压点、span 上限、API 在途上限、评测作业化~~ **已完成**（见第 3 节 P0 行；另补模型级并发配额） | — |
-| 2 | 11 项专项验证：事件循环阻塞、真实并发、阶梯负载、1000 在途（区分排队与执行）、连接池耗尽、Worker 崩溃恢复、批量写失败与重试、并发跨租户、trace 丢失/重复、过载背压与恢复、横向扩容收益 | 每项有脚本、原始数据、结论；写入 `docs/rc2/ASYNC_CONCURRENCY_REPORT.md` |
-| 3 | 改造后性能 M1（冻结负载，与 M0 对照）+ 超出 100% 的阶梯负载 + 1/2/4 个 worker 进程的扩容对比 | 前后对照数据；冻结目标不得修改 |
+| 2 | ~~11 项专项验证~~ **已完成**（见第 3 节 P1 行）：事件循环阻塞、真实并发、阶梯负载、1000 在途（区分排队与执行）、连接池耗尽、Worker 崩溃恢复、批量写失败与重试、并发跨租户、trace 丢失/重复、过载背压与恢复、横向扩容收益 | 每项有脚本、原始数据、结论；写入 `docs/rc2/ASYNC_CONCURRENCY_REPORT.md` |
+| 3 | M1 已完成 1 次（含 150%/300% 阶段）；1/2/4 进程扩容已在 P1 宿主机测得。**剩余**：M1 重复运行（≥2 次）、容器内 1/2/4 worker 对比、OTLP P50 回退 profiling、P1 第 10 项用多进程压测端复测延迟 | 前后对照数据；冻结目标不得修改 |
 | 4 | WAL/PITR 演练（脚本已写好，未运行） | `pitr_drill.json`：时间点恢复与快照完全一致；实测 RPO ≤ 300 s，RTO ≤ 3600 s |
 | 5 | kind 集群部署 Helm chart：滚动更新、worker drain、探针、迁移、资源限制、回滚 | `docs/rc2/KUBERNETES_REPORT.md` |
 | 6 | 本地 Prometheus + Alertmanager + webhook 接收端：告警触发、投递、去重、恢复 | 告警报告；真实外部投递标记 NOT RUN |
-| 7 | 168 h 浸泡运行器（断点续跑、资源监控）；不得以短时测试冒充 | 运行器脚本 + 短时自检 |
-| 8 | 新 CI（`.github/workflows/ci.yml` 已扩展）的 Linux 本地复刻；`experiments/rc2/ci/migration_check.py`、`experiments/rc2/k8s/kind_verify.py` **尚不存在**（CI 中已引用） | 复刻全部作业通过 |
+| 7 | 168 h 浸泡运行器：`experiments/rc2/soak/soak_runner.py` **已写、未自检**（分段、断点续跑记录中断、STOP 文件安全停止、5xx/完整率/磁盘守护） | 对 mao-perf 栈做 `--hours 0.05 --segment-minutes 1` 自检 |
+| 8 | 新 CI（`.github/workflows/ci.yml` 已扩展）的 Linux 本地复刻；`experiments/rc2/ci/migration_check.py` **已写、未运行**（会 DROP 目标库 schema，只能对隔离实例运行）；`experiments/rc2/k8s/kind_verify.py` **尚不存在** | 复刻全部作业通过 |
 | 9 | 独立审核、门禁矩阵更新（保留历史）、外部资源清单、打 `v2.0-rc.2` 标签 | 不修改门禁标准 |
 
+| 10 | D-071：变异脚本覆盖已提交 `mutation_p0.json`、恢复文件写 CRLF；运行需 `PYTHONUTF8=1` | 输出路径参数化、`newline=""` |
+
 ## 6. 运行中的资源与恢复
-* 容器：仅 `mao-pg-test`（127.0.0.1:55432，PG 测试库）在运行。`mao-sec-*` 已停止；`mao-jaeger` 是旧的已停止容器。用户自己的 Dify / FastGPT / starbucks 容器（共 24 个）**不要动**。
+* 容器：`mao-pg-test`（127.0.0.1:55432，PG 测试库）在运行；`mao-perf` 栈（M1 用，项目 `mao-perf`，随机密码，测试数据）状态以 `docker ps` 为准。`mao-sec-*` 已停止；`mao-jaeger` 是旧的已停止容器。用户自己的 Dify / FastGPT / starbucks 容器（共 24 个）**不要动**。
 * 数据卷（均为测试数据，保留未删）：`mao-prodtest_pgdata`（v1.6 累积数据，M0b 用过）、`mao-prodtest_pgarchive`、`mao-bringup_pgdata`、`mao-bringup-stg_pgdata`、`mao-sec_pgdata`、`trivy-cache`。
 * 没有后台实验任务或宿主进程在运行。Ollama 未运行：用户需从托盘重启 Ollama 应用；我之前启动的临时 `ollama serve` 已停止。
 * 密钥文件（只记录位置，不记录值）在 scratchpad `C:\Users\ZhuanZ\AppData\Local\Temp\claude\d279cdcff0a26baf\211b334e-579a-4956-94e8-e0da066d11ef\scratchpad\`：`pgtest_pw`、`prod_pg`、`prod_app_pw`、`sec_pg`、`sec_app`、`*_admin_tok`。重启后可能被清理：`pgtest_pw` 丢失时需重建 `mao-pg-test`；其余测试栈可 `down -v` 后用新密码重建（属于测试数据）。
@@ -75,7 +79,9 @@ $env:MAO_TEST_PG_URL="postgresql+psycopg://mao:<pgtest_pw>@127.0.0.1:55432/mao_t
 # 阻塞审计（应全部为 0）与变异检查（应为 7/7、3/3）
 ..\multi-agent-observability\.venv\Scripts\python experiments/rc2/async/audit_blocking.py --label check
 ..\multi-agent-observability\.venv\Scripts\python experiments/v1.6/mutation_check_r3.py
-..\multi-agent-observability\.venv\Scripts\python experiments/rc2/async/mutation_check_p0.py   # 应为 6/6
+..\multi-agent-observability\.venv\Scripts\python experiments/rc2/async/mutation_check_p0.py   # 应为 6/6（先 $env:PYTHONUTF8="1"；会覆盖 mutation_p0.json，D-071，跑完 git checkout 恢复）
+# P1 实验（隔离 PG；密码文件路径放环境变量）
+$env:MAO_PGTEST_PW_FILE="<scratchpad>\pgtest_pw"; powershell -File experiments/rc2/async/p1/run_all.ps1 [-Only "scale,crash"]
 ```
 ```powershell
 # 改造后性能 M1（构建镜像后，与 M0 同一流程）

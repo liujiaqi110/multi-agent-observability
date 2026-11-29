@@ -1,0 +1,395 @@
+{
+ "samples": 314,
+ "active_backend_seconds_by_wait": [
+  [
+   "Client:ClientRead|idle in transaction",
+   77
+  ],
+  [
+   "CPU/none:-|active",
+   40
+  ],
+  [
+   "CPU/none:-|idle in transaction",
+   22
+  ],
+  [
+   "IO:WALSync|active",
+   17
+  ],
+  [
+   "Client:ClientRead|active",
+   5
+  ],
+  [
+   "LWLock:WALWrite|active",
+   4
+  ]
+ ],
+ "max_lock_waiters": 0,
+ "series": [
+  {
+   "t": 1795967873.8547719,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967880.3845212,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967887.001988,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967893.7354808,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967900.3908737,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967907.0263803,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967913.6344845,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967920.156863,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967926.6355605,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967933.1912594,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967939.750996,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967946.276732,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967952.8431842,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967959.3856246,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967965.9227514,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967972.506752,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967979.0728714,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967985.6456876,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967992.1915128,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795967998.7011216,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968005.3078282,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968011.8555799,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968018.4289234,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968025.0215945,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968031.5882986,
+   "active": {
+    "LWLock:WALWrite|active": 2,
+    "IO:WALSync|active": 1,
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968038.2240496,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968044.8217313,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1,
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968051.392185,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968057.9099762,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968064.5634892,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968071.1827102,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968077.7467933,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968084.3225207,
+   "active": {
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968090.8955746,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968097.485845,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968104.134939,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968110.6742976,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968117.2821143,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968123.8635013,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968130.4409382,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968137.0137002,
+   "active": {
+    "CPU/none:-|active": 2
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968143.6040597,
+   "active": {
+    "CPU/none:-|idle in transaction": 2,
+    "Client:ClientRead|idle in transaction": 2
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968150.1846943,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1,
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968156.779063,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968163.398705,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968170.0538776,
+   "active": {
+    "CPU/none:-|active": 1,
+    "Client:ClientRead|idle in transaction": 2,
+    "CPU/none:-|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968176.5971513,
+   "active": {
+    "CPU/none:-|idle in transaction": 1,
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968183.2109976,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968189.779333,
+   "active": {
+    "CPU/none:-|active": 1,
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968196.4301312,
+   "active": {
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968203.0063334,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968209.6652339,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968216.3112094,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968222.9615414,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1,
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968229.587322,
+   "active": {
+    "CPU/none:-|idle in transaction": 1,
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968236.2320848,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968242.8135905,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968249.3678038,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968255.97664,
+   "active": {
+    "IO:WALSync|active": 1,
+    "LWLock:WALWrite|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968262.5033355,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968269.0732388,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968275.5965014,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795968282.0818133,
+   "active": {},
+   "lock_waiters": 0
+  }
+ ]
+}

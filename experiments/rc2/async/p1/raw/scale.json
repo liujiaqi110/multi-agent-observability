@@ -1,0 +1,214 @@
+{
+ "meta": {
+  "git_head": "8e9726aa434bae4d07912ca0b02be46a703e39c1",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22621-SP0",
+  "cpu_count": 32,
+  "db": "127.0.0.1:55432/mao_test",
+  "started": "2026-11-30T00:27:18+0800"
+ },
+ "load": "600 run_task (mock), concurrency 8 per process, empty DB each run",
+ "runs": {
+  "1": {
+   "final": {
+    "succeeded": 600
+   },
+   "wall_s_poll": 30.6,
+   "wall_s_first_claim_to_last_end": 29.5,
+   "tasks_per_s": 20.34,
+   "item_overlap": {
+    "n": 600,
+    "max_overlap": 8,
+    "mean_overlap": 6.87,
+    "wall_s": 29.497,
+    "sum_of_durations_s": 202.581,
+    "speedup_vs_serial": 6.87
+   },
+   "max_loop_lag_ms_per_worker": [
+    13.0
+   ],
+   "loop_lag_over_100ms_per_worker": [
+    0
+   ],
+   "db_connections_after": 1,
+   "worker_stats": [
+    {
+     "worker": "scale1-w0",
+     "stats": {
+      "claimed": 600,
+      "succeeded": 600,
+      "failed": 0,
+      "retried": 0,
+      "dead_letter": 0,
+      "cancelled": 0,
+      "stale": 0,
+      "released": 0,
+      "writer_pressure_waits": 0,
+      "max_loop_lag_ms": 13.0,
+      "loop_lag_over_100ms": 0
+     }
+    }
+   ]
+  },
+  "2": {
+   "final": {
+    "succeeded": 600
+   },
+   "wall_s_poll": 17.48,
+   "wall_s_first_claim_to_last_end": 16.0,
+   "tasks_per_s": 37.5,
+   "item_overlap": {
+    "n": 600,
+    "max_overlap": 16,
+    "mean_overlap": 13.6,
+    "wall_s": 16.001,
+    "sum_of_durations_s": 217.664,
+    "speedup_vs_serial": 13.6
+   },
+   "max_loop_lag_ms_per_worker": [
+    28.0,
+    13.0
+   ],
+   "loop_lag_over_100ms_per_worker": [
+    0,
+    0
+   ],
+   "db_connections_after": 1,
+   "worker_stats": [
+    {
+     "worker": "scale2-w0",
+     "stats": {
+      "claimed": 303,
+      "succeeded": 303,
+      "failed": 0,
+      "retried": 0,
+      "dead_letter": 0,
+      "cancelled": 0,
+      "stale": 0,
+      "released": 0,
+      "writer_pressure_waits": 0,
+      "max_loop_lag_ms": 28.0,
+      "loop_lag_over_100ms": 0
+     }
+    },
+    {
+     "worker": "scale2-w1",
+     "stats": {
+      "claimed": 297,
+      "succeeded": 297,
+      "failed": 0,
+      "retried": 0,
+      "dead_letter": 0,
+      "cancelled": 0,
+      "stale": 0,
+      "released": 0,
+      "writer_pressure_waits": 0,
+      "max_loop_lag_ms": 13.0,
+      "loop_lag_over_100ms": 0
+     }
+    }
+   ]
+  },
+  "4": {
+   "final": {
+    "succeeded": 600
+   },
+   "wall_s_poll": 11.29,
+   "wall_s_first_claim_to_last_end": 9.34,
+   "tasks_per_s": 64.27,
+   "item_overlap": {
+    "n": 600,
+    "max_overlap": 32,
+    "mean_overlap": 26.89,
+    "wall_s": 9.335,
+    "sum_of_durations_s": 251.015,
+    "speedup_vs_serial": 26.89
+   },
+   "max_loop_lag_ms_per_worker": [
+    28.0,
+    44.0,
+    13.0,
+    44.0
+   ],
+   "loop_lag_over_100ms_per_worker": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "db_connections_after": 1,
+   "worker_stats": [
+    {
+     "worker": "scale4-w0",
+     "stats": {
+      "claimed": 149,
+      "succeeded": 149,
+      "failed": 0,
+      "retried": 0,
+      "dead_letter": 0,
+      "cancelled": 0,
+      "stale": 0,
+      "released": 0,
+      "writer_pressure_waits": 0,
+      "max_loop_lag_ms": 28.0,
+      "loop_lag_over_100ms": 0
+     }
+    },
+    {
+     "worker": "scale4-w1",
+     "stats": {
+      "claimed": 147,
+      "succeeded": 147,
+      "failed": 0,
+      "retried": 0,
+      "dead_letter": 0,
+      "cancelled": 0,
+      "stale": 0,
+      "released": 0,
+      "writer_pressure_waits": 0,
+      "max_loop_lag_ms": 44.0,
+      "loop_lag_over_100ms": 0
+     }
+    },
+    {
+     "worker": "scale4-w2",
+     "stats": {
+      "claimed": 148,
+      "succeeded": 148,
+      "failed": 0,
+      "retried": 0,
+      "dead_letter": 0,
+      "cancelled": 0,
+      "stale": 0,
+      "released": 0,
+      "writer_pressure_waits": 0,
+      "max_loop_lag_ms": 13.0,
+      "loop_lag_over_100ms": 0
+     }
+    },
+    {
+     "worker": "scale4-w3",
+     "stats": {
+      "claimed": 156,
+      "succeeded": 156,
+      "failed": 0,
+      "retried": 0,
+      "dead_letter": 0,
+      "cancelled": 0,
+      "stale": 0,
+      "released": 0,
+      "writer_pressure_waits": 0,
+      "max_loop_lag_ms": 44.0,
+      "loop_lag_over_100ms": 0
+     }
+    }
+   ]
+  }
+ },
+ "speedup": {
+  "1": 1.0,
+  "2": 1.84,
+  "4": 3.16
+ },
+ "elapsed_s": 69.9
+}

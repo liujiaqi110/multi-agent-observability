@@ -1,0 +1,103 @@
+{
+ "meta": {
+  "git_head": "8e9726aa434bae4d07912ca0b02be46a703e39c1",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22621-SP0",
+  "cpu_count": 32,
+  "db": "127.0.0.1:55432/mao_test",
+  "started": "2026-11-30T00:30:56+0800"
+ },
+ "tenants": [
+  "t-alpha",
+  "t-beta",
+  "t-gamma"
+ ],
+ "role": "mao_app NOSUPERUSER NOBYPASSRLS",
+ "pool_per_engine": "1 + 1 overflow (connection reuse across tenants)",
+ "phase1_s": 500.2,
+ "phase1_status": {
+  "queued": 150
+ },
+ "evaluate_jobs": {},
+ "hostile_evaluate": {
+  "jobs": 0,
+  "outcomes": [],
+  "succeeded": 0
+ },
+ "control_evaluate": {
+  "jobs": 0,
+  "outcomes": {}
+ },
+ "evaluation_rows_added_by_phase2": 0,
+ "owner_checks": {
+  "run_task_trace_tenant_mismatch": 0,
+  "evaluate_success_on_foreign_trace": 0,
+  "orphan_spans": 0,
+  "traces_per_tenant": {}
+ },
+ "app_role_visibility": {
+  "t-alpha": {
+   "traces_visible_by_tenant": {},
+   "foreign_spans_via_join": 0,
+   "foreign_spans_by_id": 0,
+   "work_items_visible": {
+    "t-alpha": 50
+   },
+   "foreign_trace_insert": "rejected: DataError"
+  },
+  "t-beta": {
+   "traces_visible_by_tenant": {},
+   "foreign_spans_via_join": 0,
+   "foreign_spans_by_id": 0,
+   "work_items_visible": {
+    "t-beta": 50
+   },
+   "foreign_trace_insert": "rejected: DataError"
+  },
+  "t-gamma": {
+   "traces_visible_by_tenant": {},
+   "foreign_spans_via_join": 0,
+   "foreign_spans_by_id": 0,
+   "work_items_visible": {
+    "t-gamma": 50
+   },
+   "foreign_trace_insert": "rejected: DataError"
+  },
+  "<no context>": {
+   "traces_visible": 0,
+   "spans_visible": 0
+  }
+ },
+ "worker_stats": {
+  "phase1": [
+   {
+    "unparsed_stdout_tail": "",
+    "stderr_tail": "in _execute_context\n    return self._exec_single_context(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\AI\\multi-agent-observability\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\base.py\", line 1996, in _exec_single_context\n    self._handle_dbapi_exception(\n  File \"E:\\AI\\multi-agent-observability\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\base.py\", line 2351, in _handle_dbapi_exception\n    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e\n  File \"E:\\AI\\multi-agent-observability\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\base.py\", line 1977, in _exec_single_context\n    self.dialect.do_execute(\n  File \"E:\\AI\\multi-agent-observability\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\default.py\", line 1192, in do_execute\n    cursor.execute(statement, parameters)\n  File \"E:\\AI\\multi-agent-observability\\.venv\\Lib\\site-packages\\psycopg\\cursor.py\", line 117, in execute\n    raise ex.with_traceback(None)\nsqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for schema public\nLINE 2: CREATE TABLE ground_truth (\n                     ^\n[SQL: \nCREATE TABLE ground_truth (\n\tid SERIAL NOT NULL, \n\ttrace_id VARCHAR(32) NOT NULL, \n\tfault_id VARCHAR(64) NOT NULL, \n\tfault_type VARCHAR(64) NOT NULL, \n\ttarget_agent VARCHAR(64), \n\ttarget_operation VARCHAR(128), \n\tinjected_span_ids JSON, \n\troot_span_id VARCHAR(16), \n\tparams JSON, \n\tseed INTEGER, \n\tcreated_at VARCHAR(40) NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n]\n(Background on this error at: https://sqlalche.me/e/21/f405)\n"
+   },
+   {
+    "unparsed_stdout_tail": "",
+    "stderr_tail": "in _execute_context\n    return self._exec_single_context(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\AI\\multi-agent-observability\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\base.py\", line 1996, in _exec_single_context\n    self._handle_dbapi_exception(\n  File \"E:\\AI\\multi-agent-observability\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\base.py\", line 2351, in _handle_dbapi_exception\n    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e\n  File \"E:\\AI\\multi-agent-observability\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\base.py\", line 1977, in _exec_single_context\n    self.dialect.do_execute(\n  File \"E:\\AI\\multi-agent-observability\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\default.py\", line 1192, in do_execute\n    cursor.execute(statement, parameters)\n  File \"E:\\AI\\multi-agent-observability\\.venv\\Lib\\site-packages\\psycopg\\cursor.py\", line 117, in execute\n    raise ex.with_traceback(None)\nsqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for schema public\nLINE 2: CREATE TABLE ground_truth (\n                     ^\n[SQL: \nCREATE TABLE ground_truth (\n\tid SERIAL NOT NULL, \n\ttrace_id VARCHAR(32) NOT NULL, \n\tfault_id VARCHAR(64) NOT NULL, \n\tfault_type VARCHAR(64) NOT NULL, \n\ttarget_agent VARCHAR(64), \n\ttarget_operation VARCHAR(128), \n\tinjected_span_ids JSON, \n\troot_span_id VARCHAR(16), \n\tparams JSON, \n\tseed INTEGER, \n\tcreated_at VARCHAR(40) NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n]\n(Background on this error at: https://sqlalche.me/e/21/f405)\n"
+   },
+   {
+    "unparsed_stdout_tail": "",
+    "stderr_tail": "in _execute_context\n    return self._exec_single_context(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\AI\\multi-agent-observability\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\base.py\", line 1996, in _exec_single_context\n    self._handle_dbapi_exception(\n  File \"E:\\AI\\multi-agent-observability\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\base.py\", line 2351, in _handle_dbapi_exception\n    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e\n  File \"E:\\AI\\multi-agent-observability\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\base.py\", line 1977, in _exec_single_context\n    self.dialect.do_execute(\n  File \"E:\\AI\\multi-agent-observability\\.venv\\Lib\\site-packages\\sqlalchemy\\engine\\default.py\", line 1192, in do_execute\n    cursor.execute(statement, parameters)\n  File \"E:\\AI\\multi-agent-observability\\.venv\\Lib\\site-packages\\psycopg\\cursor.py\", line 117, in execute\n    raise ex.with_traceback(None)\nsqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for schema public\nLINE 2: CREATE TABLE ground_truth (\n                     ^\n[SQL: \nCREATE TABLE ground_truth (\n\tid SERIAL NOT NULL, \n\ttrace_id VARCHAR(32) NOT NULL, \n\tfault_id VARCHAR(64) NOT NULL, \n\tfault_type VARCHAR(64) NOT NULL, \n\ttarget_agent VARCHAR(64), \n\ttarget_operation VARCHAR(128), \n\tinjected_span_ids JSON, \n\troot_span_id VARCHAR(16), \n\tparams JSON, \n\tseed INTEGER, \n\tcreated_at VARCHAR(40) NOT NULL, \n\tPRIMARY KEY (id)\n)\n\n]\n(Background on this error at: https://sqlalche.me/e/21/f405)\n"
+   }
+  ],
+  "phase2": [
+   {
+    "unparsed_stdout_tail": "",
+    "stderr_tail": ""
+   },
+   {
+    "unparsed_stdout_tail": "",
+    "stderr_tail": ""
+   },
+   {
+    "unparsed_stdout_tail": "",
+    "stderr_tail": ""
+   }
+  ]
+ },
+ "cross_tenant_successes": 0,
+ "elapsed_s": 504.5
+}

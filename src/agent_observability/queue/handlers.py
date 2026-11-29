@@ -19,6 +19,10 @@ from .store import Claimed
 from .worker import Control, PermanentError, RetryableError, SideEffectUnknown
 
 
+class SpanLimitFailure(PermanentError):
+    code = "span_limit_exceeded"
+
+
 class BudgetedProvider:
     """Charges every model call against the work item's budget BEFORE calling the provider."""
 
@@ -59,6 +63,10 @@ def make_handlers(ctx: AppContext) -> dict[str, Any]:
                                                                  project_id=p.get("project_id")))
         if res.result.reason and "BudgetExceeded" in res.result.reason:
             raise PermanentError(f"budget exhausted inside the run: {res.result.reason}")
+        if res.result.reason and res.result.reason.startswith("span_limit_exceeded"):
+            # D-067: a platform quota stopped the run -> the work item fails explicitly (not "succeeded" with a failed
+            # trace); not retried, a re-run would hit the same limit. The (failed, persisted) trace id is kept.
+            raise SpanLimitFailure(f"trace {res.trace_id}: {res.result.reason}"[:500])
         out = {"trace_id": res.trace_id, "status": res.status, "outcome": res.result.outcome, "usage": ctl.used}
         if p.get("evaluate_after"):
             # follow-up job, not inline: the run's lease is not held by evaluation work; the idempotency key keeps a
@@ -94,7 +102,12 @@ def make_handlers(ctx: AppContext) -> dict[str, Any]:
                 except ProviderError as exc:
                     raise PermanentError(str(exc)) from exc
             res = await evaluate_trace(ctx.store, tid, p.get("expected"), judges=judges)
-        return {"trace_id": tid, "evaluation_run_id": res["evaluation_run_id"], "summary": summarize(res["results"])}
+        final = t.get("status") in ("completed", "failed", "cancelled") and t.get("ended_at") is not None
+        out = {"trace_id": tid, "evaluation_run_id": res["evaluation_run_id"], "summary": summarize(res["results"]),
+               "trace_status": t.get("status"), "trace_final": final}
+        if not final:  # AGENTS.md 4.1: never evaluate an unfinished trace without saying so
+            out["warning"] = "trace not finished: evaluation is provisional and based on a partial trace"
+        return out
 
     async def h_benchmark(item: Claimed, ctl: Control) -> dict[str, Any]:
         from ..benchmark.gate import gates_hash
@@ -144,10 +157,23 @@ def diagnostic_handlers(ctx: AppContext) -> dict[str, Any]:
             raise PermanentError("planned permanent failure")
         if item.payload.get("unknown_side_effect"):
             raise SideEffectUnknown("downstream timed out after the request was sent")
-        created = ctx.store.put_side_effect({"idempotency_key": f"diag:{item.id}", "trace_id": "diag",
-                                             "tool": "diag.sleep", "request": {"item": item.id},
-                                             "result": {"attempt": item.attempts}})
+        # synchronous store -> thread (never a synchronous statement on the worker's event loop)
+        created = await asyncio.to_thread(ctx.store.put_side_effect,
+                                          {"idempotency_key": f"diag:{item.id}", "trace_id": "diag",
+                                           "tool": "diag.sleep", "request": {"item": item.id},
+                                           "result": {"attempt": item.attempts}})
         return {"attempt": item.attempts, "side_effect_created": bool(created)}
+
+    async def h_model(item: Claimed, ctl: Control) -> dict[str, Any]:
+        """rc.2 P1: ``calls`` model calls through make_provider (i.e. through the model concurrency quota)."""
+        from ..providers import make_provider
+
+        provider = make_provider(ctx.settings, item.payload.get("provider", "openai_compatible"))
+        n = 0
+        for _ in range(int(item.payload.get("calls", 1))):
+            await provider.complete(purpose="diag", system="diag", user=f"item {item.id}")
+            n += 1
+        return {"calls": n}
 
     async def h_spend(item: Claimed, ctl: Control) -> dict[str, Any]:
         for _ in range(int(item.payload.get("calls", 1))):
@@ -155,4 +181,4 @@ def diagnostic_handlers(ctx: AppContext) -> dict[str, Any]:
             await asyncio.sleep(0)
         return {"used": ctl.used}
 
-    return {"diag.sleep": h_sleep, "diag.spend": h_spend}
+    return {"diag.sleep": h_sleep, "diag.spend": h_spend, "diag.model": h_model}

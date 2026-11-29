@@ -1,0 +1,103 @@
+{
+ "meta": {
+  "git_head": "8e9726aa434bae4d07912ca0b02be46a703e39c1",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22621-SP0",
+  "cpu_count": 32,
+  "db": "127.0.0.1:55432/mao_test",
+  "started": "2026-11-30T00:30:48+0800"
+ },
+ "pool": {
+  "pool_size": 2,
+  "max_overflow": 1,
+  "pool_timeout_s": 2,
+  "app": "p1-pool"
+ },
+ "backends_before": {},
+ "exhaustion": {
+  "outcomes": {
+   "pool_timeout": 7,
+   "ok": 3
+  },
+  "timings": [
+   [
+    "ok",
+    0,
+    3.07
+   ],
+   [
+    "ok",
+    1,
+    3.06
+   ],
+   [
+    "ok",
+    2,
+    3.04
+   ],
+   [
+    "pool_timeout",
+    3,
+    2.0
+   ],
+   [
+    "pool_timeout",
+    4,
+    2.0
+   ],
+   [
+    "pool_timeout",
+    5,
+    2.0
+   ],
+   [
+    "pool_timeout",
+    6,
+    2.0
+   ],
+   [
+    "pool_timeout",
+    7,
+    2.0
+   ],
+   [
+    "pool_timeout",
+    8,
+    2.0
+   ],
+   [
+    "pool_timeout",
+    9,
+    2.0
+   ]
+  ],
+  "wall_s": 3.07,
+  "checked_out_after": 0
+ },
+ "cancellation": {
+  "during": {
+   "checked_out": 3,
+   "backends": {
+    "active": 3
+   }
+  },
+  "outcomes": {
+   "cancelled": 6
+  },
+  "checked_out_after": 0,
+  "backends_after": {}
+ },
+ "recovery_first_query_ms": 20.2,
+ "writer_treats_pool_timeout_as_transient": true,
+ "budget": {
+  "demand": 40,
+  "peak_checked_out": 3,
+  "limit": 3,
+  "outcomes": {
+   "ok": 21,
+   "pool_timeout": 19
+  }
+ },
+ "backends_after_dispose": {},
+ "elapsed_s": 6.9
+}

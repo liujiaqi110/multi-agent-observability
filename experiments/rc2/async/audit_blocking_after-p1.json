@@ -1,0 +1,63 @@
+{
+ "label": "after-p1",
+ "worker": {
+  "tasks": 4,
+  "wall_s": 0.27,
+  "blocking_statements": 0,
+  "per_task": 0.0,
+  "by_call_site": [],
+  "by_statement": []
+ },
+ "api": {
+  "GET /api/traces": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "GET /api/whoami": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "POST /api/v2/work": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "POST /v1/traces": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "GET /api/ready": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "POST /api/runs": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "POST /api/traces/{id}/evaluate": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "POST /api/traces/{id}/replay recorded": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "POST /api/traces/{id}/replay reexecute": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "POST /api/traces/{id}/counterfactual": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  }
+ }
+}

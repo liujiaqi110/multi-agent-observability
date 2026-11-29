@@ -1,0 +1,125 @@
+{
+ "meta": {
+  "git_head": "8e9726aa434bae4d07912ca0b02be46a703e39c1",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22621-SP0",
+  "cpu_count": 32,
+  "db": "127.0.0.1:55432/mao_test",
+  "started": "2026-11-30T00:25:58+0800"
+ },
+ "sleep_64x1s_c16": {
+  "final": {
+   "succeeded": 64
+  },
+  "wall_s": 5.88,
+  "overlap": {
+   "n": 64,
+   "max_overlap": 16,
+   "mean_overlap": 14.97,
+   "wall_s": 4.559,
+   "sum_of_durations_s": 68.251,
+   "speedup_vs_serial": 14.97
+  },
+  "side_effects": 64,
+  "max_loop_lag_ms_per_worker": [
+   44.0
+  ],
+  "loop_lag_over_100ms_per_worker": [
+   0
+  ],
+  "worker_stats": [
+   {
+    "worker": "conc-sleep-w0",
+    "stats": {
+     "claimed": 64,
+     "succeeded": 64,
+     "failed": 0,
+     "retried": 0,
+     "dead_letter": 0,
+     "cancelled": 0,
+     "stale": 0,
+     "released": 0,
+     "writer_pressure_waits": 0,
+     "max_loop_lag_ms": 44.0,
+     "loop_lag_over_100ms": 0
+    }
+   }
+  ],
+  "expectation": "serial = 64 s; c=16 -> >= 4 s, max_overlap <= 16"
+ },
+ "run_task_200_c16": {
+  "final": {
+   "succeeded": 200
+  },
+  "wall_s": 11.7,
+  "item_overlap": {
+   "n": 200,
+   "max_overlap": 16,
+   "mean_overlap": 13.81,
+   "wall_s": 10.49,
+   "sum_of_durations_s": 144.82,
+   "speedup_vs_serial": 13.81
+  },
+  "trace_overlap": {
+   "n": 200,
+   "max_overlap": 4,
+   "mean_overlap": 0.57,
+   "wall_s": 10.225,
+   "sum_of_durations_s": 5.87,
+   "speedup_vs_serial": 0.57
+  },
+  "max_loop_lag_ms_per_worker": [
+   59.0
+  ],
+  "loop_lag_over_100ms_per_worker": [
+   0
+  ],
+  "worker_stats": [
+   {
+    "worker": "conc-run-w0",
+    "stats": {
+     "claimed": 200,
+     "succeeded": 200,
+     "failed": 0,
+     "retried": 0,
+     "dead_letter": 0,
+     "cancelled": 0,
+     "stale": 0,
+     "released": 0,
+     "writer_pressure_waits": 0,
+     "max_loop_lag_ms": 59.0,
+     "loop_lag_over_100ms": 0
+    }
+   }
+  ]
+ },
+ "run_task_200_c1_control": {
+  "final": {
+   "succeeded": 200
+  },
+  "wall_s": 21.39,
+  "item_overlap": {
+   "n": 200,
+   "max_overlap": 1,
+   "mean_overlap": 0.64,
+   "wall_s": 20.406,
+   "sum_of_durations_s": 13.015,
+   "speedup_vs_serial": 0.64
+  },
+  "trace_overlap": {
+   "n": 200,
+   "max_overlap": 1,
+   "mean_overlap": 0.27,
+   "wall_s": 20.351,
+   "sum_of_durations_s": 5.499,
+   "speedup_vs_serial": 0.27
+  },
+  "max_loop_lag_ms_per_worker": [
+   28.0
+  ],
+  "loop_lag_over_100ms_per_worker": [
+   0
+  ]
+ },
+ "elapsed_s": 43.7
+}

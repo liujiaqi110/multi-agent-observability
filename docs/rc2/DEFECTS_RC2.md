@@ -1,0 +1,11 @@
+# rc.2 缺陷记录（P1 起；D-055–D-064 见 `docs/roadmap/HANDOVER.md` 第 4 节）
+
+| 编号 | 严重性 | 类别 | 现象与复现 | 根因 | 修复 | 回归 / 证据 | 残余风险 |
+|---|---|---|---|---|---|---|---|
+| D-065 | 中（性能/事件循环阻塞） | 平台 | 本地桩模型（固定 0.3 s 延迟）下单次调用 0.55–0.64 s，4 个并发调用 1.27 s（应约 0.3 s），即调用被串行化 | `OpenAICompatibleProvider` / `OllamaProvider` 每次调用新建 `httpx.AsyncClient`，httpx 在事件循环线程内同步构建 `SSLContext` 并加载 CA 证书包（约 0.25 s CPU/次）。阻塞审计只统计同步 SQL，未覆盖此类 CPU 阻塞 | 进程级共享 `SSLContext`（加锁惰性创建，首次在线程中创建） | 修复后单次 0.31 s，4 并发 0.311 s；`tests/unit/test_rc2_p1_regressions.py::test_d065_*` | 其他第三方库的同步 CPU 工作仍只能靠 `LoopLagMonitor` 发现（P1 第 1 项报告） |
+| D-066 | 中（配额语义） | 平台 | `MAO_MODEL_MAX_CONCURRENCY=4`，2/3 个 worker 进程时桩服务观测到 8/10 个并发模型请求 | 配额是每事件循环 `asyncio.Semaphore`，只在单进程内生效；文档写明“每事件循环”，但它不能作为全局配额 | 新增 `MAO_MODEL_CONCURRENCY_SCOPE=global`：PostgreSQL 会话级 advisory lock 槽位（每 key `limit` 个），进程崩溃时连接断开即释放；默认仍为 `process`，报告中如实标注 | `raw/model_quota.json`：global 下 1/2/3 进程峰值均为 4；硬杀持槽 worker 后存活者重新拿到全部槽位；`tests/integration/test_rc2_model_quota_pg.py`（process 6 / global 3） | global 模式每进程额外占用至多 `limit` 个连接（独立小池），需计入连接预算；仅 PostgreSQL 可用 |
+| D-067 | 中（状态语义） | 平台 | `MAO_MAX_SPANS_PER_TRACE=10` 时 trace 为 `failed`、终止原因 `span_limit_exceeded`，但工作项为 `succeeded` | `run_task` 处理器只把预算耗尽映射为永久失败，配额触发的失败运行被当作正常结果返回 | 处理器抛出 `SpanLimitFailure`（`PermanentError`，code `span_limit_exceeded`，不重试，错误信息含 trace id） | `test_d067_span_limit_fails_the_work_item_explicitly`；`raw/span_limit.json`（修复后复测） | 无 |
+| D-068 | 低（测试工具） | 开发 | P1 首次 `model_quota` 运行时 worker 卡死（32 个 running 不再前进） | 实验脚本把 worker 的 stdout/stderr 接到无人读取的管道，httpx 的 INFO 日志写满管道缓冲后进程阻塞在 write | worker 输出一律写入日志文件 | 后续全部实验正常；该次运行无结果文件，已丢弃并重跑 | 无（开发缺陷，不影响平台） |
+| D-069 | 低（诊断处理器） | 平台 | `diag.sleep` 诊断处理器在事件循环上同步写 side_effects | 仅诊断用途（`MAO_ENABLE_DIAGNOSTIC_HANDLERS=1`），审计未覆盖 | 改为 `asyncio.to_thread` | P1 实验使用修复后的处理器 | 无 |
+| D-070 | 低（指标） | 平台 | 组合故障下 `writer.stats.poisoned` = 6，实际只有 1 个毒性操作 | 暂时性错误使同一批次重新二分时，已隔离的毒性操作被重复计数 | 按操作对象去重计数 | `raw/writer_faults.json`（修复后 1）vs `writer_faults_before_D070.json` | 无（数据正确，仅计数） |
+| D-071 | 低（测试工具） | 开发 | 变异脚本在 Windows 上 `stdout` 为 None 崩溃；恢复源文件时换成 CRLF；`mutation_check_p0.py` 覆盖已提交的 `mutation_p0.json` | 子进程输出按 cp936 解码失败；`write_text` 换行转换；输出路径固定（D-064 同类） | 运行时设 `PYTHONUTF8=1`；已用 git 恢复受影响文件 | `mutation_check_*_p1.txt` | **未修复**：脚本仍会覆盖 `mutation_p0.json`、写 CRLF；下一会话修复（输出路径参数化、`newline=""`） |

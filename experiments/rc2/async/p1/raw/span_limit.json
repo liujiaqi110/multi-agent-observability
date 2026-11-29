@@ -1,0 +1,86 @@
+{
+ "meta": {
+  "git_head": "8e9726aa434bae4d07912ca0b02be46a703e39c1",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22621-SP0",
+  "cpu_count": 32,
+  "db": "127.0.0.1:55432/mao_test",
+  "started": "2026-11-30T00:40:50+0800"
+ },
+ "limit": 10,
+ "final": {
+  "failed": 5
+ },
+ "items": [
+  {
+   "status": "failed",
+   "attempts": 1,
+   "error_code": "span_limit_exceeded",
+   "error": "trace 68dd2e8c8b366f75f03fd95dc5b399ac: span_limit_exceeded: trace 68dd2e8c8b366f75f03fd95dc5b399ac reached the span lim",
+   "result": null
+  },
+  {
+   "status": "failed",
+   "attempts": 1,
+   "error_code": "span_limit_exceeded",
+   "error": "trace 6d5e95f52d02303c0118b66339c1728c: span_limit_exceeded: trace 6d5e95f52d02303c0118b66339c1728c reached the span lim",
+   "result": null
+  },
+  {
+   "status": "failed",
+   "attempts": 1,
+   "error_code": "span_limit_exceeded",
+   "error": "trace 8358d6977ae597fd80ee661703543879: span_limit_exceeded: trace 8358d6977ae597fd80ee661703543879 reached the span lim",
+   "result": null
+  },
+  {
+   "status": "failed",
+   "attempts": 1,
+   "error_code": "span_limit_exceeded",
+   "error": "trace 91b97f278de6ee94832f4ebb7c270d4d: span_limit_exceeded: trace 91b97f278de6ee94832f4ebb7c270d4d reached the span lim",
+   "result": null
+  },
+  {
+   "status": "failed",
+   "attempts": 1,
+   "error_code": "span_limit_exceeded",
+   "error": "trace f0bf56642a426351017d051139b45d51: span_limit_exceeded: trace f0bf56642a426351017d051139b45d51 reached the span lim",
+   "result": null
+  }
+ ],
+ "traces": [],
+ "termination_events": [
+  [
+   "{\"outcome\": \"failed\", \"reason\": \"span_limit_exceeded: trace 68dd2e8c8b366f75f03fd95dc5b399ac reached the span limit (10)\", \"iterations\": 0}"
+  ],
+  [
+   "{\"outcome\": \"failed\", \"reason\": \"span_limit_exceeded: trace 6d5e95f52d02303c0118b66339c1728c reached the span limit (10)\", \"iterations\": 0}"
+  ],
+  [
+   "{\"outcome\": \"failed\", \"reason\": \"span_limit_exceeded: trace 8358d6977ae597fd80ee661703543879 reached the span limit (10)\", \"iterations\": 0}"
+  ],
+  [
+   "{\"outcome\": \"failed\", \"reason\": \"span_limit_exceeded: trace 91b97f278de6ee94832f4ebb7c270d4d reached the span limit (10)\", \"iterations\": 0}"
+  ],
+  [
+   "{\"outcome\": \"failed\", \"reason\": \"span_limit_exceeded: trace f0bf56642a426351017d051139b45d51 reached the span limit (10)\", \"iterations\": 0}"
+  ]
+ ],
+ "worker_stats": {
+  "worker": "span-limit",
+  "stats": {
+   "claimed": 5,
+   "succeeded": 0,
+   "failed": 5,
+   "retried": 0,
+   "dead_letter": 0,
+   "cancelled": 0,
+   "stale": 0,
+   "released": 0,
+   "writer_pressure_waits": 0,
+   "max_loop_lag_ms": 28.0,
+   "loop_lag_over_100ms": 0
+  }
+ },
+ "elapsed_s": 2.9
+}

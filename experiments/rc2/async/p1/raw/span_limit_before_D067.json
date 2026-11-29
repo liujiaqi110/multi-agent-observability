@@ -1,0 +1,140 @@
+{
+ "meta": {
+  "git_head": "8e9726aa434bae4d07912ca0b02be46a703e39c1",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22621-SP0",
+  "cpu_count": 32,
+  "db": "127.0.0.1:55432/mao_test",
+  "started": "2026-11-30T00:25:03+0800"
+ },
+ "limit": 10,
+ "final": {
+  "succeeded": 5
+ },
+ "items": [
+  {
+   "status": "succeeded",
+   "attempts": 1,
+   "error_code": null,
+   "error": null,
+   "result": {
+    "trace_id": "c8c5a95f20ed54c68702af0c081b9c78",
+    "status": "failed",
+    "outcome": "failed",
+    "usage": {
+     "llm_calls": 1.0
+    }
+   }
+  },
+  {
+   "status": "succeeded",
+   "attempts": 1,
+   "error_code": null,
+   "error": null,
+   "result": {
+    "trace_id": "8a18d7299710f697caf2a731a5deb697",
+    "status": "failed",
+    "outcome": "failed",
+    "usage": {
+     "llm_calls": 1.0
+    }
+   }
+  },
+  {
+   "status": "succeeded",
+   "attempts": 1,
+   "error_code": null,
+   "error": null,
+   "result": {
+    "trace_id": "c95f583a29ae70c98772ca6195ad518d",
+    "status": "failed",
+    "outcome": "failed",
+    "usage": {
+     "llm_calls": 1.0
+    }
+   }
+  },
+  {
+   "status": "succeeded",
+   "attempts": 1,
+   "error_code": null,
+   "error": null,
+   "result": {
+    "trace_id": "1ad65bad6220b35ce2ed926e9448afbc",
+    "status": "failed",
+    "outcome": "failed",
+    "usage": {
+     "llm_calls": 1.0
+    }
+   }
+  },
+  {
+   "status": "succeeded",
+   "attempts": 1,
+   "error_code": null,
+   "error": null,
+   "result": {
+    "trace_id": "a1e435c205c7450221b2e42baa6d5388",
+    "status": "failed",
+    "outcome": "failed",
+    "usage": {
+     "llm_calls": 1.0
+    }
+   }
+  }
+ ],
+ "traces": [
+  [
+   "c8c5a95f20ed54c68702af0c081b9c78",
+   "failed",
+   "failed",
+   10
+  ],
+  [
+   "8a18d7299710f697caf2a731a5deb697",
+   "failed",
+   "failed",
+   10
+  ],
+  [
+   "c95f583a29ae70c98772ca6195ad518d",
+   "failed",
+   "failed",
+   10
+  ],
+  [
+   "1ad65bad6220b35ce2ed926e9448afbc",
+   "failed",
+   "failed",
+   10
+  ],
+  [
+   "a1e435c205c7450221b2e42baa6d5388",
+   "failed",
+   "failed",
+   10
+  ]
+ ],
+ "termination_events": [
+  [
+   "{\"outcome\": \"failed\", \"reason\": \"span_limit_exceeded: trace c8c5a95f20ed54c68702af0c081b9c78 reached the span limit (10)\", \"iterations\": 0}"
+  ],
+  [
+   "{\"outcome\": \"failed\", \"reason\": \"span_limit_exceeded: trace 8a18d7299710f697caf2a731a5deb697 reached the span limit (10)\", \"iterations\": 0}"
+  ],
+  [
+   "{\"outcome\": \"failed\", \"reason\": \"span_limit_exceeded: trace c95f583a29ae70c98772ca6195ad518d reached the span limit (10)\", \"iterations\": 0}"
+  ],
+  [
+   "{\"outcome\": \"failed\", \"reason\": \"span_limit_exceeded: trace 1ad65bad6220b35ce2ed926e9448afbc reached the span limit (10)\", \"iterations\": 0}"
+  ],
+  [
+   "{\"outcome\": \"failed\", \"reason\": \"span_limit_exceeded: trace a1e435c205c7450221b2e42baa6d5388 reached the span limit (10)\", \"iterations\": 0}"
+  ]
+ ],
+ "worker_stats": {
+  "unparsed_stdout_tail": "{\n  \"worker\": \"span-limit\",\n  \"stats\": {\n    \"claimed\": 5,\n    \"succeeded\": 5,\n    \"failed\": 0,\n    \"retried\": 0,\n    \"dead_letter\": 0,\n    \"cancelled\": 0,\n    \"stale\": 0,\n    \"released\": 0,\n    \"writer_pressure_waits\": 0,\n    \"max_loop_lag_ms\": 13.0,\n    \"loop_lag_over_100ms\": 0\n  }\n}\n",
+  "stderr_tail": ""
+ },
+ "elapsed_s": 2.8
+}

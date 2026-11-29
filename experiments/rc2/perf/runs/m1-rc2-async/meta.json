@@ -1,0 +1,26 @@
+{
+ "image": "mao:rc2-async",
+ "image_id": "sha256:8eb2615c7368a2ae9c722c6d3b29e8c1d82929f2944621b6919105b74fe0fa33",
+ "git_head": "8e9726aa434bae4d07912ca0b02be46a703e39c1",
+ "extra_env": [
+  "MAO_PG_ARCHIVE=0"
+ ],
+ "started": "2026-11-29T23:57:38+0800",
+ "project": "mao-perf",
+ "keep_data": false,
+ "ready_after_s": 12.0,
+ "counts_before": {
+  "traces": 0,
+  "spans": 0,
+  "events": 0,
+  "work_items": 0
+ },
+ "counts": {
+  "traces": 3601,
+  "spans": 84627,
+  "events": 84647,
+  "work_items": 1801
+ },
+ "work_status": "{ \"succeeded\" : 1801 }",
+ "finished": "2026-11-30T00:04:46+0800"
+}
