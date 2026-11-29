@@ -1,0 +1,1804 @@
+{
+ "tenants": [
+  "authz-a-f5b0c5",
+  "authz-b-f5b0c5"
+ ],
+ "cells": [
+  {
+   "check": "B.viewer read A run trace",
+   "method": "GET",
+   "path": "/api/traces/<A-run>",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer export A run trace topology",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/topology",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer read A run evaluations",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/evaluations",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer evaluate A run trace",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/evaluate",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer replay A run trace",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/replay",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer list replays of A run",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/replays",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer attribute A run",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/attribute",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer annotate A run",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/annotations",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer ground truth of A run",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/ground-truth",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer read A otlp trace",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer export A otlp trace topology",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/topology",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer read A otlp evaluations",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/evaluations",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer evaluate A otlp trace",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/evaluate",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer replay A otlp trace",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/replay",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer list replays of A otlp",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/replays",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer attribute A otlp",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/attribute",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer annotate A otlp",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/annotations",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer ground truth of A otlp",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/ground-truth",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer read A work item",
+   "method": "GET",
+   "path": "/api/v2/work/<A-item>",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer cancel A queued item",
+   "method": "POST",
+   "path": "/api/v2/work/<A-queued>/cancel",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer requeue A item",
+   "method": "POST",
+   "path": "/api/v2/work/<A-item>/requeue",
+   "status": 422,
+   "allowed": [
+    403,
+    404,
+    409,
+    422
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer list A tokens",
+   "method": "GET",
+   "path": "/api/tenants/authz-a-f5b0c5/tokens",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer add member to A",
+   "method": "POST",
+   "path": "/api/tenants/authz-a-f5b0c5/members",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer revoke A token",
+   "method": "POST",
+   "path": "/api/tokens/8d6a87f3e410449f/revoke",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer rotate A token",
+   "method": "POST",
+   "path": "/api/tokens/8d6a87f3e410449f/rotate",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer OTLP into A trace (accepted request, span rejected)",
+   "method": "POST",
+   "path": "/v1/traces",
+   "status": 403,
+   "allowed": [
+    200,
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.viewer list contains no A trace",
+   "status": 200,
+   "pass": true
+  },
+  {
+   "check": "B.operator read A run trace",
+   "method": "GET",
+   "path": "/api/traces/<A-run>",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator export A run trace topology",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/topology",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator read A run evaluations",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/evaluations",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator evaluate A run trace",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/evaluate",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator replay A run trace",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/replay",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator list replays of A run",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/replays",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator attribute A run",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/attribute",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator annotate A run",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/annotations",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator ground truth of A run",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/ground-truth",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator read A otlp trace",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator export A otlp trace topology",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/topology",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator read A otlp evaluations",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/evaluations",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator evaluate A otlp trace",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/evaluate",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator replay A otlp trace",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/replay",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator list replays of A otlp",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/replays",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator attribute A otlp",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/attribute",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator annotate A otlp",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/annotations",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator ground truth of A otlp",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/ground-truth",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator read A work item",
+   "method": "GET",
+   "path": "/api/v2/work/<A-item>",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator cancel A queued item",
+   "method": "POST",
+   "path": "/api/v2/work/<A-queued>/cancel",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator requeue A item",
+   "method": "POST",
+   "path": "/api/v2/work/<A-item>/requeue",
+   "status": 422,
+   "allowed": [
+    403,
+    404,
+    409,
+    422
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator list A tokens",
+   "method": "GET",
+   "path": "/api/tenants/authz-a-f5b0c5/tokens",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator add member to A",
+   "method": "POST",
+   "path": "/api/tenants/authz-a-f5b0c5/members",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator revoke A token",
+   "method": "POST",
+   "path": "/api/tokens/8d6a87f3e410449f/revoke",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator rotate A token",
+   "method": "POST",
+   "path": "/api/tokens/8d6a87f3e410449f/rotate",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator OTLP into A trace (accepted request, span rejected)",
+   "method": "POST",
+   "path": "/v1/traces",
+   "status": 200,
+   "allowed": [
+    200,
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.operator list contains no A trace",
+   "status": 200,
+   "pass": true
+  },
+  {
+   "check": "B.evaluator read A run trace",
+   "method": "GET",
+   "path": "/api/traces/<A-run>",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator export A run trace topology",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/topology",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator read A run evaluations",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/evaluations",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator evaluate A run trace",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/evaluate",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator replay A run trace",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/replay",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator list replays of A run",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/replays",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator attribute A run",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/attribute",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator annotate A run",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/annotations",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator ground truth of A run",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/ground-truth",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator read A otlp trace",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator export A otlp trace topology",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/topology",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator read A otlp evaluations",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/evaluations",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator evaluate A otlp trace",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/evaluate",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator replay A otlp trace",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/replay",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator list replays of A otlp",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/replays",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator attribute A otlp",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/attribute",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator annotate A otlp",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/annotations",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator ground truth of A otlp",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/ground-truth",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator read A work item",
+   "method": "GET",
+   "path": "/api/v2/work/<A-item>",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator cancel A queued item",
+   "method": "POST",
+   "path": "/api/v2/work/<A-queued>/cancel",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator requeue A item",
+   "method": "POST",
+   "path": "/api/v2/work/<A-item>/requeue",
+   "status": 422,
+   "allowed": [
+    403,
+    404,
+    409,
+    422
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator list A tokens",
+   "method": "GET",
+   "path": "/api/tenants/authz-a-f5b0c5/tokens",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator add member to A",
+   "method": "POST",
+   "path": "/api/tenants/authz-a-f5b0c5/members",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator revoke A token",
+   "method": "POST",
+   "path": "/api/tokens/8d6a87f3e410449f/revoke",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator rotate A token",
+   "method": "POST",
+   "path": "/api/tokens/8d6a87f3e410449f/rotate",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator OTLP into A trace (accepted request, span rejected)",
+   "method": "POST",
+   "path": "/v1/traces",
+   "status": 403,
+   "allowed": [
+    200,
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.evaluator list contains no A trace",
+   "status": 200,
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin read A run trace",
+   "method": "GET",
+   "path": "/api/traces/<A-run>",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin export A run trace topology",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/topology",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin read A run evaluations",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/evaluations",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin evaluate A run trace",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/evaluate",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin replay A run trace",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/replay",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin list replays of A run",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/replays",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin attribute A run",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/attribute",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin annotate A run",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/annotations",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin ground truth of A run",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/ground-truth",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin read A otlp trace",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin export A otlp trace topology",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/topology",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin read A otlp evaluations",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/evaluations",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin evaluate A otlp trace",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/evaluate",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin replay A otlp trace",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/replay",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin list replays of A otlp",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/replays",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin attribute A otlp",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/attribute",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin annotate A otlp",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/annotations",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin ground truth of A otlp",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/ground-truth",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin read A work item",
+   "method": "GET",
+   "path": "/api/v2/work/<A-item>",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin cancel A queued item",
+   "method": "POST",
+   "path": "/api/v2/work/<A-queued>/cancel",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin requeue A item",
+   "method": "POST",
+   "path": "/api/v2/work/<A-item>/requeue",
+   "status": 422,
+   "allowed": [
+    403,
+    404,
+    409,
+    422
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin list A tokens",
+   "method": "GET",
+   "path": "/api/tenants/authz-a-f5b0c5/tokens",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin add member to A",
+   "method": "POST",
+   "path": "/api/tenants/authz-a-f5b0c5/members",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin revoke A token",
+   "method": "POST",
+   "path": "/api/tokens/8d6a87f3e410449f/revoke",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin rotate A token",
+   "method": "POST",
+   "path": "/api/tokens/8d6a87f3e410449f/rotate",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin OTLP into A trace (accepted request, span rejected)",
+   "method": "POST",
+   "path": "/v1/traces",
+   "status": 200,
+   "allowed": [
+    200,
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.tenant_admin list contains no A trace",
+   "status": 200,
+   "pass": true
+  },
+  {
+   "check": "B.service_account read A run trace",
+   "method": "GET",
+   "path": "/api/traces/<A-run>",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account export A run trace topology",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/topology",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account read A run evaluations",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/evaluations",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account evaluate A run trace",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/evaluate",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account replay A run trace",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/replay",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account list replays of A run",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/replays",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account attribute A run",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/attribute",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account annotate A run",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/annotations",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account ground truth of A run",
+   "method": "GET",
+   "path": "/api/traces/<A-run>/ground-truth",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account read A otlp trace",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account export A otlp trace topology",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/topology",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account read A otlp evaluations",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/evaluations",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account evaluate A otlp trace",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/evaluate",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account replay A otlp trace",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/replay",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account list replays of A otlp",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/replays",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account attribute A otlp",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/attribute",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account annotate A otlp",
+   "method": "POST",
+   "path": "/api/traces/<A-otlp>/annotations",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account ground truth of A otlp",
+   "method": "GET",
+   "path": "/api/traces/<A-otlp>/ground-truth",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account read A work item",
+   "method": "GET",
+   "path": "/api/v2/work/<A-item>",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account cancel A queued item",
+   "method": "POST",
+   "path": "/api/v2/work/<A-queued>/cancel",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account requeue A item",
+   "method": "POST",
+   "path": "/api/v2/work/<A-item>/requeue",
+   "status": 422,
+   "allowed": [
+    403,
+    404,
+    409,
+    422
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account list A tokens",
+   "method": "GET",
+   "path": "/api/tenants/authz-a-f5b0c5/tokens",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account add member to A",
+   "method": "POST",
+   "path": "/api/tenants/authz-a-f5b0c5/members",
+   "status": 403,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account revoke A token",
+   "method": "POST",
+   "path": "/api/tokens/8d6a87f3e410449f/revoke",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account rotate A token",
+   "method": "POST",
+   "path": "/api/tokens/8d6a87f3e410449f/rotate",
+   "status": 404,
+   "allowed": [
+    403,
+    404
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account OTLP into A trace (accepted request, span rejected)",
+   "method": "POST",
+   "path": "/v1/traces",
+   "status": 200,
+   "allowed": [
+    200,
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "B.service_account list contains no A trace",
+   "status": 200,
+   "pass": true
+  },
+  {
+   "check": "A's OTLP trace unchanged by B's injection attempts",
+   "spans": 1,
+   "pass": true
+  },
+  {
+   "check": "A.viewer create tenant",
+   "method": "POST",
+   "path": "/api/admin/tenants",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.viewer disable tenant",
+   "method": "POST",
+   "path": "/api/admin/tenants/authz-b-f5b0c5/status",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.viewer retention admin",
+   "method": "POST",
+   "path": "/api/admin/retention",
+   "status": 422,
+   "allowed": [
+    403,
+    422
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.viewer issue token",
+   "method": "POST",
+   "path": "/api/tenants/authz-a-f5b0c5/tokens",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.viewer read metrics",
+   "method": "GET",
+   "path": "/metrics",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.viewer read audit log",
+   "method": "GET",
+   "path": "/api/audit-log",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.operator create tenant",
+   "method": "POST",
+   "path": "/api/admin/tenants",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.operator disable tenant",
+   "method": "POST",
+   "path": "/api/admin/tenants/authz-b-f5b0c5/status",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.operator retention admin",
+   "method": "POST",
+   "path": "/api/admin/retention",
+   "status": 422,
+   "allowed": [
+    403,
+    422
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.operator issue token",
+   "method": "POST",
+   "path": "/api/tenants/authz-a-f5b0c5/tokens",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.operator read metrics",
+   "method": "GET",
+   "path": "/metrics",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.operator read audit log",
+   "method": "GET",
+   "path": "/api/audit-log",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.evaluator create tenant",
+   "method": "POST",
+   "path": "/api/admin/tenants",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.evaluator disable tenant",
+   "method": "POST",
+   "path": "/api/admin/tenants/authz-b-f5b0c5/status",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.evaluator retention admin",
+   "method": "POST",
+   "path": "/api/admin/retention",
+   "status": 422,
+   "allowed": [
+    403,
+    422
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.evaluator issue token",
+   "method": "POST",
+   "path": "/api/tenants/authz-a-f5b0c5/tokens",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.evaluator read metrics",
+   "method": "GET",
+   "path": "/metrics",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.evaluator read audit log",
+   "method": "GET",
+   "path": "/api/audit-log",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.service_account create tenant",
+   "method": "POST",
+   "path": "/api/admin/tenants",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.service_account disable tenant",
+   "method": "POST",
+   "path": "/api/admin/tenants/authz-b-f5b0c5/status",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.service_account retention admin",
+   "method": "POST",
+   "path": "/api/admin/retention",
+   "status": 422,
+   "allowed": [
+    403,
+    422
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.service_account issue token",
+   "method": "POST",
+   "path": "/api/tenants/authz-a-f5b0c5/tokens",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.service_account read metrics",
+   "method": "GET",
+   "path": "/metrics",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.service_account read audit log",
+   "method": "GET",
+   "path": "/api/audit-log",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.viewer re-execute (privileged replay)",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/replay",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.evaluator re-execute (privileged replay)",
+   "method": "POST",
+   "path": "/api/traces/<A-run>/replay",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.viewer enqueue work",
+   "method": "POST",
+   "path": "/api/v2/work",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.tenant_admin create tenant (platform right)",
+   "method": "POST",
+   "path": "/api/admin/tenants",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "A.tenant_admin grant platform_admin",
+   "method": "POST",
+   "path": "/api/tenants/authz-a-f5b0c5/members",
+   "status": 403,
+   "allowed": [
+    403
+   ],
+   "pass": true
+  },
+  {
+   "check": "unauthenticated trace read",
+   "method": "GET",
+   "path": "/api/traces/<A-run>",
+   "status": 401,
+   "allowed": [
+    401
+   ],
+   "pass": true
+  },
+  {
+   "check": "revoked token rejected",
+   "method": "GET",
+   "path": "/api/whoami",
+   "status": 200,
+   "allowed": [
+    200
+   ],
+   "pass": true
+  },
+  {
+   "check": "revoked token rejected after revoke",
+   "method": "GET",
+   "path": "/api/whoami",
+   "status": 401,
+   "allowed": [
+    401
+   ],
+   "pass": true
+  }
+ ],
+ "n": 168,
+ "failed": []
+}

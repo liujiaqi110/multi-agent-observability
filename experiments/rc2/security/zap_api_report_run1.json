@@ -1,0 +1,2139 @@
+{
+	"@programName": "ZAP",
+	"@version": "2.17.0",
+	"@generated": "Sun, 29 Nov 2026 10:27:32",
+	"created": "2026-11-29T10:27:32.982425288Z",
+	"insights":[
+		{
+			"level": "Medium",
+			"reason": "Exceeded High",
+			"site": "http://api:8000",
+			"key": "insight.code.4xx",
+			"description": "Percentage of responses with status code 4xx",
+			"statistic": "87"
+		},
+		{
+			"level": "Low",
+			"reason": "Warning",
+			"site": "",
+			"key": "insight.log.error",
+			"description": "ZAP errors logged - see the zap.log file for details",
+			"statistic": "4"
+		},
+		{
+			"level": "Low",
+			"reason": "Warning",
+			"site": "",
+			"key": "insight.log.warn",
+			"description": "ZAP warnings logged - see the zap.log file for details",
+			"statistic": "45"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://api:8000",
+			"key": "insight.code.2xx",
+			"description": "Percentage of responses with status code 2xx",
+			"statistic": "12"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://api:8000",
+			"key": "insight.endpoint.ctype.application/json",
+			"description": "Percentage of endpoints with content type application/json",
+			"statistic": "97"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://api:8000",
+			"key": "insight.endpoint.ctype.text/html",
+			"description": "Percentage of endpoints with content type text/html",
+			"statistic": "2"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://api:8000",
+			"key": "insight.endpoint.method.DELETE",
+			"description": "Percentage of endpoints with method DELETE",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://api:8000",
+			"key": "insight.endpoint.method.GET",
+			"description": "Percentage of endpoints with method GET",
+			"statistic": "67"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://api:8000",
+			"key": "insight.endpoint.method.POST",
+			"description": "Percentage of endpoints with method POST",
+			"statistic": "30"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://api:8000",
+			"key": "insight.endpoint.total",
+			"description": "Count of total endpoints",
+			"statistic": "168"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://api:8000",
+			"key": "insight.response.slow",
+			"description": "Percentage of slow responses",
+			"statistic": "2"
+		}
+	],
+	"site":[ 
+		{
+			"@name": "http://api:8000",
+			"@host": "api",
+			"@port": "8000",
+			"@ssl": "false",
+			"alerts": [ 
+				{
+					"pluginid": "100000",
+					"alertRef": "100000-2",
+					"alert": "A Server Error response code was returned by the server",
+					"name": "A Server Error response code was returned by the server",
+					"riskcode": "1",
+					"confidence": "3",
+					"riskdesc": "Low (High)",
+					"desc": "<p>A response code of 500 was returned by the server.</p><p>This may indicate that the application is failing to handle unexpected input correctly.</p><p>Raised by the 'Alert on HTTP Response Code Error' script</p>",
+					"instances":[ 
+						{
+							"id": "7680",
+							"uri": "http://api:8000/api/annotation/agreement?batch_id=%00",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/agreement (batch_id)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "7684",
+							"uri": "http://api:8000/api/annotation/queue?annotator=&batch_id=%00",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/queue (annotator,batch_id)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "7652",
+							"uri": "http://api:8000/api/stats?experiment_id=%00&trace_id=",
+							"nodeName": "http:\/\/api:8000\/api\/stats (experiment_id,trace_id)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "7692",
+							"uri": "http://api:8000/api/traces?status=%00&scenario_id=&experiment_id=&include_replays=false&limit=100&offset=0",
+							"nodeName": "http:\/\/api:8000\/api\/traces (experiment_id,include_replays,limit,offset,scenario_id,status)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "7678",
+							"uri": "http://api:8000/api/v2/work?status=%00&limit=50&after=",
+							"nodeName": "http:\/\/api:8000\/api\/v2\/work (after,limit,status)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "388",
+					"wascid": "20",
+					"sourceid": "8730"
+				},
+				{
+					"pluginid": "90004",
+					"alertRef": "90004-1",
+					"alert": "Cross-Origin-Resource-Policy Header Missing or Invalid",
+					"name": "Cross-Origin-Resource-Policy Header Missing or Invalid",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>Cross-Origin-Resource-Policy header is an opt-in header designed to counter side-channels attacks like Spectre. Resource should be specifically set as shareable amongst different origins.</p>",
+					"instances":[ 
+						{
+							"id": "57",
+							"uri": "http://api:8000/api/calibration/metric",
+							"nodeName": "http:\/\/api:8000\/api\/calibration\/metric",
+							"method": "GET",
+							"param": "Cross-Origin-Resource-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "55",
+							"uri": "http://api:8000/api/health",
+							"nodeName": "http:\/\/api:8000\/api\/health",
+							"method": "GET",
+							"param": "Cross-Origin-Resource-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "44",
+							"uri": "http://api:8000/api/meta",
+							"nodeName": "http:\/\/api:8000\/api\/meta",
+							"method": "GET",
+							"param": "Cross-Origin-Resource-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "54",
+							"uri": "http://api:8000/api/traces?status=&scenario_id=&experiment_id=&include_replays=false&limit=100&offset=0",
+							"nodeName": "http:\/\/api:8000\/api\/traces (experiment_id,include_replays,limit,offset,scenario_id,status)",
+							"method": "GET",
+							"param": "Cross-Origin-Resource-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "45",
+							"uri": "http://api:8000/api/whoami",
+							"nodeName": "http:\/\/api:8000\/api\/whoami",
+							"method": "GET",
+							"param": "Cross-Origin-Resource-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>Ensure that the application/web server sets the Cross-Origin-Resource-Policy header appropriately, and that it sets the Cross-Origin-Resource-Policy header to 'same-origin' for all web pages.</p><p>'same-site' is considered as less secured and should be avoided.</p><p>If resources must be shared, set the header to 'cross-origin'.</p><p>If possible, ensure that the end user uses a standards-compliant and modern web browser that supports the Cross-Origin-Resource-Policy header (https://caniuse.com/mdn-http_headers_cross-origin-resource-policy).</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy</p>",
+					"cweid": "693",
+					"wascid": "14",
+					"sourceid": "20"
+				},
+				{
+					"pluginid": "100001",
+					"alertRef": "100001",
+					"alert": "Unexpected Content-Type was returned",
+					"name": "Unexpected Content-Type was returned",
+					"riskcode": "1",
+					"confidence": "3",
+					"riskdesc": "Low (High)",
+					"desc": "<p>A Content-Type of text/html was returned by the server.</p><p>This is not one of the types expected to be returned by an API.</p><p>Raised by the 'Alert on Unexpected Content Types' script</p>",
+					"instances":[ 
+						{
+							"id": "98",
+							"uri": "http://api:8000",
+							"nodeName": "http:\/\/api:8000",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "6758",
+							"uri": "http://api:8000/",
+							"nodeName": "http:\/\/api:8000\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "74",
+							"uri": "http://api:8000/3040539081591241642",
+							"nodeName": "http:\/\/api:8000\/3040539081591241642",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "75",
+							"uri": "http://api:8000/5516279928891125079",
+							"nodeName": "http:\/\/api:8000\/5516279928891125079",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "102",
+							"uri": "http://api:8000/api",
+							"nodeName": "http:\/\/api:8000\/api",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "284",
+							"uri": "http://api:8000/v1",
+							"nodeName": "http:\/\/api:8000\/v1",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						}
+					],
+					"count": "6",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "125"
+				},
+				{
+					"pluginid": "10021",
+					"alertRef": "10021",
+					"alert": "X-Content-Type-Options Header Missing",
+					"name": "X-Content-Type-Options Header Missing",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>The Anti-MIME-Sniffing header X-Content-Type-Options was not set to 'nosniff'. This allows older versions of Internet Explorer and Chrome to perform MIME-sniffing on the response body, potentially causing the response body to be interpreted and displayed as a content type other than the declared content type. Current (early 2014) and legacy versions of Firefox will use the declared content type (if one is set), rather than performing MIME-sniffing.</p>",
+					"instances":[ 
+						{
+							"id": "42",
+							"uri": "http://api:8000/api/calibration/metric",
+							"nodeName": "http:\/\/api:8000\/api\/calibration\/metric",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "41",
+							"uri": "http://api:8000/api/health",
+							"nodeName": "http:\/\/api:8000\/api\/health",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "22",
+							"uri": "http://api:8000/api/meta",
+							"nodeName": "http:\/\/api:8000\/api\/meta",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "21",
+							"uri": "http://api:8000/api/ready",
+							"nodeName": "http:\/\/api:8000\/api\/ready",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "20",
+							"uri": "http://api:8000/api/whoami",
+							"nodeName": "http:\/\/api:8000\/api\/whoami",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>Ensure that the application/web server sets the Content-Type header appropriately, and that it sets the X-Content-Type-Options header to 'nosniff' for all web pages.</p><p>If possible, ensure that the end user uses a standards-compliant and modern web browser that does not perform MIME-sniffing at all, or that can be directed by the web application/web server to not perform MIME-sniffing.</p>",
+					"otherinfo": "<p>This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.</p><p>At \"High\" threshold this scan rule will not alert on client or server error responses.</p>",
+					"reference": "<p>https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/compatibility/gg622941(v=vs.85)</p><p>https://owasp.org/www-community/Security_Headers</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "20"
+				},
+				{
+					"pluginid": "100000",
+					"alertRef": "100000-1",
+					"alert": "A Client Error response code was returned by the server",
+					"name": "A Client Error response code was returned by the server",
+					"riskcode": "0",
+					"confidence": "3",
+					"riskdesc": "Informational (High)",
+					"desc": "<p>A response code of 404 was returned by the server.</p><p>This may indicate that the application is failing to handle unexpected input correctly.</p><p>Raised by the 'Alert on HTTP Response Code Error' script</p>",
+					"instances":[ 
+						{
+							"id": "67",
+							"uri": "http://api:8000/api/tenants/tenant_id/members?principal_id=principal_id&role=role",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id\/members (principal_id,role)",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6772",
+							"uri": "http://api:8000/api/tenants/tenant_id/members/",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id\/members\/",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "6767",
+							"uri": "http://api:8000/api/",
+							"nodeName": "http:\/\/api:8000\/api\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "76",
+							"uri": "http://api:8000/api/728585653914702887",
+							"nodeName": "http:\/\/api:8000\/api\/728585653914702887",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "104",
+							"uri": "http://api:8000/api/admin",
+							"nodeName": "http:\/\/api:8000\/api\/admin",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6765",
+							"uri": "http://api:8000/api/admin/",
+							"nodeName": "http:\/\/api:8000\/api\/admin\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "77",
+							"uri": "http://api:8000/api/admin/3702630837175487936",
+							"nodeName": "http:\/\/api:8000\/api\/admin\/3702630837175487936",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "7721",
+							"uri": "http://api:8000/api/admin/actuator/health",
+							"nodeName": "http:\/\/api:8000\/api\/admin\/actuator\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "114",
+							"uri": "http://api:8000/api/admin/tenants",
+							"nodeName": "http:\/\/api:8000\/api\/admin\/tenants",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6768",
+							"uri": "http://api:8000/api/admin/tenants/",
+							"nodeName": "http:\/\/api:8000\/api\/admin\/tenants\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "78",
+							"uri": "http://api:8000/api/admin/tenants/5118171256493128347",
+							"nodeName": "http:\/\/api:8000\/api\/admin\/tenants\/5118171256493128347",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "130",
+							"uri": "http://api:8000/api/admin/tenants/tenant_id",
+							"nodeName": "http:\/\/api:8000\/api\/admin\/tenants\/tenant_id",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6783",
+							"uri": "http://api:8000/api/admin/tenants/tenant_id/",
+							"nodeName": "http:\/\/api:8000\/api\/admin\/tenants\/tenant_id\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "79",
+							"uri": "http://api:8000/api/admin/tenants/tenant_id/2688776942648455628",
+							"nodeName": "http:\/\/api:8000\/api\/admin\/tenants\/tenant_id\/2688776942648455628",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "146",
+							"uri": "http://api:8000/api/annotation",
+							"nodeName": "http:\/\/api:8000\/api\/annotation",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6789",
+							"uri": "http://api:8000/api/annotation/",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "80",
+							"uri": "http://api:8000/api/annotation/1166687201715644110",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/1166687201715644110",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6794",
+							"uri": "http://api:8000/api/annotation/agreement/",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/agreement\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "161",
+							"uri": "http://api:8000/api/annotation/items",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/items",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6792",
+							"uri": "http://api:8000/api/annotation/items/",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/items\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "81",
+							"uri": "http://api:8000/api/annotation/items/6247583414581938714",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/items\/6247583414581938714",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "10",
+							"uri": "http://api:8000/api/annotation/items/item_id",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/items\/item_id",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6795",
+							"uri": "http://api:8000/api/annotation/items/item_id/",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/items\/item_id\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "82",
+							"uri": "http://api:8000/api/annotation/items/item_id/7620986927213691431",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/items\/item_id\/7620986927213691431",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6791",
+							"uri": "http://api:8000/api/annotation/queue/",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/queue\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "72",
+							"uri": "http://api:8000/api/audit-log?action=&limit=100&before_id=",
+							"nodeName": "http:\/\/api:8000\/api\/audit-log (action,before_id,limit)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6798",
+							"uri": "http://api:8000/api/audit-log/",
+							"nodeName": "http:\/\/api:8000\/api\/audit-log\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6797",
+							"uri": "http://api:8000/api/audit/",
+							"nodeName": "http:\/\/api:8000\/api\/audit\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6793",
+							"uri": "http://api:8000/api/benchmarks/",
+							"nodeName": "http:\/\/api:8000\/api\/benchmarks\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "83",
+							"uri": "http://api:8000/api/benchmarks/7380680565672831654",
+							"nodeName": "http:\/\/api:8000\/api\/benchmarks\/7380680565672831654",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "17",
+							"uri": "http://api:8000/api/benchmarks/run_id",
+							"nodeName": "http:\/\/api:8000\/api\/benchmarks\/run_id",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6796",
+							"uri": "http://api:8000/api/benchmarks/run_id/",
+							"nodeName": "http:\/\/api:8000\/api\/benchmarks\/run_id\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "166",
+							"uri": "http://api:8000/api/calibration",
+							"nodeName": "http:\/\/api:8000\/api\/calibration",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6802",
+							"uri": "http://api:8000/api/calibration/",
+							"nodeName": "http:\/\/api:8000\/api\/calibration\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6800",
+							"uri": "http://api:8000/api/calibration/metric/",
+							"nodeName": "http:\/\/api:8000\/api\/calibration\/metric\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "168",
+							"uri": "http://api:8000/api/datasets",
+							"nodeName": "http:\/\/api:8000\/api\/datasets",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6804",
+							"uri": "http://api:8000/api/datasets/",
+							"nodeName": "http:\/\/api:8000\/api\/datasets\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "84",
+							"uri": "http://api:8000/api/datasets/5123864788529494920",
+							"nodeName": "http:\/\/api:8000\/api\/datasets\/5123864788529494920",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "177",
+							"uri": "http://api:8000/api/datasets/dev",
+							"nodeName": "http:\/\/api:8000\/api\/datasets\/dev",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6805",
+							"uri": "http://api:8000/api/datasets/dev/",
+							"nodeName": "http:\/\/api:8000\/api\/datasets\/dev\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "85",
+							"uri": "http://api:8000/api/datasets/dev/6239274667649479866",
+							"nodeName": "http:\/\/api:8000\/api\/datasets\/dev\/6239274667649479866",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6808",
+							"uri": "http://api:8000/api/datasets/dev/samples/",
+							"nodeName": "http:\/\/api:8000\/api\/datasets\/dev\/samples\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "61",
+							"uri": "http://api:8000/api/gate?baseline=baseline&candidate=candidate",
+							"nodeName": "http:\/\/api:8000\/api\/gate (baseline,candidate)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6806",
+							"uri": "http://api:8000/api/gate/",
+							"nodeName": "http:\/\/api:8000\/api\/gate\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6809",
+							"uri": "http://api:8000/api/health/",
+							"nodeName": "http:\/\/api:8000\/api\/health\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "181",
+							"uri": "http://api:8000/api/jobs",
+							"nodeName": "http:\/\/api:8000\/api\/jobs",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6810",
+							"uri": "http://api:8000/api/jobs/",
+							"nodeName": "http:\/\/api:8000\/api\/jobs\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "86",
+							"uri": "http://api:8000/api/jobs/4166248270574627820",
+							"nodeName": "http:\/\/api:8000\/api\/jobs\/4166248270574627820",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "18",
+							"uri": "http://api:8000/api/jobs/job_id",
+							"nodeName": "http:\/\/api:8000\/api\/jobs\/job_id",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6811",
+							"uri": "http://api:8000/api/jobs/job_id/",
+							"nodeName": "http:\/\/api:8000\/api\/jobs\/job_id\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6812",
+							"uri": "http://api:8000/api/meta/",
+							"nodeName": "http:\/\/api:8000\/api\/meta\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6815",
+							"uri": "http://api:8000/api/ready/",
+							"nodeName": "http:\/\/api:8000\/api\/ready\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "463",
+							"uri": "http://api:8000/api/stats?experiment_id=&trace_id=http%3A%2F%2Fwww.google.com%2F",
+							"nodeName": "http:\/\/api:8000\/api\/stats (experiment_id,trace_id)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6813",
+							"uri": "http://api:8000/api/stats/",
+							"nodeName": "http:\/\/api:8000\/api\/stats\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "184",
+							"uri": "http://api:8000/api/tenants",
+							"nodeName": "http:\/\/api:8000\/api\/tenants",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6816",
+							"uri": "http://api:8000/api/tenants/",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "87",
+							"uri": "http://api:8000/api/tenants/7729342341992064387",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/7729342341992064387",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "188",
+							"uri": "http://api:8000/api/tenants/tenant_id",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6818",
+							"uri": "http://api:8000/api/tenants/tenant_id/",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "88",
+							"uri": "http://api:8000/api/tenants/tenant_id/1906943019750313408",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id\/1906943019750313408",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "68",
+							"uri": "http://api:8000/api/tenants/tenant_id/tokens",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id\/tokens",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6819",
+							"uri": "http://api:8000/api/tenants/tenant_id/tokens/",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id\/tokens\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "191",
+							"uri": "http://api:8000/api/tokens",
+							"nodeName": "http:\/\/api:8000\/api\/tokens",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6822",
+							"uri": "http://api:8000/api/tokens/",
+							"nodeName": "http:\/\/api:8000\/api\/tokens\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "89",
+							"uri": "http://api:8000/api/tokens/1393547943736302189",
+							"nodeName": "http:\/\/api:8000\/api\/tokens\/1393547943736302189",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "200",
+							"uri": "http://api:8000/api/tokens/token_id",
+							"nodeName": "http:\/\/api:8000\/api\/tokens\/token_id",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6823",
+							"uri": "http://api:8000/api/tokens/token_id/",
+							"nodeName": "http:\/\/api:8000\/api\/tokens\/token_id\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "90",
+							"uri": "http://api:8000/api/tokens/token_id/9003060006427664354",
+							"nodeName": "http:\/\/api:8000\/api\/tokens\/token_id\/9003060006427664354",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "599",
+							"uri": "http://api:8000/api/traces?status=&scenario_id=&experiment_id=&include_replays=http%3A%2F%2Fwww.google.com%2F&limit=100&offset=0",
+							"nodeName": "http:\/\/api:8000\/api\/traces (experiment_id,include_replays,limit,offset,scenario_id,status)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6825",
+							"uri": "http://api:8000/api/traces/",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "91",
+							"uri": "http://api:8000/api/traces/2550782663868797388",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/2550782663868797388",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "0",
+							"uri": "http://api:8000/api/traces/trace_id",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6828",
+							"uri": "http://api:8000/api/traces/trace_id/",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "92",
+							"uri": "http://api:8000/api/traces/trace_id/4181636001215529713",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/4181636001215529713",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "7",
+							"uri": "http://api:8000/api/traces/trace_id/attributions",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/attributions",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6826",
+							"uri": "http://api:8000/api/traces/trace_id/attributions/",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/attributions\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "4",
+							"uri": "http://api:8000/api/traces/trace_id/evaluations",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/evaluations",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6824",
+							"uri": "http://api:8000/api/traces/trace_id/evaluations/",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/evaluations\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "8",
+							"uri": "http://api:8000/api/traces/trace_id/ground-truth",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/ground-truth",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6827",
+							"uri": "http://api:8000/api/traces/trace_id/ground-truth/",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/ground-truth\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "225",
+							"uri": "http://api:8000/api/traces/trace_id/replay",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/replay",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6833",
+							"uri": "http://api:8000/api/traces/trace_id/replay/",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/replay\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "93",
+							"uri": "http://api:8000/api/traces/trace_id/replay/7369753014716606455",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/replay\/7369753014716606455",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "12",
+							"uri": "http://api:8000/api/traces/trace_id/replay/events",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/replay\/events",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6834",
+							"uri": "http://api:8000/api/traces/trace_id/replay/events/",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/replay\/events\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "15",
+							"uri": "http://api:8000/api/traces/trace_id/replays",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/replays",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6832",
+							"uri": "http://api:8000/api/traces/trace_id/replays/",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/replays\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "1",
+							"uri": "http://api:8000/api/traces/trace_id/topology",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/topology",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6830",
+							"uri": "http://api:8000/api/traces/trace_id/topology/",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/topology\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "240",
+							"uri": "http://api:8000/api/v2",
+							"nodeName": "http:\/\/api:8000\/api\/v2",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6836",
+							"uri": "http://api:8000/api/v2/",
+							"nodeName": "http:\/\/api:8000\/api\/v2\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "94",
+							"uri": "http://api:8000/api/v2/1383402422513610432",
+							"nodeName": "http:\/\/api:8000\/api\/v2\/1383402422513610432",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "477",
+							"uri": "http://api:8000/api/v2/work?status=&limit=http%3A%2F%2Fwww.google.com%2F&after=",
+							"nodeName": "http:\/\/api:8000\/api\/v2\/work (after,limit,status)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6838",
+							"uri": "http://api:8000/api/v2/work/",
+							"nodeName": "http:\/\/api:8000\/api\/v2\/work\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "95",
+							"uri": "http://api:8000/api/v2/work/5950459971612589825",
+							"nodeName": "http:\/\/api:8000\/api\/v2\/work\/5950459971612589825",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "23",
+							"uri": "http://api:8000/api/v2/work/item_id",
+							"nodeName": "http:\/\/api:8000\/api\/v2\/work\/item_id",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6841",
+							"uri": "http://api:8000/api/v2/work/item_id/",
+							"nodeName": "http:\/\/api:8000\/api\/v2\/work\/item_id\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "96",
+							"uri": "http://api:8000/api/v2/work/item_id/6797264003259540747",
+							"nodeName": "http:\/\/api:8000\/api\/v2\/work\/item_id\/6797264003259540747",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6840",
+							"uri": "http://api:8000/api/whoami/",
+							"nodeName": "http:\/\/api:8000\/api\/whoami\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6842",
+							"uri": "http://api:8000/v1/",
+							"nodeName": "http:\/\/api:8000\/v1\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "97",
+							"uri": "http://api:8000/v1/1561034800035477531",
+							"nodeName": "http:\/\/api:8000\/v1\/1561034800035477531",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "7644",
+							"uri": "http://api:8000/api/admin/retention?=&mode=payloads",
+							"nodeName": "http:\/\/api:8000\/api\/admin\/retention (mode)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "100",
+							"uri": "http://api:8000/api/admin/retention?older_than_days=http%3A%2F%2Fwww.google.com%2F&mode=payloads",
+							"nodeName": "http:\/\/api:8000\/api\/admin\/retention (mode,older_than_days)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6780",
+							"uri": "http://api:8000/api/admin/retention/",
+							"nodeName": "http:\/\/api:8000\/api\/admin\/retention\/",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "62",
+							"uri": "http://api:8000/api/admin/tenants",
+							"nodeName": "http:\/\/api:8000\/api\/admin\/tenants ()({\"id\":\"John Doe\",\"name\":ZAP})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6770",
+							"uri": "http://api:8000/api/admin/tenants/",
+							"nodeName": "http:\/\/api:8000\/api\/admin\/tenants\/ ()({\"id\":\"John Doe\",\"name\":ZAP})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "63",
+							"uri": "http://api:8000/api/admin/tenants/tenant_id/status?status=active",
+							"nodeName": "http:\/\/api:8000\/api\/admin\/tenants\/tenant_id\/status (status)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "101",
+							"uri": "http://api:8000/api/admin/tenants/tenant_id/status?status=http%3A%2F%2Fwww.google.com%2F",
+							"nodeName": "http:\/\/api:8000\/api\/admin\/tenants\/tenant_id\/status (status)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6777",
+							"uri": "http://api:8000/api/admin/tenants/tenant_id/status/",
+							"nodeName": "http:\/\/api:8000\/api\/admin\/tenants\/tenant_id\/status\/",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "9",
+							"uri": "http://api:8000/api/annotation/batches",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/batches ()({batch_id,trace_ids:[],reference_split})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "502",
+							"uri": "http://api:8000/api/annotation/batches",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/batches ()({batch_id,trace_ids:[],reference_split})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6781",
+							"uri": "http://api:8000/api/annotation/batches/",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/batches\/ ()({batch_id,trace_ids:[],reference_split})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "11",
+							"uri": "http://api:8000/api/annotation/items/item_id/labels",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/items\/item_id\/labels ()({annotator,status,root_span_ids:[],non_fatal_span_ids:[],confidence,evidence_span_ids:[],rationale})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "623",
+							"uri": "http://api:8000/api/annotation/items/item_id/labels",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/items\/item_id\/labels ()({annotator,status,root_span_ids:[],non_fatal_span_ids:[],confidence,evidence_span_ids:[],rationale})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6775",
+							"uri": "http://api:8000/api/annotation/items/item_id/labels/",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/items\/item_id\/labels\/ ()({annotator,status,root_span_ids:[],non_fatal_span_ids:[],confidence,evidence_span_ids:[],rationale})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "16",
+							"uri": "http://api:8000/api/benchmarks",
+							"nodeName": "http:\/\/api:8000\/api\/benchmarks ()({\"split\":\"dev\",\"seeds\":[10],\"provider\":\"mock\",\"limit\":10,\"counterfactual\":false,\"name\":ZAP})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6769",
+							"uri": "http://api:8000/api/benchmarks/",
+							"nodeName": "http:\/\/api:8000\/api\/benchmarks\/ ()({\"split\":\"dev\",\"seeds\":[10],\"provider\":\"mock\",\"limit\":10,\"counterfactual\":false,\"name\":ZAP})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "721",
+							"uri": "http://api:8000/api/runs",
+							"nodeName": "http:\/\/api:8000\/api\/runs ()({request,split,sample_id,inject_sample_faults,faults:[{fault_type,target_agent,target,occurrence,persistent,params:{John Doe}}],provider,seed,scenario_id,workflow})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "2",
+							"uri": "http://api:8000/api/runs",
+							"nodeName": "http:\/\/api:8000\/api\/runs ()({request,split,sample_id,inject_sample_faults,faults:[{fault_type,target_agent,target,occurrence,persistent,params:{John Doe}}],provider,seed,scenario_id,workflow})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "269",
+							"uri": "http://api:8000/api/runs",
+							"nodeName": "http:\/\/api:8000\/api\/runs ()({request,split,sample_id,inject_sample_faults,faults:[{fault_type,target_agent,target,occurrence,persistent,params:{John Doe}}],provider,seed,scenario_id,workflow})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6774",
+							"uri": "http://api:8000/api/runs/",
+							"nodeName": "http:\/\/api:8000\/api\/runs\/ ()({request,split,sample_id,inject_sample_faults,faults:[{fault_type,target_agent,target,occurrence,persistent,params:{John Doe}}],provider,seed,scenario_id,workflow})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "66",
+							"uri": "http://api:8000/api/tenants/tenant_id/members",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id\/members ()({principal_id,role})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "3060",
+							"uri": "http://api:8000/api/tenants/tenant_id/members",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id\/members ()({principal_id,role})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6773",
+							"uri": "http://api:8000/api/tenants/tenant_id/members/",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id\/members\/ ()({principal_id,role})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "65",
+							"uri": "http://api:8000/api/tenants/tenant_id/principals",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id\/principals ()({\"kind\":\"user\",\"display_name\":\"John Doe\",\"issuer\":\"John Doe\",\"subject\":Zaproxy dolore alias impedit expedita quisquam.})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6776",
+							"uri": "http://api:8000/api/tenants/tenant_id/principals/",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id\/principals\/ ()({\"kind\":\"user\",\"display_name\":\"John Doe\",\"issuer\":\"John Doe\",\"subject\":Zaproxy dolore alias impedit expedita quisquam.})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "64",
+							"uri": "http://api:8000/api/tenants/tenant_id/projects",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id\/projects ()({name,environment})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "293",
+							"uri": "http://api:8000/api/tenants/tenant_id/projects",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id\/projects ()({name,environment})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6779",
+							"uri": "http://api:8000/api/tenants/tenant_id/projects/",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id\/projects\/ ()({name,environment})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "69",
+							"uri": "http://api:8000/api/tenants/tenant_id/tokens",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id\/tokens ()({principal_id,scopes:[],ttl_days})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "487",
+							"uri": "http://api:8000/api/tenants/tenant_id/tokens",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id\/tokens ()({principal_id,scopes:[],ttl_days})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6788",
+							"uri": "http://api:8000/api/tenants/tenant_id/tokens/",
+							"nodeName": "http:\/\/api:8000\/api\/tenants\/tenant_id\/tokens\/ ()({principal_id,scopes:[],ttl_days})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "70",
+							"uri": "http://api:8000/api/tokens/token_id/revoke",
+							"nodeName": "http:\/\/api:8000\/api\/tokens\/token_id\/revoke",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6762",
+							"uri": "http://api:8000/api/tokens/token_id/revoke/",
+							"nodeName": "http:\/\/api:8000\/api\/tokens\/token_id\/revoke\/",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "71",
+							"uri": "http://api:8000/api/tokens/token_id/rotate",
+							"nodeName": "http:\/\/api:8000\/api\/tokens\/token_id\/rotate",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6761",
+							"uri": "http://api:8000/api/tokens/token_id/rotate/",
+							"nodeName": "http:\/\/api:8000\/api\/tokens\/token_id\/rotate\/",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "5",
+							"uri": "http://api:8000/api/traces/trace_id/annotations",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/annotations ()({metric,label,annotator,note})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "398",
+							"uri": "http://api:8000/api/traces/trace_id/annotations",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/annotations ()({metric,label,annotator,note})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6790",
+							"uri": "http://api:8000/api/traces/trace_id/annotations/",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/annotations\/ ()({metric,label,annotator,note})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "6",
+							"uri": "http://api:8000/api/traces/trace_id/attribute",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/attribute ()({method})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "105",
+							"uri": "http://api:8000/api/traces/trace_id/attribute",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/attribute ()({method})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6786",
+							"uri": "http://api:8000/api/traces/trace_id/attribute/",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/attribute\/ ()({method})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "14",
+							"uri": "http://api:8000/api/traces/trace_id/counterfactual",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/counterfactual ()({span_id,provider})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6766",
+							"uri": "http://api:8000/api/traces/trace_id/counterfactual/",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/counterfactual\/ ()({span_id,provider})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "3",
+							"uri": "http://api:8000/api/traces/trace_id/evaluate",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/evaluate ()({judge,judge_provider})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6782",
+							"uri": "http://api:8000/api/traces/trace_id/evaluate/",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/evaluate\/ ()({judge,judge_provider})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "13",
+							"uri": "http://api:8000/api/traces/trace_id/replay",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/replay ()({mode,checkpoint_id,provider})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "118",
+							"uri": "http://api:8000/api/traces/trace_id/replay",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/replay ()({mode,checkpoint_id,provider})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6755",
+							"uri": "http://api:8000/api/traces/trace_id/replay/",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/replay\/ ()({mode,checkpoint_id,provider})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "19",
+							"uri": "http://api:8000/api/v2/work",
+							"nodeName": "http:\/\/api:8000\/api\/v2\/work ()({kind,payload:{John Doe},priority,max_attempts,idempotency_key,deadline_s})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6756",
+							"uri": "http://api:8000/api/v2/work/",
+							"nodeName": "http:\/\/api:8000\/api\/v2\/work\/ ()({kind,payload:{John Doe},priority,max_attempts,idempotency_key,deadline_s})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "51",
+							"uri": "http://api:8000/api/v2/work/item_id/cancel",
+							"nodeName": "http:\/\/api:8000\/api\/v2\/work\/item_id\/cancel",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "6764",
+							"uri": "http://api:8000/api/v2/work/item_id/cancel/",
+							"nodeName": "http:\/\/api:8000\/api\/v2\/work\/item_id\/cancel\/",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "60",
+							"uri": "http://api:8000/api/v2/work/item_id/requeue",
+							"nodeName": "http:\/\/api:8000\/api\/v2\/work\/item_id\/requeue ()({actor,reason})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "5978",
+							"uri": "http://api:8000/api/v2/work/item_id/requeue",
+							"nodeName": "http:\/\/api:8000\/api\/v2\/work\/item_id\/requeue ()({actor,reason})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "6784",
+							"uri": "http://api:8000/api/v2/work/item_id/requeue/",
+							"nodeName": "http:\/\/api:8000\/api\/v2\/work\/item_id\/requeue\/ ()({actor,reason})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "5044",
+							"uri": "http://api:8000/computeMetadata/v1/?older_than_days=1.2&mode=payloads",
+							"nodeName": "http:\/\/api:8000\/computeMetadata\/v1\/ (mode,older_than_days)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "5042",
+							"uri": "http://api:8000/latest/meta-data/?older_than_days=1.2&mode=payloads",
+							"nodeName": "http:\/\/api:8000\/latest\/meta-data\/ (mode,older_than_days)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "5067",
+							"uri": "http://api:8000/metadata/instance?older_than_days=1.2&mode=payloads",
+							"nodeName": "http:\/\/api:8000\/metadata\/instance (mode,older_than_days)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "5072",
+							"uri": "http://api:8000/metadata/v1?older_than_days=1.2&mode=payloads",
+							"nodeName": "http:\/\/api:8000\/metadata\/v1 (mode,older_than_days)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "5049",
+							"uri": "http://api:8000/opc/v1/instance/?older_than_days=1.2&mode=payloads",
+							"nodeName": "http:\/\/api:8000\/opc\/v1\/instance\/ (mode,older_than_days)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "5054",
+							"uri": "http://api:8000/opc/v2/instance/?older_than_days=1.2&mode=payloads",
+							"nodeName": "http:\/\/api:8000\/opc\/v2\/instance\/ (mode,older_than_days)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "5073",
+							"uri": "http://api:8000/openstack/latest/meta_data.json?older_than_days=1.2&mode=payloads",
+							"nodeName": "http:\/\/api:8000\/openstack\/latest\/meta_data.json (mode,older_than_days)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "73",
+							"uri": "http://api:8000/v1/traces",
+							"nodeName": "http:\/\/api:8000\/v1\/traces",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "415",
+							"otherinfo": ""
+						},
+						{
+							"id": "6785",
+							"uri": "http://api:8000/v1/traces/",
+							"nodeName": "http:\/\/api:8000\/v1\/traces\/",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						}
+					],
+					"count": "165",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "388",
+					"wascid": "20",
+					"sourceid": "65"
+				},
+				{
+					"pluginid": "10049",
+					"alertRef": "10049-1",
+					"alert": "Non-Storable Content",
+					"name": "Non-Storable Content",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The response contents are not storable by caching components such as proxy servers. If the response does not contain sensitive, personal or user-specific information, it may benefit from being stored and cached, to improve performance.</p>",
+					"instances":[ 
+						{
+							"id": "24",
+							"uri": "http://api:8000/api/annotation/items/item_id",
+							"nodeName": "http:\/\/api:8000\/api\/annotation\/items\/item_id",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "authorization:",
+							"otherinfo": ""
+						},
+						{
+							"id": "28",
+							"uri": "http://api:8000/api/meta",
+							"nodeName": "http:\/\/api:8000\/api\/meta",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "authorization:",
+							"otherinfo": ""
+						},
+						{
+							"id": "29",
+							"uri": "http://api:8000/api/traces/trace_id",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "authorization:",
+							"otherinfo": ""
+						},
+						{
+							"id": "25",
+							"uri": "http://api:8000/api/traces/trace_id/ground-truth",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/ground-truth",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "authorization:",
+							"otherinfo": ""
+						},
+						{
+							"id": "30",
+							"uri": "http://api:8000/api/traces/trace_id/attribute",
+							"nodeName": "http:\/\/api:8000\/api\/traces\/trace_id\/attribute ()({method})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "authorization:",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>The content may be marked as storable by ensuring that the following conditions are satisfied:</p><p>The request method must be understood by the cache and defined as being cacheable (\"GET\", \"HEAD\", and \"POST\" are currently defined as cacheable)</p><p>The response status code must be understood by the cache (one of the 1XX, 2XX, 3XX, 4XX, or 5XX response classes are generally understood)</p><p>The \"no-store\" cache directive must not appear in the request or response header fields</p><p>For caching by \"shared\" caches such as \"proxy\" caches, the \"private\" response directive must not appear in the response</p><p>For caching by \"shared\" caches such as \"proxy\" caches, the \"Authorization\" header field must not appear in the request, unless the response explicitly allows it (using one of the \"must-revalidate\", \"public\", or \"s-maxage\" Cache-Control response directives)</p><p>In addition to the conditions above, at least one of the following conditions must also be satisfied by the response:</p><p>It must contain an \"Expires\" header field</p><p>It must contain a \"max-age\" response directive</p><p>For \"shared\" caches such as \"proxy\" caches, it must contain a \"s-maxage\" response directive</p><p>It must contain a \"Cache Control Extension\" that allows it to be cached</p><p>It must have a status code that is defined as cacheable by default (200, 203, 204, 206, 300, 301, 404, 405, 410, 414, 501).</p>",
+					"otherinfo": "",
+					"reference": "<p>https://datatracker.ietf.org/doc/html/rfc7234</p><p>https://datatracker.ietf.org/doc/html/rfc7231</p><p>https://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html</p>",
+					"cweid": "524",
+					"wascid": "13",
+					"sourceid": "28"
+				}
+			]
+		}
+	],
+	"sequences":[
+	]
+
+}

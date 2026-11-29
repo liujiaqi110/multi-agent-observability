@@ -1,0 +1,91 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.46kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/node:22-alpine
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context:
+#4 transferring context: 242B 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [app  1/10] FROM docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
+#6 resolve docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
+#6 resolve docker.io/library/python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b 0.2s done
+#6 DONE 0.2s
+
+#7 [web 1/7] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#7 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a 0.2s done
+#7 DONE 0.2s
+
+#5 [internal] load build context
+#5 transferring context: 10.32kB 0.0s done
+#5 DONE 0.0s
+
+#8 [app  7/10] COPY experiments/gates.yaml ./experiments/gates.yaml
+#8 CACHED
+
+#9 [web 5/7] RUN pnpm install --frozen-lockfile
+#9 CACHED
+
+#10 [web 4/7] COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
+#10 CACHED
+
+#11 [app  4/10] COPY src ./src
+#11 CACHED
+
+#12 [web 2/7] WORKDIR /web
+#12 CACHED
+
+#13 [app  6/10] COPY datasets ./datasets
+#13 CACHED
+
+#14 [web 6/7] COPY frontend/ ./
+#14 CACHED
+
+#15 [app  3/10] COPY pyproject.toml README.md ./
+#15 CACHED
+
+#16 [app  8/10] COPY configs ./configs
+#16 CACHED
+
+#17 [web 3/7] RUN corepack enable
+#17 CACHED
+
+#18 [app  2/10] WORKDIR /app
+#18 CACHED
+
+#19 [web 7/7] RUN pnpm run build
+#19 CACHED
+
+#20 [app  5/10] RUN pip install -e .
+#20 CACHED
+
+#21 [app  9/10] COPY --from=web /web/dist ./frontend/dist
+#21 CACHED
+
+#22 [app 10/10] RUN useradd -m mao && mkdir -p /app/data /app/experiments/runs && chown -R mao /app
+#22 CACHED
+
+#23 exporting to image
+#23 exporting layers done
+#23 exporting manifest sha256:02b35936ba22327426c7f7db38f8c022535efc794d8e6c5fe7635210b3ad9617 0.0s done
+#23 exporting config sha256:e55ad3c715de6deafeb73e439d81a93ca9ca2e995697dccff29853611cca77a6
+#23 exporting config sha256:e55ad3c715de6deafeb73e439d81a93ca9ca2e995697dccff29853611cca77a6 0.0s done
+#23 exporting attestation manifest sha256:dacf7eaf37528dbdb95ae368f8c695ce35c033ed0e861985f0c1d89af795990c 0.1s done
+#23 exporting manifest list sha256:5d9d36312d277006ea0347c0aee05d10be7d1e80ac7cd2097b1b1606694e9014
+#23 exporting manifest list sha256:5d9d36312d277006ea0347c0aee05d10be7d1e80ac7cd2097b1b1606694e9014 0.0s done
+#23 naming to docker.io/library/mao:rc2-app done
+#23 unpacking to docker.io/library/mao:rc2-app 0.0s done
+#23 DONE 0.3s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/jqskn28ovhz7butco3irnefqi

@@ -1,0 +1,10 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.76.2"
+  },
+  "ReportID": "01a226dc-1ffb-743a-a177-56465e63cf46",
+  "CreatedAt": "2026-11-29T10:31:30.043283474Z",
+  "ArtifactName": "/deploy",
+  "ArtifactType": "filesystem"
+}

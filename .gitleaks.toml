@@ -1,0 +1,8 @@
+# Gitleaks configuration: all default rules + one narrowly scoped allowlist.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public PGP key fingerprints in container image history (python base image ENV GPG_KEY=<40 hex>), e.g. inside Trivy/Syft reports. A fingerprint identifies a public key and is not a secret."
+regexTarget = "line"
+regexes = ['''GPG_KEY=[0-9A-F]{40}''']

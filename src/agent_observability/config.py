@@ -61,6 +61,8 @@ class Settings:
     config_version: str = "runtime-v1"
     # R-001: injected-fault labels are only served when explicitly enabled (never during blind annotation)
     expose_ground_truth: bool = False
+    # D-056: interactive API docs and the OpenAPI schema are unauthenticated; off by default in production
+    expose_api_docs: bool = True
     # v1.3 runtime profile
     env: str = "development"  # development | production
     auto_migrate: bool = True
@@ -125,6 +127,7 @@ class Settings:
             otlp_endpoint=env.get("MAO_OTLP_ENDPOINT", ""),
             api_token=env.get("MAO_API_TOKEN", ""),
             expose_ground_truth=env.get("MAO_EXPOSE_GROUND_TRUTH", "").lower() in ("1", "true", "yes"),
+            expose_api_docs=_flag("MAO_EXPOSE_API_DOCS", env.get("MAO_ENV", "development") != "production"),
             env=env.get("MAO_ENV", "development"),
             auto_migrate=_flag("MAO_AUTO_MIGRATE", env.get("MAO_ENV", "development") != "production"),
             inprocess_worker=_flag("MAO_INPROCESS_WORKER", env.get("MAO_ENV", "development") != "production"),

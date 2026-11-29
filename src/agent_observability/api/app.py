@@ -50,6 +50,7 @@ from ..telemetry.otlp import ingest_otlp
 from ..telemetry.validation import validate_trace
 from ..utils import new_id, utc_now_iso
 from .bodylimit import BodyLimitMiddleware
+from .hardening import HardeningMiddleware
 from .security_routes import install_security_routes
 
 OTLP_MAX_BYTES = 5 * 1024 * 1024
@@ -288,7 +289,10 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
             await task
         ctx.tel.flush()
 
-    app = FastAPI(title="Multi-Agent Observability & Evaluation", version="1.4.0", lifespan=lifespan)
+    docs = ctx.settings.expose_api_docs  # D-056
+    app = FastAPI(title="Multi-Agent Observability & Evaluation", version="1.4.0", lifespan=lifespan,
+                  docs_url="/docs" if docs else None, redoc_url="/redoc" if docs else None,
+                  openapi_url="/openapi.json" if docs else None)
     app.state.ctx = ctx
 
     def _busy() -> JSONResponse:  # D-047: connection pool exhausted -> back off, do not queue unboundedly
@@ -421,6 +425,7 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
 
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                        allow_methods=["*"], allow_headers=["*"])
+    app.add_middleware(HardeningMiddleware, json_limit=settings.max_request_bytes)  # D-057 (inside the body limit)
     app.add_middleware(BodyLimitMiddleware, default_limit=settings.max_request_bytes,
                        path_limits={"/v1/traces": OTLP_MAX_BYTES})  # R3-006: chunked bodies are bounded too
 
@@ -958,7 +963,7 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
 
         @app.get("/{path:path}", include_in_schema=False)
         def spa(path: str) -> FileResponse:
-            if path.startswith(("api/", "v1/")):
+            if path in ("api", "v1", "metrics") or path.startswith(("api/", "v1/")):  # D-057: no HTML for API paths
                 raise HTTPException(404, "not found")
             f = dist / path
             if path and f.is_file() and Path(f).resolve().is_relative_to(dist.resolve()):
