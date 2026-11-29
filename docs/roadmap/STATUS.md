@@ -1,6 +1,6 @@
 # STATUS (live breakpoint)
 
-Last update: 2026-11-27 (+08:00).
+Last update: 2026-11-29 (+08:00). rc.2 (production hardening) in progress on the same branch; rc.1 = bce6473 unchanged.
 
 | Version | Branch / tag | Gate | Report |
 |---|---|---|---|
@@ -11,6 +11,8 @@ Last update: 2026-11-27 (+08:00).
 | v1.5 | `feature/v1.5-integration-gateway` | real-framework E2E PASS | docs/v1.5/ |
 | v1.6 | `feature/v1.6-sre-deployment` | G-OPS **FAIL** | docs/v1.6/release_report.md |
 | v2.0 | `feature/v2.0-production-release`, local tag `v2.0-rc.1` | G-ENG PASS (local) · G-SEC INCONCLUSIVE · G-OPS FAIL · G-ALG FAIL · G-PILOT NOT RUN | docs/v2.0/GATE_MATRIX.md |
+
+| v2.0-rc.2 | same branch, in progress | gates re-evaluated at the end of rc.2 | docs/v2.0/GATE_MATRIX.md (history kept) |
 
 No branch or tag has been pushed. Worktree for v1.3–v2.0: `E:\AI\mao-v13`; v1.2 work: `E:\AI\multi-agent-observability`.
 
