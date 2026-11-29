@@ -456,7 +456,9 @@ def evaluate_bundle(b: TraceBundle, expected: dict[str, Any] | None, judges: lis
 
 async def evaluate_trace(store: Store, trace_id: str, expected: dict[str, Any] | None, *, judges: list[Any] = (),
                          persist: bool = True) -> dict[str, Any]:
-    b = TraceBundle.load(store, trace_id)
+    import asyncio
+
+    b = await asyncio.to_thread(TraceBundle.load, store, trace_id)  # ADR-003: never on the event loop
     results = evaluate_bundle(b, expected)
     for j in judges:
         results.append(("outcome", await j.evaluate(b, expected)))
@@ -471,7 +473,7 @@ async def evaluate_trace(store: Store, trace_id: str, expected: dict[str, Any] |
             "judge": r.judge, "evaluation_status": "provisional", "human_approved": False, "created_at": utc_now_iso(),
         })
     if persist:
-        store.insert_evaluations(rows)
+        await asyncio.to_thread(store.insert_evaluations, rows)  # ADR-003
     return {"trace_id": trace_id, "evaluation_run_id": run_id, "results": rows}
 
 

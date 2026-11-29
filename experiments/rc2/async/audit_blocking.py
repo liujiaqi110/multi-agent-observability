@@ -71,7 +71,7 @@ async def api_path(ctx, det: SyncDbOnLoopDetector) -> dict:
     idn = IdentityStore(ctx.store)
     idn.create_tenant("acme")
     sa = idn.create_principal("service_account", "op", home_tenant_id="acme")
-    idn.bind(sa["id"], "acme", "operator", None)
+    idn.bind(sa["id"], "acme", "tenant_admin", None)  # broad rights: every route of the audit is reachable
     tok = idn.issue_token(sa["id"], "acme")[0]
     h = {"authorization": f"Bearer {tok}"}
     app = create_app(ctx)
@@ -84,6 +84,18 @@ async def api_path(ctx, det: SyncDbOnLoopDetector) -> dict:
                  ("POST /v1/traces", lambda: c.post("/v1/traces", content=otlp(),
                                                     headers={**h, "content-type": "application/x-protobuf"})),
                  ("GET /api/ready", lambda: c.get("/api/ready"))]
+        run = (await c.post("/api/runs", json={"request": REQ}, headers=h)).json()
+        tid = run["trace_id"]
+        full = (await c.get(f"/api/traces/{tid}", headers=h)).json()
+        tool_span = next(s["span_id"] for s in full["spans"] if s["span_kind"] == "tool")
+        calls += [("POST /api/runs", lambda: c.post("/api/runs", json={"request": REQ}, headers=h)),
+                  ("POST /api/traces/{id}/evaluate", lambda: c.post(f"/api/traces/{tid}/evaluate", json={}, headers=h)),
+                  ("POST /api/traces/{id}/replay recorded",
+                   lambda: c.post(f"/api/traces/{tid}/replay", json={"mode": "recorded"}, headers=h)),
+                  ("POST /api/traces/{id}/replay reexecute",
+                   lambda: c.post(f"/api/traces/{tid}/replay", json={"mode": "reexecute"}, headers=h)),
+                  ("POST /api/traces/{id}/counterfactual",
+                   lambda: c.post(f"/api/traces/{tid}/counterfactual", json={"span_id": tool_span}, headers=h))]
         for name, fn in calls:
             await fn()  # warm-up
             det.hits.clear()

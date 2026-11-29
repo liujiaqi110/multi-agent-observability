@@ -672,7 +672,7 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
     # ------------------------------------------------------------ evaluation
     @app.post("/api/traces/{trace_id}/evaluate")
     async def evaluate(request: Request, trace_id: str, body: EvalIn) -> dict[str, Any]:
-        t = own_trace(request, trace_id, "eval:run")
+        t = await run_in_threadpool(own_trace, request, trace_id, "eval:run")
         judges = [PlanQualityJudge(_provider(ctx, body.judge_provider))] if body.judge else []
         res = await evaluate_trace(ctx.store, trace_id, _expected_for(t), judges=judges)
         return {**res, "summary": summarize(res["results"])}
@@ -798,7 +798,7 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
     @app.post("/api/traces/{trace_id}/replay")
     async def do_replay(request: Request, trace_id: str, body: ReplayIn) -> dict[str, Any]:
         # recorded replay makes no live call and no side effect; re-execution is a privileged action
-        own_trace(request, trace_id, "replay:sandbox" if body.mode == "recorded" else "replay:reexecute")
+        await run_in_threadpool(own_trace, request, trace_id, "replay:sandbox" if body.mode == "recorded" else "replay:reexecute")
         try:
             if body.mode == "recorded":
                 return await replay.recorded_replay(ctx.tel, ctx.store, trace_id)
@@ -808,7 +808,7 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
 
     @app.post("/api/traces/{trace_id}/counterfactual")
     async def do_counterfactual(request: Request, trace_id: str, body: CounterfactualIn) -> dict[str, Any]:
-        own_trace(request, trace_id, "replay:reexecute")
+        await run_in_threadpool(own_trace, request, trace_id, "replay:reexecute")
         try:
             return await replay.counterfactual(ctx.tel, ctx.store, trace_id, body.span_id, _provider(ctx, body.provider))
         except KeyError as exc:
@@ -848,7 +848,8 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
         if not settings.allow_fault_injection:
             raise HTTPException(403, "benchmarks inject faults: disabled on this instance (isolated non-production only)")
         _provider(ctx, body.provider)  # validate early
-        item = qs.enqueue("benchmark", body.model_dump(), tenant_key=write_tenant(p), max_attempts=1, actor=p.id)
+        item = await aqs().enqueue("benchmark", body.model_dump(), tenant_key=write_tenant(p), max_attempts=1,
+                                   actor=p.id)  # ADR-003
         return {"job_id": item["id"], "status": item["status"]}
 
     @app.get("/api/jobs/{job_id}")

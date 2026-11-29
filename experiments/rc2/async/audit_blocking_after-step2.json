@@ -1,0 +1,146 @@
+{
+ "label": "after-step2",
+ "worker": {
+  "tasks": 4,
+  "wall_s": 0.43,
+  "blocking_statements": 0,
+  "per_task": 0.0,
+  "by_call_site": [],
+  "by_statement": []
+ },
+ "api": {
+  "GET /api/traces": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "GET /api/whoami": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "POST /api/v2/work": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "POST /v1/traces": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "GET /api/ready": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "POST /api/runs": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "POST /api/traces/{id}/evaluate": {
+   "status": 200,
+   "blocking_statements": 6,
+   "by_call_site": [
+    [
+     "evaluation/engine.py:110 load",
+     3
+    ],
+    [
+     "api/app.py:481 own_trace",
+     1
+    ],
+    [
+     "evaluation/engine.py:107 load",
+     1
+    ],
+    [
+     "evaluation/engine.py:474 evaluate_trace",
+     1
+    ]
+   ]
+  },
+  "POST /api/traces/{id}/replay recorded": {
+   "status": 200,
+   "blocking_statements": 7,
+   "by_call_site": [
+    [
+     "api/app.py:481 own_trace",
+     1
+    ],
+    [
+     "replay/engine.py:108 recorded_replay",
+     1
+    ],
+    [
+     "replay/engine.py:111 recorded_replay",
+     1
+    ],
+    [
+     "replay/engine.py:112 recorded_replay",
+     1
+    ],
+    [
+     "replay/engine.py:116 recorded_replay",
+     1
+    ],
+    [
+     "replay/engine.py:119 recorded_replay",
+     1
+    ],
+    [
+     "replay/engine.py:126 recorded_replay",
+     1
+    ]
+   ]
+  },
+  "POST /api/traces/{id}/replay reexecute": {
+   "status": 200,
+   "blocking_statements": 12,
+   "by_call_site": [
+    [
+     "replay/engine.py:87 _symptoms",
+     2
+    ],
+    [
+     "replay/engine.py:88 _symptoms",
+     2
+    ],
+    [
+     "replay/engine.py:89 _symptoms",
+     2
+    ],
+    [
+     "api/app.py:481 own_trace",
+     1
+    ],
+    [
+     "replay/engine.py:133 reexecute",
+     1
+    ],
+    [
+     "replay/engine.py:149 reexecute",
+     1
+    ],
+    [
+     "replay/engine.py:153 reexecute",
+     1
+    ],
+    [
+     "replay/engine.py:160 reexecute",
+     1
+    ],
+    [
+     "replay/engine.py:164 reexecute",
+     1
+    ]
+   ]
+  },
+  "POST /api/traces/{id}/counterfactual": {
+   "status": 422,
+   "blocking_statements": 0,
+   "by_call_site": []
+  }
+ }
+}

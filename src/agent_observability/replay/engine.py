@@ -18,6 +18,7 @@ from ..providers.base import ModelProvider, ModelResponse
 from ..runtime.contracts import TaskInput
 from ..runtime.orchestrator import RuntimeConfig
 from ..runtime.runner import RunOptions, run_task
+from ..storage.aio_runtime import ThreadedStore
 from ..storage.store import Store
 from ..telemetry.core import Telemetry
 from ..tools.executor import Recording
@@ -83,10 +84,10 @@ def _fingerprint(output: dict[str, Any] | None) -> str:
     return stable_hash(out)
 
 
-def _symptoms(store: Store, trace_id: str) -> dict[str, Any]:
-    spans = store.get_spans(trace_id)
-    events = store.get_events(trace_id)
-    t = store.get_trace(trace_id) or {}
+async def _symptoms(ts, trace_id: str) -> dict[str, Any]:
+    spans = await ts.get_spans(trace_id)
+    events = await ts.get_events(trace_id)
+    t = (await ts.get_trace(trace_id)) or {}
     return {
         "error_spans": sum(1 for s in spans if s["status"] == "error" and s["span_kind"] != "run"),
         "fact_mismatch": sum(1 for e in events if e["event_type"] == "fact.mismatch"),
@@ -105,37 +106,39 @@ def _owner(src: dict[str, Any]) -> dict[str, Any]:
 
 
 async def recorded_replay(tel: Telemetry, store: Store, trace_id: str) -> dict[str, Any]:
-    src = store.get_trace(trace_id)
+    ts = ThreadedStore(store)  # ADR-003: synchronous store I/O off the event loop
+    src = await ts.get_trace(trace_id)
     if src is None:
         raise KeyError(trace_id)
-    rec = Recording.from_spans(store.get_spans(trace_id), mode="strict")
-    side_effects_before = store.count_side_effects()
+    rec = Recording.from_spans(await ts.get_spans(trace_id), mode="strict")
+    side_effects_before = await ts.count_side_effects()
     res = await run_task(tel, store, _task_of(src), RunOptions(
         provider=NoModelProvider(), config=_cfg_of(src), seed=src.get("seed"), recording=rec,
         replay_of=trace_id, replay_mode="recorded", **_owner(src)))
-    new = store.get_trace(res.trace_id) or {}
+    new = await ts.get_trace(res.trace_id) or {}
     result = {
         "mode": "recorded", "source_trace_id": trace_id, "new_trace_id": res.trace_id,
-        "live_calls": 0, "external_side_effects": store.count_side_effects() - side_effects_before,
+        "live_calls": 0, "external_side_effects": await ts.count_side_effects() - side_effects_before,
         "source_outcome": src.get("outcome"), "replay_outcome": new.get("outcome"),
         "outputs_equal": _fingerprint(src.get("output")) == _fingerprint(new.get("output")),
         "unconsumed_recorded_calls": res.unconsumed_recorded,
         "divergence": (f"ReplayDivergence: {rec.divergences[0]}" if rec.divergences else None) or new.get("error") or next(
             (r for r in [(new.get("output") or {}).get("reason") or ""] if "ReplayDivergence" in r), None),
     }
-    store.insert_replay({"id": new_id(), "source_trace_id": trace_id, "mode": "recorded", "new_trace_id": res.trace_id,
+    await ts.insert_replay({"id": new_id(), "source_trace_id": trace_id, "mode": "recorded", "new_trace_id": res.trace_id,
                          "result": result})
     return result
 
 
 async def reexecute(tel: Telemetry, store: Store, trace_id: str, provider: ModelProvider,
                     checkpoint_id: str | None = None) -> dict[str, Any]:
-    src = store.get_trace(trace_id)
+    ts = ThreadedStore(store)  # ADR-003: synchronous store I/O off the event loop
+    src = await ts.get_trace(trace_id)
     if src is None:
         raise KeyError(trace_id)
     resume = None
     if checkpoint_id:
-        cp = next((c for c in store.get_checkpoints(trace_id) if c["checkpoint_id"] == checkpoint_id), None)
+        cp = next((c for c in await ts.get_checkpoints(trace_id) if c["checkpoint_id"] == checkpoint_id), None)
         if cp is None:
             raise KeyError(f"checkpoint {checkpoint_id}")
         from ..runtime.orchestrator import RESUMABLE_CHECKPOINT_VERSIONS
@@ -146,22 +149,22 @@ async def reexecute(tel: Telemetry, store: Store, trace_id: str, provider: Model
         if cp["stage"] not in ("parse", "research"):
             raise ValueError("resume is supported from 'parse' or 'research' checkpoints")
         resume = {"stage": cp["stage"], "iteration": cp["iteration"], "state": cp["state"], "checkpoint_id": checkpoint_id}
-    side_effects_before = store.count_side_effects()
+    side_effects_before = await ts.count_side_effects()
     res = await run_task(tel, store, _task_of(src), RunOptions(
         provider=provider, config=_cfg_of(src), seed=src.get("seed"), replay_of=trace_id,
         replay_mode="reexecute" + ("_from_checkpoint" if resume else ""), resume=resume, **_owner(src)))
-    new = store.get_trace(res.trace_id) or {}
+    new = await ts.get_trace(res.trace_id) or {}
     hold = (new.get("output") or {}).get("hold") or {}
     result = {
         "mode": "reexecute", "source_trace_id": trace_id, "new_trace_id": res.trace_id, "from_checkpoint": checkpoint_id,
         "real_reexecution": True, "provider": provider.name, "model": provider.model,
         "source_outcome": src.get("outcome"), "replay_outcome": new.get("outcome"),
         "outputs_equal": _fingerprint(src.get("output")) == _fingerprint(new.get("output")),
-        "new_side_effects": store.count_side_effects() - side_effects_before,
+        "new_side_effects": await ts.count_side_effects() - side_effects_before,
         "hold_deduplicated": hold.get("deduplicated"),
-        "source_symptoms": _symptoms(store, trace_id), "replay_symptoms": _symptoms(store, res.trace_id),
+        "source_symptoms": await _symptoms(ts, trace_id), "replay_symptoms": await _symptoms(ts, res.trace_id),
     }
-    store.insert_replay({"id": new_id(), "source_trace_id": trace_id, "mode": "reexecute", "new_trace_id": res.trace_id,
+    await ts.insert_replay({"id": new_id(), "source_trace_id": trace_id, "mode": "reexecute", "new_trace_id": res.trace_id,
                          "from_checkpoint": checkpoint_id, "result": result})
     return result
 
@@ -172,11 +175,12 @@ def _symptom_total(sym: dict[str, Any]) -> int:
 
 async def counterfactual(tel: Telemetry, store: Store, trace_id: str, span_id: str, provider: ModelProvider,
                          persist: bool = True, environment: Any = None) -> dict[str, Any]:
+    ts = ThreadedStore(store)  # ADR-003: synchronous store I/O off the event loop
     """``environment`` = interceptor modelling conditions that persist in the world (e.g. a permanently
     broken tool). Without it the counterfactual assumes every fault was transient (IR-001)."""
     """Intervene on ``span_id`` (re-execute it live) and check whether the symptoms disappear."""
-    src = store.get_trace(trace_id)
-    spans = store.get_spans(trace_id)
+    src = await ts.get_trace(trace_id)
+    spans = await ts.get_spans(trace_id)
     target = next((s for s in spans if s["span_id"] == span_id), None)
     if src is None or target is None:
         raise KeyError(span_id)
@@ -187,7 +191,7 @@ async def counterfactual(tel: Telemetry, store: Store, trace_id: str, span_id: s
     res = await run_task(tel, store, _task_of(src), RunOptions(
         provider=provider, config=_cfg_of(src), seed=src.get("seed"), recording=rec, replay_of=trace_id,
         replay_mode="counterfactual", interceptor=environment, **_owner(src)))
-    before, after = _symptoms(store, trace_id), _symptoms(store, res.trace_id)
+    before, after = await _symptoms(ts, trace_id), await _symptoms(ts, res.trace_id)
     improved = _symptom_total(after) < _symptom_total(before) or (
         before["status"] == "failed" and after["status"] != "failed")
     resolved = _symptom_total(after) == 0 and after["status"] != "failed"
@@ -196,6 +200,6 @@ async def counterfactual(tel: Telemetry, store: Store, trace_id: str, span_id: s
               "before": before, "after": after, "symptoms_improved": improved, "symptoms_resolved": resolved,
               "provider": provider.name}
     if persist:
-        store.insert_replay({"id": new_id(), "source_trace_id": trace_id, "mode": "counterfactual",
+        await ts.insert_replay({"id": new_id(), "source_trace_id": trace_id, "mode": "counterfactual",
                              "new_trace_id": res.trace_id, "result": result})
     return result

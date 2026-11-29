@@ -67,18 +67,25 @@ def make_handlers(ctx: AppContext) -> dict[str, Any]:
             raise PermanentError("benchmarks inject faults: disabled on this instance")
         p = item.payload
         provider = make_provider(ctx.settings, p["provider"])
-        if p["split"].endswith("2"):
-            from ..benchmark.runner_v2 import run_v2
+        from ..security.context import tenant_scope
 
-            row = await run_v2(ctx.store, ctx.gt_store, ctx.tel, split=p["split"], provider=provider,
-                               seed=(p.get("seeds") or [1])[0], name=p.get("name") or f"ui-{p['split']}",
-                               with_cf=p.get("counterfactual", False), limit=p.get("limit"), progress=False,
-                               tenant_id=item.tenant_key)
-        else:
-            row = await run_benchmark(ctx.store, ctx.gt_store, ctx.tel, split=p["split"], provider=provider,
-                                      seeds=p["seeds"], name=p.get("name") or f"ui-{p['split']}-{provider.name}",
-                                      with_counterfactual=p.get("counterfactual", False), limit=p.get("limit"),
-                                      gates_hash=gates_hash(), tenant_id=item.tenant_key)
+        async def bench() -> dict[str, Any]:
+            with tenant_scope(item.tenant_key):  # RLS context inside the benchmark's own loop
+                if p["split"].endswith("2"):
+                    from ..benchmark.runner_v2 import run_v2
+
+                    return await run_v2(ctx.store, ctx.gt_store, ctx.tel, split=p["split"], provider=provider,
+                                        seed=(p.get("seeds") or [1])[0], name=p.get("name") or f"ui-{p['split']}",
+                                        with_cf=p.get("counterfactual", False), limit=p.get("limit"), progress=False,
+                                        tenant_id=item.tenant_key)
+                return await run_benchmark(ctx.store, ctx.gt_store, ctx.tel, split=p["split"], provider=provider,
+                                           seeds=p["seeds"], name=p.get("name") or f"ui-{p['split']}-{provider.name}",
+                                           with_counterfactual=p.get("counterfactual", False), limit=p.get("limit"),
+                                           gates_hash=gates_hash(), tenant_id=item.tenant_key)
+
+        # ADR-003 §2.4: a benchmark (many runs + synchronous ground-truth writes) runs on its own thread with its own
+        # event loop and TraceWriter, so the worker loop keeps heart-beating every other item it owns
+        row = await asyncio.to_thread(asyncio.run, bench())
         ctx.store.set_benchmark_tenant(row["id"], item.tenant_key)
         return {"run_id": row["id"]}
 

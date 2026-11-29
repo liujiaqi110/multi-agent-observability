@@ -31,3 +31,21 @@ async def put_side_effect(db: AsyncDB, row: dict[str, Any]) -> bool:
         r = await c.execute(ins(s.side_effects).values(**row).on_conflict_do_nothing()
                             .returning(s.side_effects.c.idempotency_key))
         return r.first() is not None
+
+
+class ThreadedStore:
+    """ADR-003 §2.1 for non-critical paths (replay, evaluation): every call of the synchronous Store runs in a worker
+    thread, so the event loop is never blocked. ``await ts.get_trace(tid)`` == ``store.get_trace(tid)``."""
+
+    def __init__(self, store):
+        self._store = store
+
+    def __getattr__(self, name: str):
+        import asyncio
+
+        fn = getattr(self._store, name)
+
+        async def call(*a: Any, **kw: Any) -> Any:
+            return await asyncio.to_thread(fn, *a, **kw)
+
+        return call
