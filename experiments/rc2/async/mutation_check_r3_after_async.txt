@@ -1,7 +1,7 @@
-R3-001/002 token roles only from the token's tenant: fix reverted -> FAILS (test effective) | 1 failed in 1.51s
-R3-003 v2 benchmark fault-injection switch: fix reverted -> FAILS (test effective) | 1 failed in 1.30s
-R3-004 message receive scoped to the trace: fix reverted -> FAILS (test effective) | 1 failed in 1.23s
-R3-005 free-text redaction on ingest: fix reverted -> FAILS (test effective) | 1 failed in 1.19s
-R3-006 chunked body limit: fix reverted -> FAILS (test effective) | 1 failed in 1.21s
-R3-007 reaper converges orphaned cancels: fix reverted -> FAILS (test effective) | 1 failed in 1.09s
-R3-009 release reservation on cancellation: fix reverted -> FAILS (test effective) | 1 failed in 1.06s
+R3-001/002 token roles only from the token's tenant: fix reverted -> FAILS (test effective) | 1 failed in 0.92s
+R3-003 v2 benchmark fault-injection switch: fix reverted -> FAILS (test effective) | 1 failed in 0.91s
+R3-004 message receive scoped to the trace: fix reverted -> FAILS (test effective) | 1 failed in 1.07s
+R3-005 free-text redaction on ingest: fix reverted -> FAILS (test effective) | 1 failed in 0.88s
+R3-006 chunked body limit: fix reverted -> FAILS (test effective) | 1 failed in 0.88s
+R3-007 reaper converges orphaned cancels: fix reverted -> FAILS (test effective) | 1 failed in 0.82s
+R3-009 release reservation on cancellation: fix reverted -> FAILS (test effective) | 1 failed in 0.86s

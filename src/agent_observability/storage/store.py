@@ -76,6 +76,31 @@ def _row(r) -> dict[str, Any]:
     return dict(r._mapping)
 
 
+def tx_list_traces(*, status: str | None = None, scenario_id: str | None = None, experiment_id: str | None = None,
+                   limit: int = 100, offset: int = 0, tenant_id: str | None = None):
+    """Shared by the sync Store and the async API route (ADR-003)."""
+    q = select(s.traces).order_by(s.traces.c.start_ns.desc()).limit(limit).offset(offset)
+    conds = []
+    if tenant_id is not None:
+        conds.append(s.traces.c.tenant_id == tenant_id)
+    if status:
+        conds.append(s.traces.c.status == status)
+    if scenario_id:
+        conds.append(s.traces.c.scenario_id == scenario_id)
+    if experiment_id:
+        conds.append(s.traces.c.experiment_id == experiment_id)
+    if conds:
+        q = q.where(and_(*conds))
+    return (yield ("all", q))
+
+
+def tx_count_traces(tenant_id: str | None = None):
+    q = select(func.count()).select_from(s.traces)
+    if tenant_id is not None:
+        q = q.where(s.traces.c.tenant_id == tenant_id)
+    return int((yield ("scalar", q)))
+
+
 class Store:
     """Thread-safe facade over the platform database."""
 
@@ -132,37 +157,18 @@ class Store:
             r = c.execute(select(s.traces).where(s.traces.c.trace_id == trace_id)).first()
             return _row(r) if r else None
 
-    def list_traces(
-        self,
-        *,
-        status: str | None = None,
-        scenario_id: str | None = None,
-        experiment_id: str | None = None,
-        limit: int = 100,
-        offset: int = 0,
-        tenant_id: str | None = None,
-    ) -> list[dict[str, Any]]:
-        q = select(s.traces).order_by(s.traces.c.start_ns.desc()).limit(limit).offset(offset)
-        conds = []
-        if tenant_id is not None:
-            conds.append(s.traces.c.tenant_id == tenant_id)
-        if status:
-            conds.append(s.traces.c.status == status)
-        if scenario_id:
-            conds.append(s.traces.c.scenario_id == scenario_id)
-        if experiment_id:
-            conds.append(s.traces.c.experiment_id == experiment_id)
-        if conds:
-            q = q.where(and_(*conds))
-        with self.engine.connect() as c:
-            return [_row(r) for r in c.execute(q)]
+    def list_traces(self, *, status: str | None = None, scenario_id: str | None = None,
+                    experiment_id: str | None = None, limit: int = 100, offset: int = 0,
+                    tenant_id: str | None = None) -> list[dict[str, Any]]:
+        from .dual import run_sync
+
+        return run_sync(self.engine, tx_list_traces(status=status, scenario_id=scenario_id, experiment_id=experiment_id,
+                                                    limit=limit, offset=offset, tenant_id=tenant_id), write=False)
 
     def count_traces(self, tenant_id: str | None = None) -> int:
-        q = select(func.count()).select_from(s.traces)
-        if tenant_id is not None:
-            q = q.where(s.traces.c.tenant_id == tenant_id)
-        with self.engine.connect() as c:
-            return int(c.execute(q).scalar_one())
+        from .dual import run_sync
+
+        return run_sync(self.engine, tx_count_traces(tenant_id), write=False)
 
     # ------------------------------------------------------------------- spans
     def insert_span(self, row: dict[str, Any], events: Iterable[dict[str, Any]] = ()) -> bool:

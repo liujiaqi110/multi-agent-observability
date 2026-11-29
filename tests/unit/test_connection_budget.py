@@ -55,7 +55,6 @@ def test_pool_exhaustion_answers_503_with_retry_after(tmp_path, monkeypatch):
     from sqlalchemy.exc import TimeoutError as PoolTimeout
 
     from agent_observability.security.identity import IdentityStore
-    from agent_observability.storage.store import Store
     from tests.security.test_v14_security import Env
 
     env = Env(tmp_path)
@@ -65,10 +64,15 @@ def test_pool_exhaustion_answers_503_with_retry_after(tmp_path, monkeypatch):
         def boom(*a, **k):
             raise PoolTimeout("QueuePool limit reached")
 
-        monkeypatch.setattr(Store, "list_traces", boom)  # route path
+        async def aboom(*a, **k):
+            raise PoolTimeout("QueuePool limit reached")
+
+        from agent_observability.storage import store as store_mod
+
+        monkeypatch.setattr(store_mod, "tx_list_traces", boom)  # route path (ADR-003: async route)
         r = env.client.get("/api/traces", headers=h)
         assert r.status_code == 503 and r.headers["retry-after"] == "1"
-        monkeypatch.setattr(IdentityStore, "authenticate_token", boom)  # middleware (authentication) path
+        monkeypatch.setattr(IdentityStore, "aauthenticate_token", aboom)  # middleware (async authentication) path
         r = env.client.get("/api/traces", headers=h)
         assert r.status_code == 503 and r.json()["error"]["code"] == "overloaded"
     finally:

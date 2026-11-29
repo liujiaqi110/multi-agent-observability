@@ -85,7 +85,12 @@ def _strings(obj: Any) -> str:
 def recovered_errors(d: TraceData) -> set[str]:
     """Error tool spans followed by a successful attempt of the same call site (same parent+operation)."""
     out = set()
-    tools = sorted((s for s in d.spans if s["span_kind"] == "tool"), key=lambda s: s["start_ns"])
+    # D-062: equal wall-clock starts (Windows clock resolution; attempts are no longer separated by a synchronous DB
+    # write since ADR-003) made the order -- and the result -- depend on the random span id. The explicit attempt
+    # number breaks ties; with distinct timestamps the order (and every frozen v1.2 result) is unchanged.
+    tools = sorted((s for s in d.spans if s["span_kind"] == "tool"),
+                   key=lambda s: (s["start_ns"], int((s.get("attributes") or {}).get("attempt") or 0),
+                                  s.get("end_ns") or 0))
     for i, s in enumerate(tools):
         if s["status"] != "error":
             continue

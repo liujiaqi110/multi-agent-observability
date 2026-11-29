@@ -22,3 +22,6 @@ experiments/v1.6/backups/
 *.dump
 *.db-shm
 *.db-wal
+
+experiments/.mutation.lock
+*.mutation-tmp

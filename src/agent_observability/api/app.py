@@ -34,7 +34,14 @@ from ..fault_injection.injector import FAULT_TYPES, FaultInjector, FaultSpec
 from ..observability.metrics import PlatformMetrics
 from ..providers import ProviderError, make_provider
 from ..queue.handlers import make_handlers
-from ..queue.store import IdempotencyMismatch, InvalidTransition, QueueError, QueueFull, QueueStore
+from ..queue.store import (
+    AsyncQueueStore,
+    IdempotencyMismatch,
+    InvalidTransition,
+    QueueError,
+    QueueFull,
+    QueueStore,
+)
 from ..queue.worker import Worker
 from ..replay import engine as replay
 from ..runtime.contracts import TaskInput
@@ -47,7 +54,7 @@ from ..security.ratelimit import TokenBucket
 from ..security.rbac import Principal
 from ..storage import migrations
 from ..storage.store import BlindAnnotationStore
-from ..telemetry.otlp import ingest_otlp
+from ..telemetry.otlp import ingest_otlp_async
 from ..telemetry.validation import validate_trace
 from ..utils import new_id, utc_now_iso
 from .bodylimit import BodyLimitMiddleware
@@ -485,6 +492,23 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
             raise HTTPException(404, "work item not found")
         return w
 
+    _aqs: dict = {}
+
+    def aqs() -> AsyncQueueStore:
+        """ADR-003: the asynchronous queue driver of this event loop (same transactions as ``qs``)."""
+        db = adb()
+        q = _aqs.get(id(db))
+        if q is None:
+            q = _aqs[id(db)] = AsyncQueueStore(db)
+        return q
+
+    async def aown_work(request: Request, item_id: str, perm: str) -> dict[str, Any]:
+        p = need(request, perm)
+        w = await aqs().get(item_id)
+        if not w or not p.owns(w["tenant_key"]):
+            raise HTTPException(404, "work item not found")
+        return w
+
     # ------------------------------------------------------------------ meta
     @app.get("/api/health")
     def health() -> dict[str, Any]:
@@ -550,18 +574,23 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
 
     # ---------------------------------------------------------------- traces
     @app.get("/api/traces")
-    def list_traces(request: Request, status: str | None = None, scenario_id: str | None = None,
-                    experiment_id: str | None = None, include_replays: bool = False, limit: int = 100,
-                    offset: int = 0) -> dict[str, Any]:
+    async def list_traces(request: Request, status: str | None = None, scenario_id: str | None = None,
+                          experiment_id: str | None = None, include_replays: bool = False, limit: int = 100,
+                          offset: int = 0) -> dict[str, Any]:
+        from ..storage.dual import run_async
+        from ..storage.store import tx_count_traces, tx_list_traces
+
         p = need(request, "trace:read")
         tenant = scope_of(p)
-        rows = ctx.store.list_traces(status=status, scenario_id=scenario_id, experiment_id=experiment_id,
-                                     limit=min(max(limit, 1), 500), offset=max(offset, 0), tenant_id=tenant)
+        rows = await run_async(adb(), tx_list_traces(status=status, scenario_id=scenario_id, experiment_id=experiment_id,
+                                                     limit=min(max(limit, 1), 500), offset=max(offset, 0),
+                                                     tenant_id=tenant), write=False)
         if not include_replays:
             rows = [r for r in rows if not r["replay_of"]]
         keep = ("trace_id", "task_id", "scenario_id", "status", "outcome", "started_at", "duration_ms", "provider",
                 "model", "experiment_id", "replay_of", "replay_mode", "seed", "tenant_id", "project_id")
-        return {"total": ctx.store.count_traces(tenant), "items": [{k: r.get(k) for k in keep} for r in rows]}
+        total = await run_async(adb(), tx_count_traces(tenant), write=False)
+        return {"total": total, "items": [{k: r.get(k) for k in keep} for r in rows]}
 
     @app.get("/api/traces/{trace_id}")
     def get_trace(request: Request, trace_id: str) -> dict[str, Any]:
@@ -841,7 +870,7 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
         return JSONResponse({"error": {"code": exc.code, "message": str(exc)}}, status_code=status)
 
     @app.post("/api/v2/work")
-    def enqueue_work(request: Request, body: WorkIn):
+    async def enqueue_work(request: Request, body: WorkIn):
         if body.kind not in ("run_task", "benchmark"):
             return JSONResponse({"error": {"code": "unknown_kind", "message": body.kind[:64]}}, status_code=422)
         p = need(request, "trace:run" if body.kind == "run_task" else "benchmark:run")
@@ -858,14 +887,14 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
                 return JSONResponse({"error": {"code": "invalid_payload", "message": str(exc)[:300]}}, status_code=422)
             _provider(ctx, payload["provider"])
         if payload.get("project_id"):
-            prj = identity.project(str(payload["project_id"]))
+            prj = await run_in_threadpool(identity.project, str(payload["project_id"]))  # rare path
             if not prj or prj["tenant_id"] != write_tenant(p):
                 return JSONResponse({"error": {"code": "unknown_project", "message": "project not in tenant"}},
                                     status_code=422)
         try:
-            item = qs.enqueue(body.kind, payload, tenant_key=write_tenant(p), priority=body.priority,
-                              max_attempts=body.max_attempts, idempotency_key=body.idempotency_key,
-                              deadline_s=body.deadline_s, actor=p.id)
+            item = await aqs().enqueue(body.kind, payload, tenant_key=write_tenant(p), priority=body.priority,
+                                       max_attempts=body.max_attempts, idempotency_key=body.idempotency_key,
+                                       deadline_s=body.deadline_s, actor=p.id)
         except IdempotencyMismatch as exc:
             return _qerr(exc, 409)
         except QueueFull as exc:
@@ -873,8 +902,8 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
         return {"id": item["id"], "status": item["status"], "deduplicated": item["deduplicated"]}
 
     @app.get("/api/v2/work")
-    def list_work(request: Request, status: str | None = None, limit: int = 50, after: str | None = None
-                  ) -> dict[str, Any]:
+    async def list_work(request: Request, status: str | None = None, limit: int = 50, after: str | None = None
+                        ) -> dict[str, Any]:
         p = need(request, "queue:read")
         cur = None
         if after:
@@ -884,21 +913,21 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
             except ValueError as exc:
                 raise HTTPException(422, "invalid cursor") from exc
         tenant = scope_of(p)
-        rows = qs.list(tenant_key=tenant, status=status, limit=limit, after=cur)
+        rows = await aqs().list(tenant_key=tenant, status=status, limit=limit, after=cur)
         nxt = f"{rows[-1]['created_ns']}:{rows[-1]['id']}" if rows and len(rows) == min(max(limit, 1), 500) else None
-        return {"items": rows, "next": nxt, "depth": qs.depth(tenant)}
+        return {"items": rows, "next": nxt, "depth": await aqs().depth(tenant)}
 
     @app.get("/api/v2/work/{item_id}")
-    def get_work(request: Request, item_id: str):
-        w = own_work(request, item_id, "queue:read")
-        return {**w, "events": qs.events(item_id)}
+    async def get_work(request: Request, item_id: str):
+        w = await aown_work(request, item_id, "queue:read")
+        return {**w, "events": await aqs().events(item_id)}
 
     @app.post("/api/v2/work/{item_id}/cancel")
-    def cancel_work(request: Request, item_id: str):
+    async def cancel_work(request: Request, item_id: str):
         p: Principal = request.state.principal
-        own_work(request, item_id, "queue:manage")
+        await aown_work(request, item_id, "queue:manage")
         try:
-            return {"id": item_id, "result": qs.cancel(item_id, actor=p.id)}
+            return {"id": item_id, "result": await aqs().cancel(item_id, actor=p.id)}
         except QueueError as exc:
             return _qerr(exc, 409 if isinstance(exc, InvalidTransition) else 404)
 
@@ -972,8 +1001,7 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
                 raise HTTPException(422, "unknown project for this tenant")
         try:
             # D-046: protobuf parsing + span writes are blocking -> thread pool (contextvars are copied)
-            res = await run_in_threadpool(ingest_otlp, ctx.store, body, tenant_id=write_tenant(p),
-                                          project_id=project)
+            res = await ingest_otlp_async(adb(), body, tenant_id=write_tenant(p), project_id=project)  # ADR-003
             for k in ("inserted", "duplicates", "rejected"):
                 metrics.otlp_spans.labels(k).inc(res[k])
         except Exception as exc:  # malformed payload

@@ -41,13 +41,21 @@ MUTATIONS = [
 
 
 def main() -> int:
+    sys.path.insert(0, str(ROOT / "experiments"))
+    from mutation_guard import atomic_write, exclusive_run, restore_and_verify  # D-063
+
+    with exclusive_run():
+        return _main(atomic_write, restore_and_verify)
+
+
+def _main(atomic_write, restore_and_verify) -> int:
     bad = 0
     for name, rel, old, new, test in MUTATIONS:
         p = ROOT / rel
         orig = p.read_text(encoding="utf-8")
         assert old in orig, (name, "anchor not found")
         try:
-            p.write_text(orig.replace(old, new, 1), encoding="utf-8", newline="\n")
+            atomic_write(p, orig.replace(old, new, 1))
             try:  # rc.2: a mutated test that hangs must not hang the whole check (counted as caught, reported)
                 r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", test], cwd=ROOT,
                                    capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
@@ -59,7 +67,7 @@ def main() -> int:
             bad += not ok
             print(f"{name}: fix reverted -> {'FAILS (test effective)' if ok else 'STILL PASSES (INEFFECTIVE)'} | {last}")
         finally:
-            p.write_text(orig, encoding="utf-8", newline="\n")
+            restore_and_verify(p, orig)
     return bad
 
 
