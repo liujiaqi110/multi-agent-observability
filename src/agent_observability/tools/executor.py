@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import inspect
 from collections import defaultdict
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
@@ -295,7 +296,8 @@ class ToolExecutor:
                         if self.recording is not None:
                             # analysis replays (counterfactual) never perform external side effects
                             return {"dry_run": True, "tool": tool, "request": dict(ctx.args)}
-                        return fn(agent.trace_id, **ctx.args)
+                        res = fn(agent.trace_id, **ctx.args)
+                        return await res if inspect.isawaitable(res) else res  # ADR-003: async side-effect store
                     try:
                         return fn(**ctx.args)
                     except TypeError as exc:  # wrong/missing keyword arguments
@@ -323,41 +325,53 @@ class ToolExecutor:
         cached side-effect result. 'default' keeps the pre-v1.4 key format."""
         return key if self.tenant_id == "default" else f"{self.tenant_id}::{key}"
 
-    def _send_notification(self, trace_id: str, recipient: str, message: str, idempotency_key: str) -> dict[str, Any]:
+    def _send_notification(self, trace_id: str, recipient: str, message: str, idempotency_key: str):
         if not idempotency_key or not recipient:
             raise ToolArgumentError("recipient and idempotency_key required")
-        idempotency_key = self._ns(idempotency_key)
-        existing = self.store.get_side_effect(idempotency_key)
+        key = self._ns(idempotency_key)
+        request = {"recipient": recipient, "message": message[:500]}
+        result = {"notification_id": "ntf-" + hashlib.sha256(key.encode()).hexdigest()[:16], "recipient": recipient,
+                  "created_at": utc_now_iso()}
+        return self._idempotent(trace_id, "send_notification", key, request, result)
+
+    def _place_hold(self, trace_id: str, hotel_id: str, nights: int, travelers: int, idempotency_key: str):
+        if not idempotency_key:
+            raise ToolArgumentError("idempotency_key required")
+        key = self._ns(idempotency_key)
+        request = {"hotel_id": hotel_id, "nights": nights, "travelers": travelers}
+        result = {"hold_id": "hold-" + hashlib.sha256(key.encode()).hexdigest()[:16], "hotel_id": hotel_id,
+                  "nights": nights, "travelers": travelers, "created_at": utc_now_iso()}
+        return self._idempotent(trace_id, "place_hold", key, request, result)
+
+    def _idempotent(self, trace_id: str, tool: str, key: str, request: dict[str, Any], result: dict[str, Any]):
+        """Insert-once side effect keyed by ``key`` (IR-016: same key with a different request is a conflict).
+        Inside an event loop with a TraceWriter: async database access (returns a coroutine, awaited by ``run``);
+        otherwise the synchronous store (no event loop to block)."""
+        row = {"idempotency_key": key, "trace_id": trace_id, "tool": tool, "request": request, "result": result}
+        w = self.tel.writer()
+        if w is not None:
+            return self._idempotent_async(w.db, key, request, result, row)
+        existing = self.store.get_side_effect(key)
         if existing:
-            if existing["request"] != {"recipient": recipient, "message": message[:500]}:
-                raise IdempotencyConflict(f"idempotency key {idempotency_key} reused with a different request")
+            if existing["request"] != request:
+                raise IdempotencyConflict(f"idempotency key {key} reused with a different request")
             return {**(existing["result"] or {}), "deduplicated": True}
-        result = {"notification_id": "ntf-" + hashlib.sha256(idempotency_key.encode()).hexdigest()[:16], "recipient": recipient, "created_at": utc_now_iso()}
-        if not self.store.put_side_effect({"idempotency_key": idempotency_key, "trace_id": trace_id,
-                                           "tool": "send_notification", "request": {"recipient": recipient,
-                                                                                    "message": message[:500]},
-                                           "result": result}):
-            existing = self.store.get_side_effect(idempotency_key)
+        if not self.store.put_side_effect(row):  # raced with another writer
+            existing = self.store.get_side_effect(key)
             return {**(existing["result"] or {}), "deduplicated": True}
         return {**result, "deduplicated": False}
 
-    def _place_hold(self, trace_id: str, hotel_id: str, nights: int, travelers: int, idempotency_key: str) -> dict[str, Any]:
-        if not idempotency_key:
-            raise ToolArgumentError("idempotency_key required")
-        idempotency_key = self._ns(idempotency_key)
-        existing = self.store.get_side_effect(idempotency_key)
-        request = {"hotel_id": hotel_id, "nights": nights, "travelers": travelers}
+    @staticmethod
+    async def _idempotent_async(db, key: str, request: dict[str, Any], result: dict[str, Any],
+                                row: dict[str, Any]) -> dict[str, Any]:
+        from ..storage import aio_runtime
+
+        existing = await aio_runtime.get_side_effect(db, key)
         if existing:
-            if existing["request"] != request:  # IR-016: same key, different request
-                raise IdempotencyConflict(f"idempotency key {idempotency_key} reused with a different request")
+            if existing["request"] != request:
+                raise IdempotencyConflict(f"idempotency key {key} reused with a different request")
             return {**(existing["result"] or {}), "deduplicated": True}
-        result = {"hold_id": "hold-" + hashlib.sha256(idempotency_key.encode()).hexdigest()[:16], "hotel_id": hotel_id, "nights": nights, "travelers": travelers,
-                  "created_at": utc_now_iso()}
-        created = self.store.put_side_effect(
-            {"idempotency_key": idempotency_key, "trace_id": trace_id, "tool": "place_hold", "request":
-             {"hotel_id": hotel_id, "nights": nights, "travelers": travelers}, "result": result}
-        )
-        if not created:  # raced with another writer
-            existing = self.store.get_side_effect(idempotency_key)
+        if not await aio_runtime.put_side_effect(db, row):  # raced with another writer
+            existing = await aio_runtime.get_side_effect(db, key)
             return {**(existing["result"] or {}), "deduplicated": True}
         return {**result, "deduplicated": False}

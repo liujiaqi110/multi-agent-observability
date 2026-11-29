@@ -1,0 +1,3 @@
+<module> (<string>:1);spawn_main (multiprocessing/spawn.py:122);_main (multiprocessing/spawn.py:135);_bootstrap (multiprocessing/process.py:314);run (multiprocessing/process.py:108);subprocess_started (uvicorn/_subprocess.py:80);target (uvicorn/supervisors/multiprocess.py:77);run (uvicorn/server.py:86);run (asyncio/runners.py:195);run (asyncio/runners.py:118) 2
+__init__ (multiprocessing/reduction.py:39) 1
+_bootstrap (threading.py:1032);_bootstrap_inner (threading.py:1075);run (threading.py:1012);always_pong (uvicorn/supervisors/multiprocess.py:64);pong (uvicorn/supervisors/multiprocess.py:59);recv (multiprocessing/connection.py:250);_send_bytes (multiprocessing/connection.py:427);_send (multiprocessing/connection.py:384) 1

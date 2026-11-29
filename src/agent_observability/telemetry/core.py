@@ -16,6 +16,7 @@ import json
 import logging
 import threading
 import time
+import weakref
 from collections import defaultdict
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
@@ -160,10 +161,21 @@ class Telemetry:
         otlp_endpoint: str | None = None,
         extra_exporters: Sequence[SpanExporter] = (),
         service_name: str = "mao-runtime",
+        async_writes: bool = True,
+        writer_options: dict[str, Any] | None = None,
+        metrics: Any = None,
     ):
         self.store = store
         self.provider = TracerProvider(resource=Resource.create({"service.name": service_name}))
-        self.store_processor = StoreSpanProcessor(store)
+        # ADR-003: inside a running event loop trace data goes to that loop's TraceWriter (async, batched); in
+        # synchronous code without a loop the store is written directly (that blocks no event loop)
+        self.async_writes = async_writes
+        self.writer_options = writer_options or {}
+        self.metrics = metrics
+        self._writers: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+        self._trace_tenant: dict[str, str] = {}
+        self._ckpt_seq: dict[str, itertools.count] = defaultdict(lambda: itertools.count(1))
+        self.store_processor = StoreSpanProcessor(store, self)
         self.provider.add_span_processor(self.store_processor)
         self._otlp_processor = None
         if otlp_endpoint:
@@ -179,6 +191,88 @@ class Telemetry:
         self._open: dict[str, dict[str, SpanHandle]] = defaultdict(dict)
         self._deps: dict[str, list[str]] = {}
         self._trace_spans: dict[str, set[str]] = defaultdict(set)
+
+    # ------------------------------------------------------------------ ADR-003 write path
+    def writer(self, create: bool = True, db: Any = None):
+        """The TraceWriter of the event loop running in this thread (created on first use), or None outside a loop.
+        ``db``: an AsyncDB of this loop to share (one async pool per process, D-047 budget)."""
+        if not self.async_writes:
+            return None
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            return None
+        w = self._writers.get(loop)
+        if w is None and create:
+            from ..storage.aio import AsyncDB
+            from .writer import TraceWriter
+
+            w = TraceWriter(db or AsyncDB(self.store.url), metrics=self.metrics, **self.writer_options).start()
+            self._writers[loop] = w
+        return w
+
+    def _tenant_of(self, trace_id: str) -> str:
+        from ..security.context import CURRENT_TENANT
+
+        return self._trace_tenant.get(trace_id) or CURRENT_TENANT.get()
+
+    def _submit(self, kind: str, trace_id: str, data: Any, tenant: str | None = None) -> bool:
+        w = self.writer()
+        if w is None:
+            return False
+        from .writer import Op
+
+        w.submit(tenant or self._tenant_of(trace_id), Op(kind, trace_id, data))
+        return True
+
+    def record_trace_start(self, row: dict[str, Any]) -> None:
+        row = dict(row)
+        row.setdefault("started_at", ns_to_iso(row["start_ns"]))
+        self._trace_tenant[row["trace_id"]] = row.get("tenant_id") or "default"
+        if not self._submit("trace", row["trace_id"], row, tenant=self._trace_tenant[row["trace_id"]]):
+            self.store.create_trace(row)
+
+    def record_trace_finish(self, trace_id: str, **values: Any) -> None:
+        if "end_ns" in values and "ended_at" not in values:
+            values["ended_at"] = ns_to_iso(values["end_ns"])
+        if not self._submit("trace_update", trace_id, values):
+            self.store.finish_trace(trace_id, **values)
+
+    def record_message(self, row: dict[str, Any]) -> None:
+        if not self._submit("message", row["trace_id"], row):
+            self.store.insert_message(row)
+
+    def record_message_received(self, message_id: str, trace_id: str, span_id: str, at: str) -> None:
+        if not self._submit("message_received", trace_id, (message_id, span_id, at)):
+            self.store.mark_message_received(message_id, span_id, at, trace_id=trace_id)
+
+    def next_checkpoint_sequence(self, trace_id: str) -> int:
+        """In-memory per trace (the former per-checkpoint SELECT on the checkpoints table grew with the table)."""
+        with self._seq_lock:
+            return next(self._ckpt_seq[trace_id])
+
+    def record_checkpoint(self, row: dict[str, Any]) -> None:
+        if not self._submit("checkpoint", row["trace_id"], row):
+            self.store.insert_checkpoint(row)
+
+    async def admit(self) -> None:
+        w = self.writer(create=False)
+        if w is not None:
+            await w.admit()
+
+    async def flush_trace(self, trace_id: str) -> None:
+        w = self.writer(create=False)
+        if w is not None:
+            await w.flush_trace(trace_id)
+
+    async def close_writer(self) -> None:
+        w = self.writer(create=False)
+        if w is not None:
+            await w.close()
+            try:
+                del self._writers[asyncio.get_running_loop()]
+            except (KeyError, RuntimeError):
+                pass
 
     def next_sequence(self, trace_id: str) -> int:
         with self._seq_lock:
@@ -259,8 +353,10 @@ class Telemetry:
         for sid in self._trace_spans.pop(trace_id, set()):
             self._deps.pop(sid, None)
         self._open.pop(trace_id, None)
+        self._trace_tenant.pop(trace_id, None)
         with self._seq_lock:
             self._seq.pop(trace_id, None)
+            self._ckpt_seq.pop(trace_id, None)
 
     def flush(self, timeout_ms: int = 10_000) -> bool:
         return self.provider.force_flush(timeout_ms)
@@ -388,10 +484,11 @@ def rows_from_readable(span: ReadableSpan) -> tuple[dict[str, Any], list[dict[st
 
 
 class StoreSpanProcessor(SpanProcessor):
-    """Synchronously persists each finished span into the platform store."""
+    """Persists each finished span: through the loop's TraceWriter (ADR-003) or, outside an event loop, directly."""
 
-    def __init__(self, store: Store):
+    def __init__(self, store: Store, tel: Telemetry | None = None):
         self.store = store
+        self.tel = tel
         self.exported = 0
         self.failures: list[str] = []
 
@@ -401,7 +498,9 @@ class StoreSpanProcessor(SpanProcessor):
     def on_end(self, span: ReadableSpan) -> None:
         try:
             row, evs = rows_from_readable(span)
-            if self.store.insert_span(row, evs):
+            if self.tel is not None and self.tel._submit("span", row["trace_id"], (row, evs)):
+                self.exported += 1
+            elif self.store.insert_span(row, evs):
                 self.exported += 1
         except Exception as exc:  # surfaced via /api/health and logged (IR-014)
             self.failures.append(f"{type(exc).__name__}: {exc}")

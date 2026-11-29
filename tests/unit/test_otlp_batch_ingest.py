@@ -26,7 +26,13 @@ def _req(spans: list[tuple[str, str]]) -> bytes:
 def test_mixed_batch_outcomes_and_single_transaction(tmp_path, monkeypatch, path):
     st = Store(f"sqlite:///{(tmp_path / 'x.db').as_posix()}")
     if path == "one_by_one":  # what happens after a conflict the lookups could not see (RLS / concurrent writer)
-        monkeypatch.setattr(Store, "_bulk_insert", lambda self, *a: False)
+        from agent_observability.telemetry import ingest_tx
+
+        def no_bulk(*a):  # a transaction generator that "fails" the bulk path (ADR-003 shared ingest logic)
+            return False
+            yield  # noqa: B901 - makes this a generator
+
+        monkeypatch.setattr(ingest_tx, "_bulk", no_bulk)
     ta, tb, tc = "a1" * 16, "b2" * 16, "c3" * 16
     assert ingest_otlp(st, _req([(tb, "22" * 8)]), tenant_id="beta")["inserted"] == 1  # beta owns trace tb
     assert ingest_otlp(st, _req([(ta, "11" * 8)]), tenant_id="acme")["inserted"] == 1

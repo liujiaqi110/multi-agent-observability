@@ -12,10 +12,20 @@ services:
       POSTGRES_PASSWORD: ${MAO_PG_PASSWORD:?set MAO_PG_PASSWORD}
       POSTGRES_DB: mao
       MAO_APP_DB_PASSWORD: ${MAO_APP_DB_PASSWORD:?set MAO_APP_DB_PASSWORD}
+      MAO_PG_ARCHIVE_TIMEOUT: ${MAO_PG_ARCHIVE_TIMEOUT:-60}
+      MAO_PG_ARCHIVE: ${MAO_PG_ARCHIVE:-1}
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./deploy/init-db.sql:/docker-entrypoint-initdb.d/10-init-db.sql:ro
       - ./deploy/init-app-role.sh:/docker-entrypoint-initdb.d/20-init-app-role.sh:ro
+      # rc.2: continuous WAL archiving + base backups for point-in-time recovery (docs/rc2/DR_PITR_REPORT.md).
+      # Copy the pgarchive volume off-host; an archive on the same host does not survive the host.
+      - pgarchive:/archive
+      - ./deploy/dr/pg-start.sh:/usr/local/bin/mao-pg-start:ro
+      - ./deploy/dr/archive-wal.sh:/usr/local/bin/mao-archive-wal:ro
+      - ./deploy/dr/base-backup.sh:/usr/local/bin/mao-base-backup:ro
+      - ./deploy/dr/restore-pitr.sh:/usr/local/bin/mao-restore-pitr:ro
+    entrypoint: ["/bin/sh", "/usr/local/bin/mao-pg-start"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U mao -d mao"]
       interval: 5s
@@ -90,4 +100,5 @@ services:
     restart: unless-stopped
 
 volumes:
+  pgarchive:
   pgdata:

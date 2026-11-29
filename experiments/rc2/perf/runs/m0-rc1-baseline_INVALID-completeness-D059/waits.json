@@ -1,0 +1,907 @@
+{
+ "samples": 747,
+ "active_backend_seconds_by_wait": [
+  [
+   "Client:ClientRead|idle in transaction",
+   112
+  ],
+  [
+   "IO:WALSync|active",
+   96
+  ],
+  [
+   "CPU/none:-|active",
+   77
+  ],
+  [
+   "CPU/none:-|idle in transaction",
+   18
+  ],
+  [
+   "LWLock:WALWrite|active",
+   15
+  ],
+  [
+   "Client:ClientRead|active",
+   8
+  ],
+  [
+   "IO:WALSync|idle in transaction",
+   2
+  ],
+  [
+   "IO:WALWrite|active",
+   1
+  ],
+  [
+   "IO:WALWrite|idle in transaction",
+   1
+  ]
+ ],
+ "max_lock_waiters": 0,
+ "series": [
+  {
+   "t": 1795948725.113308,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948731.9800823,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948738.8421514,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948745.6500096,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948752.3303027,
+   "active": {
+    "CPU/none:-|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948759.0819085,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948765.9032362,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948772.664761,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948779.4189105,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948786.2116654,
+   "active": {
+    "CPU/none:-|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948793.0134444,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948799.798673,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948806.53749,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948813.3096766,
+   "active": {
+    "Client:ClientRead|idle in transaction": 2,
+    "CPU/none:-|active": 1,
+    "Client:ClientRead|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948820.105656,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948826.802098,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948833.5927358,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948840.3881626,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948847.1776772,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948853.9697587,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948860.8016646,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948867.685285,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948874.389978,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948881.1709197,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948887.9661202,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948894.8726149,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948901.7395806,
+   "active": {
+    "Client:ClientRead|idle in transaction": 2
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948908.6267796,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948915.4562771,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948922.2583919,
+   "active": {
+    "Client:ClientRead|idle in transaction": 2,
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948929.0389934,
+   "active": {
+    "CPU/none:-|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948935.841356,
+   "active": {
+    "IO:WALSync|active": 1,
+    "CPU/none:-|active": 2,
+    "CPU/none:-|idle in transaction": 1,
+    "Client:ClientRead|idle in transaction": 1,
+    "LWLock:WALWrite|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948942.6352148,
+   "active": {
+    "CPU/none:-|active": 2
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948949.5121167,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1,
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948956.2900355,
+   "active": {
+    "IO:WALSync|active": 1,
+    "CPU/none:-|active": 1,
+    "LWLock:WALWrite|active": 1,
+    "Client:ClientRead|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948963.0718577,
+   "active": {
+    "LWLock:WALWrite|active": 1,
+    "Client:ClientRead|idle in transaction": 2,
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948970.0083003,
+   "active": {
+    "CPU/none:-|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948976.8580542,
+   "active": {
+    "IO:WALSync|active": 1,
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948983.6848261,
+   "active": {
+    "CPU/none:-|idle in transaction": 1,
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948990.4879885,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795948997.270827,
+   "active": {
+    "IO:WALSync|active": 1,
+    "Client:ClientRead|idle in transaction": 3
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949004.1345851,
+   "active": {
+    "Client:ClientRead|idle in transaction": 2
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949010.9822578,
+   "active": {
+    "IO:WALSync|active": 1,
+    "Client:ClientRead|idle in transaction": 2
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949017.8122456,
+   "active": {
+    "CPU/none:-|active": 2,
+    "Client:ClientRead|idle in transaction": 1,
+    "IO:WALSync|active": 1,
+    "CPU/none:-|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949024.6333878,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949031.5547225,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1,
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949038.48721,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1,
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949045.3187048,
+   "active": {
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949052.2000976,
+   "active": {
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949059.1757174,
+   "active": {
+    "IO:WALSync|active": 1,
+    "Client:ClientRead|idle in transaction": 3,
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949066.148485,
+   "active": {
+    "CPU/none:-|active": 1,
+    "Client:ClientRead|idle in transaction": 2,
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949072.9644573,
+   "active": {
+    "CPU/none:-|active": 1,
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949079.8295305,
+   "active": {
+    "IO:WALSync|active": 1,
+    "LWLock:WALWrite|active": 2
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949086.7881045,
+   "active": {
+    "IO:WALSync|active": 1,
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949093.7424226,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949100.5548036,
+   "active": {
+    "CPU/none:-|active": 1,
+    "IO:WALSync|active": 1,
+    "LWLock:WALWrite|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949107.5145838,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949114.2946768,
+   "active": {
+    "IO:WALSync|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949121.119931,
+   "active": {
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949127.8262222,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949134.6172411,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949141.3889494,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949148.1121309,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949154.922859,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949161.666985,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949168.4955087,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949175.2972538,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949182.054438,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949188.8623583,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949195.6455388,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949202.3699813,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949209.0214765,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949215.9770558,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949222.8301034,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949229.703538,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949236.5184295,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949243.336997,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949250.1013582,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949256.993241,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949263.9469042,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949270.7003598,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949277.5935023,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949284.34582,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949291.1657162,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949297.9712005,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949304.7600648,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949311.515341,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949318.165379,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949324.8368914,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949331.5331624,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949338.3355412,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949345.0439963,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949351.7765176,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949358.6684363,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949365.4321756,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949372.1318467,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949378.9424088,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949385.7839508,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949392.6082551,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949399.4026973,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949406.222607,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949413.0353982,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949419.7324364,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949426.4497902,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949433.1853778,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949439.922891,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949446.731499,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949453.6311316,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949460.4689505,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949467.2637858,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949474.0757596,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949480.852083,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949487.6266818,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949494.5029964,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949501.1236205,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949507.780018,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949514.4518385,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949521.1410978,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949527.770579,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949534.377242,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949540.9035697,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949547.5419495,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949554.1869261,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949560.7690072,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949567.40994,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949574.035696,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949580.7402062,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949587.4687774,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949594.2091334,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949600.9292378,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949607.6046357,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949614.329599,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949621.0842123,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949627.8397555,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949634.5631516,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949641.3332117,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949648.011371,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949654.7011518,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949661.4162612,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949668.2109632,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949674.9817483,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949681.7324862,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949688.4593723,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949695.1230044,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949701.851815,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949708.6657743,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949715.3931415,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949722.1716313,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949728.9342864,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1795949735.6593523,
+   "active": {},
+   "lock_waiters": 0
+  }
+ ]
+}

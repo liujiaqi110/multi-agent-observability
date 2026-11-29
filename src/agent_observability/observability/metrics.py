@@ -47,6 +47,18 @@ class PlatformMetrics:
         self.span_persist_failures = Gauge("mao_span_persistence_failures", "Span persistence failures (sum over API processes)",
                                            registry=r, **livesum)
         self.scrape_duration = Gauge("mao_metrics_scrape_seconds", "Time to collect DB-derived metrics", registry=r, **recent)
+        # ADR-003: asynchronous trace persistence and event-loop health (per process; summed / max across processes)
+        self.writer_pending = Gauge("mao_trace_writer_pending", "Trace operations buffered, not yet committed",
+                                    registry=r, **livesum)
+        self.writer_committed = Counter("mao_trace_writer_committed_total", "Trace operations committed", registry=r)
+        self.writer_batches = Counter("mao_trace_writer_batches_total", "Trace write batches (one transaction each)",
+                                      registry=r)
+        self.writer_retries = Counter("mao_trace_writer_retries_total", "Batch retries after transient DB errors",
+                                      registry=r)
+        self.writer_poisoned = Counter("mao_trace_writer_rejected_total", "Trace operations rejected (isolated)",
+                                       registry=r)
+        maxmode = {"multiprocess_mode": "livemax"} if self.multiprocess else {}
+        self.loop_lag = Gauge("mao_event_loop_lag_seconds", "Most recent event-loop lag sample", registry=r, **maxmode)
 
     def observe_request(self, method: str, route: str, status: int, seconds: float) -> None:
         self.http_requests.labels(method, route, f"{status // 100}xx").inc()

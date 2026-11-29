@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import pytest
 
+from agent_observability.aio_compat import install_event_loop_policy
 from agent_observability.config import Settings
 from agent_observability.context import build_context
 from agent_observability.providers import MockProvider
+
+install_event_loop_policy()  # D-060: async psycopg cannot use the Windows ProactorEventLoop
 
 
 @pytest.fixture()

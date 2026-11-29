@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import time
 
 import pytest
@@ -137,10 +138,15 @@ async def test_ir013_ground_truth_written_on_cancellation(ctx, mock):
 async def test_ir016_idempotency_key_conflict(ctx, mock):
     from agent_observability.tools.executor import ToolExecutor
     ex = ToolExecutor(ctx.tel, ctx.store)
-    ex._place_hold("t", "h1", 2, 2, "k1")
-    assert ex._place_hold("t", "h1", 2, 2, "k1")["deduplicated"] is True
+
+    async def call(*a):  # ADR-003: inside an event loop the side-effect tools are coroutines
+        r = ex._place_hold(*a)
+        return await r if inspect.isawaitable(r) else r
+
+    await call("t", "h1", 2, 2, "k1")
+    assert (await call("t", "h1", 2, 2, "k1"))["deduplicated"] is True
     with pytest.raises(IdempotencyConflict):
-        ex._place_hold("t", "h1", 5, 2, "k1")
+        await call("t", "h1", 5, 2, "k1")
 
 
 async def test_ir018_retry_with_unchanged_rejected_args_is_a_violation(ctx, mock):

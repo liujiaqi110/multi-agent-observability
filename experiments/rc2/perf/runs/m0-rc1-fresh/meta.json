@@ -1,0 +1,26 @@
+{
+ "image": "mao:rc1-app",
+ "image_id": "sha256:039df92f13b3bceaa6b9cd4ad611b3743bac6c2ea7da0c432adcbf58f0979c4c",
+ "git_head": "14ce53fc9bbff0f4ed6976e4ad203736756f3806",
+ "extra_env": [
+  "MAO_PG_ARCHIVE=0"
+ ],
+ "started": "2026-11-29T18:57:04+0800",
+ "project": "mao-perf",
+ "keep_data": false,
+ "ready_after_s": 10.5,
+ "counts_before": {
+  "traces": 0,
+  "spans": 0,
+  "events": 0,
+  "work_items": 0
+ },
+ "counts": {
+  "traces": 3601,
+  "spans": 84627,
+  "events": 84647,
+  "work_items": 1801
+ },
+ "work_status": "{ \"succeeded\" : 1801 }",
+ "finished": "2026-11-29T19:04:16+0800"
+}

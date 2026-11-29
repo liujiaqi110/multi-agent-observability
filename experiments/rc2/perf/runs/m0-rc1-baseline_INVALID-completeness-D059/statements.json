@@ -1,0 +1,362 @@
+[
+ {
+  "query": "INSERT INTO spans (span_id, trace_id, parent_span_id, name, agent_id, operation, span_kind, call_key, started_at, ended_at, start_ns, end_ns, duration_ms, status, error_type, error_message, model, input_tokens, output_to",
+  "calls": 84627,
+  "total_ms": 7980.7,
+  "mean_ms": 0.094,
+  "rows": 84627,
+  "shared_blks_hit": 1251038,
+  "shared_blks_read": 107
+ },
+ {
+  "query": "SELECT checkpoints.checkpoint_id, checkpoints.trace_id, checkpoints.span_id, checkpoints.stage, checkpoints.iteration, checkpoints.sequence, checkpoints.created_at, checkpoints.state, checkpoints.schema_version FROM chec",
+  "calls": 7204,
+  "total_ms": 7287.8,
+  "mean_ms": 1.012,
+  "rows": 10806,
+  "shared_blks_hit": 4143423,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "INSERT INTO events (event_id, trace_id, span_id, event_type, timestamp, ts_ns, sequence, attributes) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::VARCHAR, $6::BIGINT, $7::INTEGER, $8::JSON)",
+  "calls": 84647,
+  "total_ms": 6803.3,
+  "mean_ms": 0.08,
+  "rows": 84647,
+  "shared_blks_hit": 1479443,
+  "shared_blks_read": 207
+ },
+ {
+  "query": "SELECT count(*) AS count_1 FROM traces WHERE traces.tenant_id = $1::VARCHAR",
+  "calls": 7200,
+  "total_ms": 6565.0,
+  "mean_ms": 0.912,
+  "rows": 7200,
+  "shared_blks_hit": 2021797,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "SELECT $2 FROM ONLY \"public\".\"traces\" x WHERE \"trace_id\"::pg_catalog.text OPERATOR(pg_catalog.=) $1::pg_catalog.text FOR KEY SHARE OF x",
+  "calls": 185483,
+  "total_ms": 2346.2,
+  "mean_ms": 0.013,
+  "rows": 185483,
+  "shared_blks_hit": 734918,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "SELECT traces.trace_id, traces.task_id, traces.session_id, traces.run_id, traces.scenario_id, traces.workflow, traces.status, traces.outcome, traces.started_at, traces.ended_at, traces.start_ns, traces.end_ns, traces.dur",
+  "calls": 7200,
+  "total_ms": 1398.9,
+  "mean_ms": 0.194,
+  "rows": 143634,
+  "shared_blks_hit": 147818,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "INSERT INTO messages (message_id, trace_id, sender_agent_id, receiver_agent_id, send_span_id, correlation_id, message_type, sent_at, payload) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::VARCHAR, $6::V",
+  "calls": 9005,
+  "total_ms": 968.3,
+  "mean_ms": 0.108,
+  "rows": 9005,
+  "shared_blks_hit": 124682,
+  "shared_blks_read": 7
+ },
+ {
+  "query": "SELECT api_tokens.id, api_tokens.principal_id, api_tokens.tenant_id, api_tokens.secret_hash, api_tokens.scopes, api_tokens.expires_ns, api_tokens.revoked_at, api_tokens.last_used_at, api_tokens.rotated_from, api_tokens.c",
+  "calls": 14401,
+  "total_ms": 788.2,
+  "mean_ms": 0.055,
+  "rows": 14401,
+  "shared_blks_hit": 86406,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "UPDATE messages SET receive_span_id=$1::VARCHAR, received_at=$2::VARCHAR WHERE messages.message_id = $3::VARCHAR",
+  "calls": 9005,
+  "total_ms": 755.4,
+  "mean_ms": 0.084,
+  "rows": 9005,
+  "shared_blks_hit": 120508,
+  "shared_blks_read": 4
+ },
+ {
+  "query": "INSERT INTO checkpoints (checkpoint_id, trace_id, span_id, stage, iteration, sequence, created_at, state, schema_version) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::INTEGER, $6::INTEGER, $7::VARCHAR,",
+  "calls": 7204,
+  "total_ms": 718.6,
+  "mean_ms": 0.1,
+  "rows": 7204,
+  "shared_blks_hit": 81849,
+  "shared_blks_read": 2
+ },
+ {
+  "query": "SELECT set_config('mao.tenant_id', $1, true)",
+  "calls": 138892,
+  "total_ms": 655.4,
+  "mean_ms": 0.005,
+  "rows": 138892,
+  "shared_blks_hit": 0,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "INSERT INTO work_item_events (item_id, from_status, to_status, fencing_token, actor, reason, at) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::BIGINT, $5::VARCHAR, $6::VARCHAR, $7::VARCHAR) RETURNING work_item_event",
+  "calls": 5403,
+  "total_ms": 531.7,
+  "mean_ms": 0.098,
+  "rows": 5403,
+  "shared_blks_hit": 61739,
+  "shared_blks_read": 3
+ },
+ {
+  "query": "SELECT role_bindings.tenant_id, role_bindings.role FROM role_bindings WHERE role_bindings.principal_id = $1::VARCHAR",
+  "calls": 14401,
+  "total_ms": 378.5,
+  "mean_ms": 0.026,
+  "rows": 14401,
+  "shared_blks_hit": 28802,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "SELECT work_items.id, work_items.kind, work_items.tenant_key, work_items.payload, work_items.status, work_items.priority, work_items.attempts, work_items.max_attempts, work_items.run_after_ns, work_items.lease_owner, wor",
+  "calls": 5030,
+  "total_ms": 319.7,
+  "mean_ms": 0.064,
+  "rows": 13956,
+  "shared_blks_hit": 44910,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "SELECT work_item_events.id, work_item_events.item_id, work_item_events.from_status, work_item_events.to_status, work_item_events.fencing_token, work_item_events.actor, work_item_events.reason, work_item_events.at FROM wo",
+  "calls": 3599,
+  "total_ms": 159.8,
+  "mean_ms": 0.044,
+  "rows": 10689,
+  "shared_blks_hit": 15820,
+  "shared_blks_read": 2
+ },
+ {
+  "query": "SELECT spans.span_id, spans.trace_id FROM spans WHERE spans.span_id IN ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::VARCHAR, $6::VARCHAR, $7::VARCHAR, $8::VARCHAR, $9::VARCHAR, $10::VARCHAR, $11::VARCHAR, $12",
+  "calls": 1800,
+  "total_ms": 156.7,
+  "mean_ms": 0.087,
+  "rows": 0,
+  "shared_blks_hit": 93616,
+  "shared_blks_read": 2
+ },
+ {
+  "query": "UPDATE traces SET status=$1::VARCHAR, outcome=$2::VARCHAR, ended_at=$3::VARCHAR, end_ns=$4::BIGINT, duration_ms=$5, output=$6::JSON, error=$7::VARCHAR WHERE traces.trace_id = $8::VARCHAR",
+  "calls": 1801,
+  "total_ms": 150.2,
+  "mean_ms": 0.083,
+  "rows": 1801,
+  "shared_blks_hit": 16046,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "INSERT INTO audit_log (at, request_id, actor_id, actor_kind, tenant_id, action, object_type, object_id, result, status_code, detail) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::VARCHAR, $6::VARCHAR, $",
+  "calls": 3601,
+  "total_ms": 143.7,
+  "mean_ms": 0.04,
+  "rows": 3601,
+  "shared_blks_hit": 22274,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "SELECT $2 FROM ONLY \"public\".\"work_items\" x WHERE \"id\"::pg_catalog.text OPERATOR(pg_catalog.=) $1::pg_catalog.text FOR KEY SHARE OF x",
+  "calls": 5403,
+  "total_ms": 142.4,
+  "mean_ms": 0.026,
+  "rows": 5403,
+  "shared_blks_hit": 22635,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "UPDATE work_items SET status=$1::VARCHAR, lease_owner=$2::VARCHAR, lease_expires_ns=$3::BIGINT, result=$4::JSON, error_code=$5::VARCHAR, error=$6::VARCHAR, version=(work_items.version + $7::INTEGER), updated_at=$8::VARCH",
+  "calls": 1801,
+  "total_ms": 141.7,
+  "mean_ms": 0.079,
+  "rows": 1801,
+  "shared_blks_hit": 44219,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "UPDATE work_items SET status=$1::VARCHAR, attempts=$2::INTEGER, lease_owner=$3::VARCHAR, lease_expires_ns=$4::BIGINT, fencing_token=$5::BIGINT, version=$6::INTEGER, updated_at=$7::VARCHAR WHERE work_items.id = $8::VARCHA",
+  "calls": 1801,
+  "total_ms": 121.1,
+  "mean_ms": 0.067,
+  "rows": 1801,
+  "shared_blks_hit": 27617,
+  "shared_blks_read": 1
+ },
+ {
+  "query": "SELECT work_items.id, work_items.kind, work_items.tenant_key, work_items.payload, work_items.status, work_items.priority, work_items.attempts, work_items.max_attempts, work_items.run_after_ns, work_items.lease_owner, wor",
+  "calls": 3600,
+  "total_ms": 108.3,
+  "mean_ms": 0.03,
+  "rows": 3599,
+  "shared_blks_hit": 11517,
+  "shared_blks_read": 5
+ },
+ {
+  "query": "SELECT coalesce(wait_event_type,$1)||$2||coalesce(wait_event,$3)||$4||state FROM pg_stat_activity WHERE datname=$5 AND pid<>pg_backend_pid() AND state<>$6",
+  "calls": 747,
+  "total_ms": 107.1,
+  "mean_ms": 0.143,
+  "rows": 330,
+  "shared_blks_hit": 193,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "SELECT count(*) AS count_1 FROM work_items WHERE work_items.tenant_key = $1::VARCHAR AND work_items.status IN ($2::VARCHAR, $3::VARCHAR, $4::VARCHAR)",
+  "calls": 1801,
+  "total_ms": 100.6,
+  "mean_ms": 0.056,
+  "rows": 1801,
+  "shared_blks_hit": 22298,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "INSERT INTO work_items (id, kind, tenant_key, payload, status, priority, attempts, max_attempts, run_after_ns, fencing_token, deadline_ns, cancel_requested, idempotency_key, request_hash, version, created_ns, created_at,",
+  "calls": 1801,
+  "total_ms": 95.9,
+  "mean_ms": 0.053,
+  "rows": 1801,
+  "shared_blks_hit": 17100,
+  "shared_blks_read": 1
+ },
+ {
+  "query": "INSERT INTO traces (trace_id, task_id, session_id, run_id, scenario_id, workflow, status, started_at, start_ns, config_version, provider, model, seed, experiment_id, replay_of, replay_mode, input, attributes, tenant_id, ",
+  "calls": 1801,
+  "total_ms": 84.9,
+  "mean_ms": 0.047,
+  "rows": 1801,
+  "shared_blks_hit": 15819,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "INSERT INTO traces (trace_id, task_id, session_id, run_id, scenario_id, status, started_at, start_ns, config_version, attributes, tenant_id, project_id) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::VAR",
+  "calls": 1800,
+  "total_ms": 84.4,
+  "mean_ms": 0.047,
+  "rows": 1800,
+  "shared_blks_hit": 16345,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "BEGIN",
+  "calls": 138892,
+  "total_ms": 58.5,
+  "mean_ms": 0.0,
+  "rows": 0,
+  "shared_blks_hit": 0,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "SELECT count(*) FROM pg_locks WHERE NOT granted",
+  "calls": 747,
+  "total_ms": 57.2,
+  "mean_ms": 0.077,
+  "rows": 747,
+  "shared_blks_hit": 0,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "SELECT side_effects.idempotency_key, side_effects.trace_id, side_effects.tool, side_effects.request, side_effects.result, side_effects.created_at FROM side_effects WHERE side_effects.idempotency_key = $1::VARCHAR",
+  "calls": 1801,
+  "total_ms": 52.8,
+  "mean_ms": 0.029,
+  "rows": 0,
+  "shared_blks_hit": 3421,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "SELECT traces.trace_id, traces.tenant_id FROM traces WHERE traces.trace_id IN ($1::VARCHAR)",
+  "calls": 1800,
+  "total_ms": 51.6,
+  "mean_ms": 0.029,
+  "rows": 0,
+  "shared_blks_hit": 3533,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "UPDATE api_tokens SET last_used_at=$1::VARCHAR WHERE api_tokens.id = $2::VARCHAR",
+  "calls": 18,
+  "total_ms": 49.7,
+  "mean_ms": 2.76,
+  "rows": 18,
+  "shared_blks_hit": 173,
+  "shared_blks_read": 1
+ },
+ {
+  "query": "COMMIT",
+  "calls": 93689,
+  "total_ms": 44.4,
+  "mean_ms": 0.0,
+  "rows": 0,
+  "shared_blks_hit": 0,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "INSERT INTO side_effects (idempotency_key, trace_id, tool, request, result, created_at) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::JSON, $5::JSON, $6::VARCHAR)",
+  "calls": 1801,
+  "total_ms": 43.2,
+  "mean_ms": 0.024,
+  "rows": 1801,
+  "shared_blks_hit": 5600,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "SELECT work_items.id, work_items.kind, work_items.tenant_key, work_items.payload, work_items.status, work_items.priority, work_items.attempts, work_items.max_attempts, work_items.run_after_ns, work_items.lease_owner, wor",
+  "calls": 394,
+  "total_ms": 32.1,
+  "mean_ms": 0.082,
+  "rows": 0,
+  "shared_blks_hit": 13233,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "ROLLBACK",
+  "calls": 45203,
+  "total_ms": 20.7,
+  "mean_ms": 0.0,
+  "rows": 0,
+  "shared_blks_hit": 0,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "SELECT coalesce(max(schema_migrations.version), $1::INTEGER) AS coalesce_1 FROM schema_migrations",
+  "calls": 99,
+  "total_ms": 3.8,
+  "mean_ms": 0.038,
+  "rows": 99,
+  "shared_blks_hit": 198,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "RELEASE SAVEPOINT sa_savepoint_1",
+  "calls": 1800,
+  "total_ms": 1.3,
+  "mean_ms": 0.001,
+  "rows": 0,
+  "shared_blks_hit": 0,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "SAVEPOINT sa_savepoint_1",
+  "calls": 1800,
+  "total_ms": 1.1,
+  "mean_ms": 0.001,
+  "rows": 0,
+  "shared_blks_hit": 0,
+  "shared_blks_read": 0
+ },
+ {
+  "query": "SELECT $1",
+  "calls": 99,
+  "total_ms": 0.3,
+  "mean_ms": 0.003,
+  "rows": 99,
+  "shared_blks_hit": 0,
+  "shared_blks_read": 0
+ }
+]

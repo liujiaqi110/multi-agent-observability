@@ -26,8 +26,10 @@ def cmd_serve(args) -> int:
 
         # D-045: aggregate metrics over API processes; a fresh dir per start so stale process files never count
         os.environ["PROMETHEUS_MULTIPROC_DIR"] = tempfile.mkdtemp(prefix="mao-prom-")
+    # D-060: on Windows uvicorn would pick the ProactorEventLoop for a single process, which async psycopg rejects
+    loop = "asyncio:SelectorEventLoop" if sys.platform == "win32" else "auto"
     uvicorn.run("agent_observability.api.app:create_app", factory=True, host=args.host, port=args.port, log_level="info",
-                workers=workers)
+                workers=workers, loop=loop)
     return 0
 
 
@@ -173,14 +175,48 @@ def cmd_replay(args) -> int:
 
 
 
+def _worker_processes(args) -> int:
+    """ADR-003 §2.3: N independent worker processes (own event loop, pools and TraceWriter each). The parent only
+    supervises: it forwards SIGTERM/SIGINT (CTRL_BREAK on Windows) and waits for every child's graceful drain."""
+    import os
+    import signal
+    import subprocess
+
+    argv = [sys.executable, "-m", "agent_observability", "worker", "--processes", "1",
+            "--concurrency", str(args.concurrency), "--lease", str(args.lease), "--heartbeat", str(args.heartbeat),
+            "--poll", str(args.poll), "--grace", str(args.grace)]
+    if args.kinds:
+        argv += ["--kinds", args.kinds]
+    if args.max_seconds:
+        argv += ["--max-seconds", str(args.max_seconds)]
+    flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
+    children = [subprocess.Popen(argv + (["--worker-id", f"{args.worker_id}-{i}"] if args.worker_id else []),
+                                 creationflags=flags) for i in range(args.processes)]
+
+    def forward(*_):
+        for ch in children:
+            if ch.poll() is None:
+                ch.send_signal(signal.CTRL_BREAK_EVENT if os.name == "nt" else signal.SIGTERM)
+
+    for sig in [signal.SIGINT, signal.SIGTERM] + ([signal.SIGBREAK] if hasattr(signal, "SIGBREAK") else []):
+        signal.signal(sig, forward)
+    codes = [ch.wait() for ch in children]
+    return max(codes) if codes else 0
+
+
 def cmd_worker(args) -> int:
     """Separate worker process (ADR-002). SIGINT/SIGTERM -> stop claiming, drain, release leases."""
     import logging
     import signal
 
+    if args.processes > 1:
+        return _worker_processes(args)
+
+    from .observability.loopguard import LoopLagMonitor
     from .queue.handlers import make_handlers
-    from .queue.store import QueueStore
+    from .queue.store import AsyncQueueStore
     from .queue.worker import Worker
+    from .storage.aio import AsyncDB
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     ctx = build_context()
@@ -198,13 +234,22 @@ def cmd_worker(args) -> int:
             return 2
     handlers = make_handlers(ctx)
     kinds = [k for k in (args.kinds.split(",") if args.kinds else handlers) if k in handlers]
-    w = Worker(QueueStore(ctx.store), {k: handlers[k] for k in kinds}, worker_id=args.worker_id,
-               concurrency=args.concurrency, lease_s=args.lease, heartbeat_s=args.heartbeat, poll_s=args.poll,
-               grace_s=args.grace)
+    import os
+
+    tenant_cap = int(os.environ.get("MAO_TENANT_MAX_RUNNING") or 0) or None  # ADR-003 §2.5 tenant quota
+    holder: dict = {}
 
     async def main_loop() -> dict:
         stop = asyncio.Event()
         loop = asyncio.get_running_loop()
+        # ADR-003: asynchronous queue driver + this loop's TraceWriter; nothing synchronous on the loop
+        db = AsyncDB(ctx.settings.db_url)
+        w = Worker(AsyncQueueStore(db, max_running_per_tenant=tenant_cap), {k: handlers[k] for k in kinds},
+                   worker_id=args.worker_id, concurrency=args.concurrency, lease_s=args.lease,
+                   heartbeat_s=args.heartbeat, poll_s=args.poll, grace_s=args.grace, tel=ctx.tel)
+        holder["w"] = w
+        ctx.tel.writer(db=db)  # start the writer before the first claim; shares the async pool
+        lag = LoopLagMonitor().start()
         sigs = [signal.SIGINT, signal.SIGTERM] + ([signal.SIGBREAK] if hasattr(signal, "SIGBREAK") else [])
         for sig in sigs:  # Windows: CTRL_BREAK_EVENT arrives as SIGBREAK (graceful stop of a console process)
             try:
@@ -213,11 +258,17 @@ def cmd_worker(args) -> int:
                 signal.signal(sig, lambda *_: loop.call_soon_threadsafe(stop.set))
         if args.max_seconds:
             loop.call_later(args.max_seconds, stop.set)
-        return await w.run(stop)
+        try:
+            stats = await w.run(stop)
+        finally:
+            await lag.stop()
+            await ctx.tel.close_writer()  # drain: every accepted trace write is committed before exit
+            await db.dispose()
+        return {**stats, "max_loop_lag_ms": round(lag.max_lag * 1000, 1), "loop_lag_over_100ms": lag.over_100ms}
 
     stats = asyncio.run(main_loop())
     ctx.tel.flush()
-    _print({"worker": w.id, "stats": stats})
+    _print({"worker": holder["w"].id, "stats": stats})
     return 0
 
 
@@ -289,6 +340,9 @@ def cmd_admin(args) -> int:
     return 0
 
 def main(argv: list[str] | None = None) -> int:
+    from .aio_compat import install_event_loop_policy
+
+    install_event_loop_policy()  # D-060 (Windows): async psycopg needs the selector event loop
     p = argparse.ArgumentParser(prog="mao", description="Multi-agent observability & evaluation platform")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("admin", help="identity bootstrap / break-glass (v1.4)")
@@ -302,7 +356,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--force", action="store_true")
     s.set_defaults(fn=cmd_admin)
     s = sub.add_parser("worker", help="durable-queue worker process (v1.3)")
-    s.add_argument("--concurrency", type=int, default=2)
+    s.add_argument("--concurrency", type=int, default=2, help="task coroutines per process")
+    s.add_argument("--processes", type=int, default=1, help="independent worker processes (ADR-003)")
     s.add_argument("--kinds", default="")
     s.add_argument("--worker-id", default=None)
     s.add_argument("--lease", type=float, default=30.0)

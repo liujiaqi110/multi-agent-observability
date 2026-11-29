@@ -16,6 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
+from sqlalchemy import select
 from sqlalchemy.exc import TimeoutError as PoolTimeout
 from starlette.concurrency import run_in_threadpool
 
@@ -357,6 +358,31 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
             p.tenant_id = wanted  # platform admin acting inside one tenant (audited)
         return p
 
+    def adb():
+        """ADR-003: this event loop's AsyncDB (shared with its TraceWriter: one async pool per process)."""
+        return ctx.tel.writer().db
+
+    async def resolve_async(request: Request) -> Principal | None:
+        """API tokens on the asynchronous driver; OIDC (JWKS fetch) and the legacy paths stay in the thread pool."""
+        raw = request.headers.get("authorization", "").removeprefix("Bearer ").strip() or \
+            request.headers.get("x-api-key", "").strip()
+        if not raw.startswith(TOKEN_PREFIX):
+            return await run_in_threadpool(resolve, request)
+        p = await identity.aauthenticate_token(adb(), raw)
+        wanted = (request.headers.get("x-mao-tenant") or "").strip() or None
+        if p is not None and wanted and p.is_platform_admin and p.tenant_id == "*":
+            from ..storage import schema as sch
+            from ..storage.dual import run_async
+
+            def tx():
+                return (yield ("first", select(sch.tenants.c.status).where(sch.tenants.c.id == wanted)))
+
+            t_w = await run_async(adb(), tx(), write=False)
+            if t_w is None or t_w["status"] != "active":
+                return None
+            p.tenant_id = wanted  # platform admin acting inside one tenant (audited)
+        return p
+
     @app.middleware("http")
     async def security(request: Request, call_next):
         path = request.url.path
@@ -366,8 +392,8 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
             resp.headers["x-request-id"] = rid
             return resp
         try:
-            # D-046: token lookup is blocking DB I/O -> never on the event loop
-            p = await run_in_threadpool(resolve, request)
+            # D-046 / ADR-003: token lookup on the asynchronous driver -> never blocks the event loop
+            p = await resolve_async(request)
         except PoolTimeout:
             return _busy()
         except OIDCError as exc:
@@ -375,9 +401,9 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
         else:
             why = "missing or invalid credentials"
         if p is None:
-            await run_in_threadpool(auditlog.write, action="authenticate", result="deny", actor_id=None,
-                                    actor_kind=None, tenant_id=None, request_id=rid, object_type="path",
-                                    object_id=path, status_code=401, detail={"reason": why[:200]})
+            await auditlog.awrite(adb(), action="authenticate", result="deny", actor_id=None,
+                                  actor_kind=None, tenant_id=None, request_id=rid, object_type="path",
+                                  object_id=path, status_code=401, detail={"reason": why[:200]})
             metrics.auth_denials.labels("unauthenticated").inc()
             return JSONResponse({"error": {"code": "unauthenticated", "message": "missing or invalid credentials"},
                                  "detail": "missing or invalid API token"}, status_code=401,
@@ -393,11 +419,11 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
                 getattr(request.state, "audit_read", None):
             route = request.scope.get("route")
             res = "allow" if resp.status_code < 400 else ("deny" if resp.status_code in (401, 403, 404) else "error")
-            await run_in_threadpool(auditlog.write, action=f"{request.method} {getattr(route, 'path', path)}"[:64],
-                                    result=res, actor_id=p.id, actor_kind=p.kind,
-                                    tenant_id=None if p.tenant_id == "*" else p.tenant_id, request_id=rid,
-                                    object_type="path", object_id=path, status_code=resp.status_code,
-                                    detail=getattr(request.state, "audit_read", None))
+            await auditlog.awrite(adb(), action=f"{request.method} {getattr(route, 'path', path)}"[:64],
+                                  result=res, actor_id=p.id, actor_kind=p.kind,
+                                  tenant_id=None if p.tenant_id == "*" else p.tenant_id, request_id=rid,
+                                  object_type="path", object_id=path, status_code=resp.status_code,
+                                  detail=getattr(request.state, "audit_read", None))
         resp.headers["x-request-id"] = rid
         return resp
 

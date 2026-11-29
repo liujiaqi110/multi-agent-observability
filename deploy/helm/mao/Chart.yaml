@@ -1,6 +1,6 @@
 apiVersion: v2
 name: mao
-description: MAO multi-agent observability platform (API, workers, migration job). TEMPLATE - not deployed to any cluster in v1.6 (no cluster available); `helm lint` NOT RUN.
+description: MAO multi-agent observability platform (API, workers, migration job). Verified on a local kind cluster in rc.2 (docs/rc2/KUBERNETES_REPORT.md); external PostgreSQL required.
 type: application
-version: 0.1.0
-appVersion: "1.6.0"
+version: 0.2.0
+appVersion: "2.0.0-rc.2"

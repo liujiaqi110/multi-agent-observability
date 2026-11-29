@@ -86,7 +86,7 @@ class Messenger:
             sp.set_output(data)
             sp.event("message.send", message_id=message_id, receiver=receiver, message_type=message_type)
             sender.event("handoff", to=receiver, message_id=message_id, message_type=message_type)
-            self.store.insert_message(
+            self.tel.record_message(  # ADR-003
                 {
                     "message_id": message_id,
                     "trace_id": sender.trace_id,
@@ -116,6 +116,6 @@ class Messenger:
         ) as sp:
             sp.set_output(env.payload)
             sp.event("message.receive", message_id=env.message_id, sender=env.sender)
-            self.store.mark_message_received(env.message_id, sp.span_id, utc_now_iso())
+            self.tel.record_message_received(env.message_id, receiver.trace_id, sp.span_id, utc_now_iso())
             receiver.add_dependencies([sp.span_id])
             return env.payload, sp.span_id

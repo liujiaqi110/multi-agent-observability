@@ -1,19 +1,31 @@
 image:
-  repository: registry.example.internal/mao   # placeholder: push the built image to your registry
-  tag: "1.6.0"
+  repository: registry.example.internal/mao   # placeholder: your TRUSTED registry (Trivy KSV-0125); image = Dockerfile target "app"
+  tag: "2.0.0-rc.2"
   pullPolicy: IfNotPresent
+imagePullSecrets: []
+migrate:
+  backoffLimit: 1
+  activeDeadlineSeconds: 600
+  resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {cpu: "1", memory: 512Mi}}
 api:
   replicas: 2
+  processes: 4            # uvicorn processes per pod
+  dbPoolSize: 8           # per process; budget = replicas x processes x (pool + overflow + 3) <= PostgreSQL limit
+  dbMaxOverflow: 4
+  terminationGracePeriodSeconds: 30
   resources: {requests: {cpu: 250m, memory: 512Mi}, limits: {cpu: "2", memory: 2Gi}}
 worker:
   replicas: 2
   concurrency: 2
+  drainGraceSeconds: 25
+  terminationGracePeriodSeconds: 40   # > drainGraceSeconds: leases are released before SIGKILL
+  dbPoolSize: 4
+  dbMaxOverflow: 2
   resources: {requests: {cpu: 250m, memory: 512Mi}, limits: {cpu: "2", memory: 2Gi}}
-  terminationGracePeriodSeconds: 40   # > worker --grace (25 s): leases are released before SIGKILL
 pdb:
   minAvailable: 1
 # External PostgreSQL (managed / HA is the operator's responsibility). Secrets are referenced, never inlined:
-existingSecret: mao-secrets   # keys: app-db-url, owner-db-url, gt-db-url
+existingSecret: mao-secrets   # keys: app-db-url, gt-db-url (app role), owner-db-url, gt-owner-db-url (migrations)
 env:
   MAO_AUTH_MODE: oidc
   MAO_OIDC_ISSUER: ""

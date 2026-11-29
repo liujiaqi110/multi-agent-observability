@@ -30,9 +30,13 @@ def main() -> int:
         assert old in orig, (name, "anchor not found")
         try:
             p.write_text(orig.replace(old, new, 1), encoding="utf-8", newline="\n")
-            r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", test], cwd=ROOT,
-                               capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
-            last = (r.stdout.strip().splitlines() or ["?"])[-1]
+            try:  # rc.2: a mutated test that hangs must not hang the whole check (counted as caught, reported)
+                r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", test], cwd=ROOT,
+                                   capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
+                                   timeout=240)
+                last = (r.stdout.strip().splitlines() or ["?"])[-1]
+            except subprocess.TimeoutExpired:
+                last = "error: test timed out after 240 s (hang)"
             ok = "failed" in last or "error" in last
             bad += not ok
             print(f"{name}: fix reverted -> {'FAILS (test effective)' if ok else 'STILL PASSES (INEFFECTIVE)'} | {last}")

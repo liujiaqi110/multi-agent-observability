@@ -1,0 +1,116 @@
+{
+ "label": "before",
+ "worker": {
+  "tasks": 4,
+  "wall_s": 1.03,
+  "blocking_statements": 288,
+  "per_task": 72.0,
+  "by_call_site": [
+   [
+    "telemetry/core.py:404 on_end",
+    200
+   ],
+   [
+    "runtime/messaging.py:89 send",
+    20
+   ],
+   [
+    "runtime/messaging.py:119 receive",
+    20
+   ],
+   [
+    "runtime/orchestrator.py:85 checkpoint",
+    16
+   ],
+   [
+    "runtime/orchestrator.py:83 checkpoint",
+    16
+   ],
+   [
+    "runtime/runner.py:73 run_task",
+    4
+   ],
+   [
+    "tools/executor.py:348 _place_hold",
+    4
+   ],
+   [
+    "tools/executor.py:356 _place_hold",
+    4
+   ],
+   [
+    "runtime/runner.py:121 run_task",
+    4
+   ]
+  ],
+  "by_statement": [
+   [
+    "INSERT INTO spans (span_id,",
+    108
+   ],
+   [
+    "INSERT INTO events (event_id,",
+    92
+   ],
+   [
+    "INSERT INTO messages (message_id,",
+    20
+   ],
+   [
+    "UPDATE messages SET receive_span_id=?,",
+    20
+   ],
+   [
+    "SELECT checkpoints.checkpoint_id, checkpoints.trace_id, checkpoints.span_id,",
+    16
+   ],
+   [
+    "INSERT INTO checkpoints (checkpoint_id,",
+    16
+   ],
+   [
+    "INSERT INTO traces (trace_id,",
+    4
+   ],
+   [
+    "SELECT side_effects.idempotency_key, side_effects.trace_id, side_effects.tool,",
+    4
+   ],
+   [
+    "INSERT INTO side_effects (idempotency_key,",
+    4
+   ],
+   [
+    "UPDATE traces SET status=?,",
+    4
+   ]
+  ]
+ },
+ "api": {
+  "GET /api/traces": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "GET /api/whoami": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "POST /api/v2/work": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "POST /v1/traces": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  },
+  "GET /api/ready": {
+   "status": 200,
+   "blocking_statements": 0,
+   "by_call_site": []
+  }
+ }
+}

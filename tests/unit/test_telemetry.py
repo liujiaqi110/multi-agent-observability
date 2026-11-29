@@ -68,6 +68,7 @@ async def test_cancellation_is_traced(ctx):
     task.cancel()
     with pytest.raises(asyncio.CancelledError):
         await task
+    await tel.flush_trace(holder["tid"])  # ADR-003: persistence is asynchronous; read after the completion barrier
     spans = {s["operation"]: s for s in ctx.store.get_spans(holder["tid"])}
     assert spans["slow"]["error_type"] == "Cancelled"
     assert spans["run"]["error_type"] == "Cancelled"
@@ -88,6 +89,8 @@ async def test_concurrent_traces_are_isolated(ctx):
             return root.trace_id, root.span_id
 
     results = await asyncio.gather(*(one(i) for i in range(8)))
+    for tid, _ in results:
+        await tel.flush_trace(tid)  # ADR-003: read after the completion barrier
     assert len({t for t, _ in results}) == 8
     for tid, root_sid in results:
         spans = ctx.store.get_spans(tid)

@@ -45,3 +45,38 @@ def test_security_headers_on_api_responses(env):
     assert r.headers["cache-control"] == "no-store"
     assert env.client.get("/api/health").headers["x-content-type-options"] == "nosniff"
     assert env.client.get("/api/traces").headers["x-content-type-options"] == "nosniff"  # also on 401
+
+
+async def test_d061_body_crossing_the_limit_in_its_last_chunk_does_not_hang():
+    """D-061 (found by the R3-006 mutation run): the replayed body claimed more_body=True whenever the size limit was
+    crossed, so the application waited forever when the crossing chunk was the last one."""
+    import asyncio
+
+    from agent_observability.api.hardening import HardeningMiddleware
+
+    received = []
+
+    async def app(scope, receive, send):
+        while True:
+            msg = await receive()
+            received.append(msg.get("body", b""))
+            if not msg.get("more_body"):
+                break
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"ok"})
+
+    msgs = [{"type": "http.request", "body": b"{" + b"x" * 30, "more_body": True},
+            {"type": "http.request", "body": b"y" * 30 + b"}", "more_body": False}]
+
+    async def receive():
+        return msgs.pop(0)
+
+    sent = []
+
+    async def send(m):
+        sent.append(m)
+
+    scope = {"type": "http", "method": "POST", "path": "/api/x", "headers": [(b"content-type", b"application/json")],
+             "query_string": b""}
+    await asyncio.wait_for(HardeningMiddleware(app, json_limit=40)(scope, receive, send), timeout=2)
+    assert b"".join(received) == b"{" + b"x" * 30 + b"y" * 30 + b"}" and sent[0]["status"] == 200

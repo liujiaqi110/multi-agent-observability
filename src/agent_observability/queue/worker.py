@@ -12,6 +12,7 @@ Any other exception is treated as retryable (code unhandled_exception) — at-le
 from __future__ import annotations
 
 import asyncio
+import inspect
 import logging
 import os
 import socket
@@ -61,8 +62,9 @@ Handler = Callable[[Claimed, Control], Awaitable[Any]]
 class Worker:
     def __init__(self, qs: QueueStore, handlers: dict[str, Handler], *, worker_id: str | None = None,
                  concurrency: int = 2, lease_s: float = 30.0, heartbeat_s: float = 5.0, poll_s: float = 0.5,
-                 grace_s: float = 20.0, reap_every_s: float = 5.0):
-        self.qs = qs
+                 grace_s: float = 20.0, reap_every_s: float = 5.0, tel: Any = None):
+        self.qs = qs  # QueueStore (sync, via threads) or AsyncQueueStore (ADR-003: awaited directly)
+        self.tel = tel  # backpressure source: no claims while the TraceWriter is above its high-water mark
         self.handlers = handlers
         self.id = worker_id or f"{socket.gethostname()}:{os.getpid()}:{int(time.time() * 1000) % 100000}"
         self.concurrency = concurrency
@@ -73,22 +75,39 @@ class Worker:
         self.stats = {"claimed": 0, "succeeded": 0, "failed": 0, "retried": 0, "dead_letter": 0, "cancelled": 0,
                       "stale": 0, "released": 0}
         self.draining = False
+        self.stats["writer_pressure_waits"] = 0
+
+    async def _q(self, name: str, *args: Any) -> Any:
+        fn = getattr(self.qs, name)
+        if inspect.iscoroutinefunction(fn):
+            return await fn(*args)
+        return await asyncio.to_thread(fn, *args)  # synchronous driver: never on the event loop
+
+    def _writer_saturated(self) -> bool:
+        if self.tel is None:
+            return False
+        w = self.tel.writer(create=False)
+        return w is not None and w.pending >= w.high_water
 
     async def run(self, stop: asyncio.Event) -> dict[str, int]:
         last_reap = 0.0
         while not stop.is_set():
             if time.monotonic() - last_reap > self.reap_every_s:
                 try:
-                    await asyncio.to_thread(self.qs.reap, f"reaper@{self.id}")
+                    await self._q("reap", f"reaper@{self.id}")
                 except Exception:  # DB outage: keep the loop alive; the next tick retries
                     log.exception("reap failed")
                 last_reap = time.monotonic()
             if len(self.inflight) >= self.concurrency:  # backpressure: do not claim beyond capacity
                 await self._wait(stop, self.poll_s)
                 continue
+            if self._writer_saturated():  # ADR-003 backpressure: trace persistence is behind -> no new work
+                self.stats["writer_pressure_waits"] += 1
+                await self._wait(stop, self.poll_s)
+                continue
             try:
                 # DB calls run in threads so a slow database round trip never blocks heartbeats or other items
-                item = await asyncio.to_thread(self.qs.claim, self.id, list(self.handlers), self.lease_s)
+                item = await self._q("claim", self.id, list(self.handlers), self.lease_s)
             except Exception:
                 log.exception("claim failed (database unavailable?)")
                 await self._wait(stop, min(5.0, self.poll_s * 4))
@@ -142,7 +161,7 @@ class Worker:
                     work.cancel()
                     break
                 try:
-                    hb = await asyncio.to_thread(self.qs.heartbeat, item.id, item.fencing_token, self.lease_s)
+                    hb = await self._q("heartbeat", item.id, item.fencing_token, self.lease_s)
                 except StaleWorker:
                     reason = "lease_lost"
                     work.cancel()
@@ -155,49 +174,53 @@ class Worker:
                     work.cancel()
                     break
             await asyncio.gather(work, return_exceptions=True)
-            await asyncio.to_thread(self._settle, item, work, reason)
+            await self._settle(item, work, reason)
         except asyncio.CancelledError:  # shutdown after grace period
             work.cancel()
             await asyncio.gather(work, return_exceptions=True)
             try:
-                await asyncio.to_thread(self.qs.release, item.id, item.fencing_token, self.id)
+                await self._q("release", item.id, item.fencing_token, self.id)
                 self.stats["released"] += 1
             except Exception:
                 self.stats["stale"] += 1
         finally:
             self.inflight.pop(item.id, None)
 
-    def _settle(self, item: Claimed, work: asyncio.Task, reason: str | None) -> None:
+    async def _settle(self, item: Claimed, work: asyncio.Task, reason: str | None) -> None:
         try:
             if reason == "lease_lost":
                 self.stats["stale"] += 1  # someone else owns it now; write nothing
                 return
             if reason == "cancel":
-                self.qs.ack_cancel(item.id, item.fencing_token, actor=self.id)
+                await self._q("ack_cancel", item.id, item.fencing_token, self.id)
                 self.stats["cancelled"] += 1
                 return
             if reason == "deadline":
-                self.qs.fail(item.id, item.fencing_token, code="deadline_exceeded", message="deadline exceeded",
-                             retryable=False, actor=self.id)
+                await self._fail(item, "deadline_exceeded", "deadline exceeded", False)
                 self.stats["failed"] += 1
                 return
             exc = work.exception() if not work.cancelled() else asyncio.CancelledError()
             if exc is None:
-                self.qs.complete(item.id, item.fencing_token, work.result(), actor=self.id)
+                await self._q("complete", item.id, item.fencing_token, work.result(), self.id)
                 self.stats["succeeded"] += 1
                 return
             if isinstance(exc, SideEffectUnknown):
-                self.qs.fail(item.id, item.fencing_token, code=exc.code, message=str(exc), retryable=False,
-                             actor=self.id, force_dead_letter=True)
+                await self._fail(item, exc.code, str(exc), False, force_dead_letter=True)
                 self.stats["dead_letter"] += 1
             elif isinstance(exc, PermanentError):
-                self.qs.fail(item.id, item.fencing_token, code=exc.code, message=str(exc), retryable=False,
-                             actor=self.id)
+                await self._fail(item, exc.code, str(exc), False)
                 self.stats["failed"] += 1
             else:
                 code = exc.code if isinstance(exc, RetryableError) else f"unhandled_exception:{type(exc).__name__}"
-                to = self.qs.fail(item.id, item.fencing_token, code=code[:64], message=str(exc), retryable=True,
-                                  actor=self.id)
+                to = await self._fail(item, code[:64], str(exc), True)
                 self.stats["retried" if to == "retry_wait" else "dead_letter"] += 1
         except StaleWorker:
             self.stats["stale"] += 1  # e.g. timed out by the reaper meanwhile: our write is rejected by design
+
+    async def _fail(self, item: Claimed, code: str, message: str, retryable: bool, *,
+                    force_dead_letter: bool = False) -> str:
+        fn = self.qs.fail
+        kw = dict(code=code, message=message, retryable=retryable, actor=self.id, force_dead_letter=force_dead_letter)
+        if inspect.iscoroutinefunction(fn):
+            return await fn(item.id, item.fencing_token, **kw)
+        return await asyncio.to_thread(lambda: fn(item.id, item.fencing_token, **kw))

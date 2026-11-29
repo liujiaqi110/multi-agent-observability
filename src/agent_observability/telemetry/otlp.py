@@ -67,38 +67,48 @@ def parse_otlp(body: bytes) -> list[tuple[dict[str, Any], list[dict[str, Any]]]]
     return out
 
 
-def _record_message(store: Store, row: dict[str, Any]) -> None:
+def tx_record_messages(rows: list[dict[str, Any]]):
     """Explicit communication edges from external traces (MAO schema: message.send with ``mao.message_id`` and
-    ``mao.receiver_agent_id``; message.receive with the same ``mao.message_id``). Nothing is inferred from timing."""
-    a = row.get("attributes") or {}
-    mid = a.get("message_id")
-    if not isinstance(mid, str) or not mid:
-        return
-    try:
+    ``mao.receiver_agent_id``; message.receive with the same ``mao.message_id``). Nothing is inferred from timing.
+    One transaction for the batch, a savepoint per message (a duplicate export of a message is skipped).
+    R3-004: a receipt may only complete a message of its OWN trace."""
+    from sqlalchemy import and_, insert, select, update
+
+    from ..storage import schema as sch
+
+    for row in rows:
+        a = row.get("attributes") or {}
+        mid = a.get("message_id")
+        if not isinstance(mid, str) or not mid:
+            continue
         if row["span_kind"] == "message.send" and a.get("receiver_agent_id"):
-            store.insert_message({"message_id": mid, "trace_id": row["trace_id"], "sender_agent_id": row["agent_id"] or "",
-                                  "receiver_agent_id": str(a["receiver_agent_id"]), "send_span_id": row["span_id"],
-                                  "correlation_id": mid, "message_type": a.get("message_type"),
-                                  "sent_at": row["started_at"], "payload": row.get("output")})
+            sp = yield ("savepoint", None)
+            try:
+                yield ("none", insert(sch.messages).values(
+                    message_id=mid, trace_id=row["trace_id"], sender_agent_id=row["agent_id"] or "",
+                    receiver_agent_id=str(a["receiver_agent_id"]), send_span_id=row["span_id"], correlation_id=mid,
+                    message_type=a.get("message_type"), sent_at=row["started_at"], payload=row.get("output")))
+                yield ("sp_commit", sp)
+            except IntegrityError:
+                yield ("sp_rollback", sp)
+                continue
             # out-of-order delivery: the receive span may have been ingested before the send span
-            for s in store.get_spans(row["trace_id"]):
-                if s["span_kind"] == "message.receive" and (s.get("attributes") or {}).get("message_id") == mid:
-                    store.mark_message_received(mid, s["span_id"], s["started_at"], trace_id=row["trace_id"])
+            recv = yield ("all", select(sch.spans.c.span_id, sch.spans.c.started_at, sch.spans.c.attributes).where(
+                and_(sch.spans.c.trace_id == row["trace_id"], sch.spans.c.span_kind == "message.receive")))
+            for r in recv:
+                if (r["attributes"] or {}).get("message_id") == mid:
+                    yield ("none", update(sch.messages).where(and_(sch.messages.c.message_id == mid,
+                                                                   sch.messages.c.trace_id == row["trace_id"]))
+                           .values(receive_span_id=r["span_id"], received_at=r["started_at"]))
                     break
         elif row["span_kind"] == "message.receive":
-            store.mark_message_received(mid, row["span_id"], row["started_at"], trace_id=row["trace_id"])
-    except IntegrityError:
-        pass  # duplicate export of the same message
+            yield ("none", update(sch.messages).where(and_(sch.messages.c.message_id == mid,
+                                                           sch.messages.c.trace_id == row["trace_id"]))
+                   .values(receive_span_id=row["span_id"], received_at=row["started_at"]))
 
 
-def ingest_otlp(store: Store, body: bytes, *, source: str = "otlp", tenant_id: str = "default",
-                project_id: str | None = None) -> dict[str, int]:
-    """Persist OTLP spans for ONE tenant (derived from the authenticated principal, never from the payload).
-    Unknown traces get a placeholder trace row (scenario 'external'). Spans addressed to a trace of another
-    tenant, or reusing a span id that exists elsewhere, are rejected (v1.4: no cross-tenant injection); the
-    response does not say which of the two happened."""
+def _prepare(body: bytes, source: str, tenant_id: str, project_id: str | None):
     rows = parse_otlp(body)
-    inserted = duplicates = rejected = 0
     for row, evs in rows:
         # D-037: external payloads get the same redaction/size policy as native ones before storage
         for k in ("input", "output", "attributes"):
@@ -117,16 +127,50 @@ def ingest_otlp(store: Store, body: bytes, *, source: str = "otlp", tenant_id: s
                 "started_at": ns_to_iso(row["start_ns"]), "config_version": source,
                 "attributes": {"ingested_via": "otlp_http"}, "tenant_id": tenant_id, "project_id": project_id}
 
-    # D-035: under PostgreSQL RLS another tenant's trace/span is INVISIBLE; the resulting primary-key conflict is a
-    # rejection (same answer as the explicit check), never an error response that would act as an existence oracle.
-    # D-048: the whole batch in one transaction.
-    outcomes = store.ingest_external_batch(rows, tenant_id=tenant_id, new_trace=new_trace)
+    return rows, new_trace
+
+
+def _has_messages(rows) -> bool:
+    return any(isinstance((r.get("attributes") or {}).get("message_id"), str) for r in rows)
+
+
+def _summary(rows, outcomes) -> tuple[dict[str, int], list[dict[str, Any]]]:
+    n = {"received": len(rows), "inserted": 0, "duplicates": 0, "rejected": 0}
+    inserted = []
     for (row, _), res in zip(rows, outcomes, strict=True):
+        key = {"inserted": "inserted", "duplicate": "duplicates"}.get(res, "rejected")
+        n[key] += 1
         if res == "inserted":
-            inserted += 1
-            _record_message(store, row)
-        elif res == "duplicate":
-            duplicates += 1
-        else:
-            rejected += 1
-    return {"received": len(rows), "inserted": inserted, "duplicates": duplicates, "rejected": rejected}
+            inserted.append(row)
+    return n, inserted
+
+
+def ingest_otlp(store: Store, body: bytes, *, source: str = "otlp", tenant_id: str = "default",
+                project_id: str | None = None) -> dict[str, int]:
+    """Persist OTLP spans for ONE tenant (derived from the authenticated principal, never from the payload).
+    Unknown traces get a placeholder trace row (scenario 'external'). Spans addressed to a trace of another
+    tenant, or reusing a span id that exists elsewhere, are rejected (v1.4: no cross-tenant injection); the
+    response does not say which of the two happened. D-035: an RLS-invisible conflict is a rejection, never an
+    error that would act as an existence oracle. D-048: the whole batch in one transaction."""
+    from ..storage.dual import run_sync
+
+    rows, new_trace = _prepare(body, source, tenant_id, project_id)
+    outcomes = store.ingest_external_batch(rows, tenant_id=tenant_id, new_trace=new_trace)
+    n, inserted = _summary(rows, outcomes)
+    if _has_messages(inserted):
+        run_sync(store.engine, tx_record_messages(inserted))
+    return n
+
+
+async def ingest_otlp_async(db, body: bytes, *, source: str = "otlp", tenant_id: str = "default",
+                            project_id: str | None = None) -> dict[str, int]:
+    """ADR-003: the same ingest on the asynchronous driver (API event loop; nothing blocks it)."""
+    from ..storage.dual import run_async
+    from .ingest_tx import tx_ingest_batch
+
+    rows, new_trace = _prepare(body, source, tenant_id, project_id)
+    outcomes, _dups = await run_async(db, tx_ingest_batch(rows, tenant_id, new_trace, db.dialect == "postgresql"))
+    n, inserted = _summary(rows, outcomes)
+    if _has_messages(inserted):
+        await run_async(db, tx_record_messages(inserted))
+    return n

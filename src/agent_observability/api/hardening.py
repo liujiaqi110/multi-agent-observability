@@ -71,12 +71,14 @@ class HardeningMiddleware:
                 return
             chunks.append(msg.get("body", b""))
             total += len(chunks[-1])
-            if total > self.json_limit or not msg.get("more_body", False):
+            more = msg.get("more_body", False)
+            if total > self.json_limit or not more:
                 break
         body = b"".join(chunks)
         if b"\x00" in body or _NUL_ESCAPE.search(body):
             return await self._reject(send, "NUL characters are not allowed in JSON bodies")
-        more = total > self.json_limit  # oversized chunked body: hand the rest through, the body limit refuses it
+        # D-061: "more body follows" is the flag of the LAST chunk read. It used to be "total > limit", which made the
+        # application wait forever for a body that had already ended when the last chunk crossed the limit.
         replayed = False
 
         async def replay():

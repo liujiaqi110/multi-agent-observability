@@ -75,14 +75,22 @@ async def test_ir017_runner_traces_carry_no_label_material(ctx, mock):
 
 
 async def test_r2_014_notification_idempotency_checks_the_message(ctx, mock):
+    import inspect
+
     import pytest
 
     from agent_observability.tools.executor import IdempotencyConflict, ToolExecutor
+
     ex = ToolExecutor(ctx.tel, ctx.store)
-    ex._send_notification("t", "Finance", "approved: ok", "k")
-    assert ex._send_notification("t", "Finance", "approved: ok", "k")["deduplicated"] is True
+
+    async def call(*a):  # ADR-003: inside an event loop the side-effect tools are coroutines
+        r = ex._send_notification(*a)
+        return await r if inspect.isawaitable(r) else r
+
+    await call("t", "Finance", "approved: ok", "k")
+    assert (await call("t", "Finance", "approved: ok", "k"))["deduplicated"] is True
     with pytest.raises(IdempotencyConflict):
-        ex._send_notification("t", "Finance", "rejected: no", "k")
+        await call("t", "Finance", "rejected: no", "k")
 
 
 def test_r2_009_gate_rejects_runs_without_recorded_gate_hash():

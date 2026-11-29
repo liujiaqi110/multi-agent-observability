@@ -177,25 +177,24 @@ class IdentityStore:
         self.revoke(token_id)
         return new
 
-    def authenticate_token(self, raw: str) -> Principal | None:
-        parsed = parse_token(raw)
-        if not parsed:
-            return None
-        tid, secret = parsed
-        # D-044: one transaction (token + principal + tenant + bindings) instead of five; no cache, so a revocation
-        # takes effect on the very next request
+    @staticmethod
+    def _tx_lookup(tid: str):
+        """D-044: one joined query (token + principal + tenant) + the principal's bindings; no cache, so a revocation
+        takes effect on the very next request."""
         t_ = s.api_tokens
         q = (select(t_, s.principals.c.disabled, s.principals.c.kind, s.tenants.c.status.label("tenant_status"))
              .join(s.principals, s.principals.c.id == t_.c.principal_id)
              .outerjoin(s.tenants, s.tenants.c.id == t_.c.tenant_id).where(t_.c.id == tid))
-        with self.engine.connect() as c:
-            r = c.execute(q).first()
-            if r is None:
-                return None
-            row = dict(r._mapping)
-            binds = c.execute(select(s.role_bindings.c.tenant_id, s.role_bindings.c.role).where(
-                s.role_bindings.c.principal_id == row["principal_id"])).all()
-        if not hmac.compare_digest(row["secret_hash"], _hash(secret)):
+        row = yield ("first", q)
+        if row is None:
+            return None, []
+        binds = yield ("rows", select(s.role_bindings.c.tenant_id, s.role_bindings.c.role).where(
+            s.role_bindings.c.principal_id == row["principal_id"]))
+        return row, binds
+
+    @staticmethod
+    def _decide(row: dict[str, Any] | None, binds, secret: str, tid: str) -> Principal | None:
+        if row is None or not hmac.compare_digest(row["secret_hash"], _hash(secret)):
             return None
         if row["revoked_at"] or (row["expires_ns"] and row["expires_ns"] <= time.time_ns()):
             return None
@@ -203,22 +202,54 @@ class IdentityStore:
             return None
         if row["tenant_id"] != "*" and row["tenant_status"] != "active":
             return None
-        pr = {"id": row["principal_id"], "kind": row["kind"]}
         # R3-001/002: a token carries ONLY the roles bound in its own tenant. Global ("*") bindings apply only to tokens
         # issued for tenant "*" (which only a platform admin can issue); otherwise a tenant admin could mint or rotate a
         # tenant-scoped token of a platform admin and obtain platform rights.
-        roles = {b.role for b in binds if b.tenant_id == row["tenant_id"]}
+        roles = {b[1] for b in binds if b[0] == row["tenant_id"]}
         if not roles:
             return None
-        self._touch(row)
-        return Principal(pr["id"], pr["kind"], row["tenant_id"], roles,
+        return Principal(row["principal_id"], row["kind"], row["tenant_id"], roles,
                          set(row["scopes"]) if row["scopes"] is not None else None, tid)
 
-    def _touch(self, row: dict[str, Any]) -> None:
-        """last_used_at, throttled to one write per minute per token."""
+    @staticmethod
+    def _touch_stmt(row: dict[str, Any]):
+        """last_used_at, throttled to one write per minute per token (None = nothing to write)."""
         last = row.get("last_used_at")
         now = utc_now_iso()
         if last and last[:16] == now[:16]:
-            return
-        with self.engine.begin() as c:
-            c.execute(update(s.api_tokens).where(s.api_tokens.c.id == row["id"]).values(last_used_at=now))
+            return None
+        return update(s.api_tokens).where(s.api_tokens.c.id == row["id"]).values(last_used_at=now)
+
+    def authenticate_token(self, raw: str) -> Principal | None:
+        from ..storage.dual import run_sync
+
+        parsed = parse_token(raw)
+        if not parsed:
+            return None
+        tid, secret = parsed
+        row, binds = run_sync(self.engine, self._tx_lookup(tid), write=False)
+        p = self._decide(row, binds, secret, tid)
+        if p is not None:
+            self._touch(row)
+        return p
+
+    async def aauthenticate_token(self, db, raw: str) -> Principal | None:
+        """ADR-003: the same authentication on the asynchronous driver."""
+        from ..storage.dual import run_async
+
+        parsed = parse_token(raw)
+        if not parsed:
+            return None
+        tid, secret = parsed
+        row, binds = await run_async(db, self._tx_lookup(tid), write=False)
+        p = self._decide(row, binds, secret, tid)
+        if p is not None and (st := self._touch_stmt(row)) is not None:
+            async with db.begin() as c:
+                await c.execute(st)
+        return p
+
+    def _touch(self, row: dict[str, Any]) -> None:
+        st = self._touch_stmt(row)
+        if st is not None:
+            with self.engine.begin() as c:
+                c.execute(st)

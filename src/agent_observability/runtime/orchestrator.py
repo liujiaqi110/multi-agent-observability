@@ -80,9 +80,9 @@ class TravelWorkflow:
     def checkpoint(self, sup: SpanHandle, stage: str, iteration: int, state: dict[str, Any]) -> str:
         cid = new_id()
         seq = sup.event("checkpoint", stage=stage, iteration=iteration, checkpoint_id=cid)
-        self.store.insert_checkpoint(
+        self.tel.record_checkpoint(  # ADR-003; sequence in memory (the SELECT per checkpoint grew with the table)
             {"checkpoint_id": cid, "trace_id": sup.trace_id, "span_id": sup.span_id, "stage": stage,
-             "iteration": iteration, "sequence": len(self.store.get_checkpoints(sup.trace_id)) + 1,
+             "iteration": iteration, "sequence": self.tel.next_checkpoint_sequence(sup.trace_id),
              "created_at": utc_now_iso(), "state": safe_payload(state),
              "schema_version": CHECKPOINT_SCHEMA_VERSION}
         )

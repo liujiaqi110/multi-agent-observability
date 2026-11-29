@@ -1,0 +1,16 @@
+{
+ "image": "mao:rc1-app",
+ "image_id": "sha256:039df92f13b3bceaa6b9cd4ad611b3743bac6c2ea7da0c432adcbf58f0979c4c",
+ "git_head": "14ce53fc9bbff0f4ed6976e4ad203736756f3806",
+ "extra_env": [],
+ "started": "2026-11-29T18:38:30+0800",
+ "ready_after_s": 11.8,
+ "counts": {
+  "traces": 3601,
+  "spans": 84627,
+  "events": 84647,
+  "work_items": 1801
+ },
+ "work_status": "{ \"succeeded\" : 1801 }",
+ "finished": "2026-11-29T18:55:38+0800"
+}

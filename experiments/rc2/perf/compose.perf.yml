@@ -1,0 +1,13 @@
+# Measurement override (rc.2 performance work): run a prebuilt image and enable query statistics. Never used in
+# production. docker compose -f docker-compose.prod.yml -f experiments/rc2/perf/compose.perf.yml -p mao-perf up -d --no-build
+services:
+  db:
+    # extra server args only: postgres itself is started by deploy/dr/pg-start.sh (archiving per MAO_PG_ARCHIVE)
+    command: ["-c", "shared_preload_libraries=pg_stat_statements", "-c", "pg_stat_statements.track=all",
+              "-c", "track_io_timing=on", "-c", "log_lock_waits=on", "-c", "deadlock_timeout=200ms"]
+  migrate:
+    image: ${MAO_IMAGE:?set MAO_IMAGE}
+  api:
+    image: ${MAO_IMAGE:?set MAO_IMAGE}
+  worker:
+    image: ${MAO_IMAGE:?set MAO_IMAGE}

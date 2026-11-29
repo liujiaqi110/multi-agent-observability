@@ -70,7 +70,7 @@ async def run_task(tel: Telemetry, store: Store, task: TaskInput, opts: RunOptio
         with tel.span("run", agent_id="orchestrator", operation="run", kind="run", new_trace=True,
                       input={"task_id": task.task_id, "scenario_id": task.scenario_id}) as root:
             trace_id = root.trace_id
-            store.create_trace({
+            tel.record_trace_start({  # ADR-003: via the loop's TraceWriter
                 "trace_id": trace_id,
                 "task_id": task.task_id,
                 "session_id": task.session_id or task.task_id,
@@ -118,7 +118,7 @@ async def run_task(tel: Telemetry, store: Store, task: TaskInput, opts: RunOptio
     finally:
         duration = (time.perf_counter_ns() - mono0) / 1e6
         if trace_id is not None:
-            store.finish_trace(
+            tel.record_trace_finish(
                 trace_id,
                 status=status,
                 outcome=result.outcome if result else None,
@@ -128,9 +128,16 @@ async def run_task(tel: Telemetry, store: Store, task: TaskInput, opts: RunOptio
                 error=err,
             )
             tel.forget_trace(trace_id)  # also on cancellation (IR-013)
+            # ADR-003 completion barrier: return only when every write of this trace is committed. A cancelled run
+            # still flushes what it produced (shielded), and the cancellation itself is re-raised by the caller.
+            try:
+                await asyncio.shield(tel.flush_trace(trace_id))
+            except asyncio.CancelledError:
+                pass
+            # ground-truth writes (benchmark / noise paths) are synchronous: never on the event loop
             if opts.noise is not None:
-                opts.noise.flush(trace_id)
+                await asyncio.to_thread(opts.noise.flush, trace_id)
             if opts.interceptor is not None and hasattr(opts.interceptor, "finalize"):
-                opts.interceptor.finalize(trace_id)
+                await asyncio.to_thread(opts.interceptor.finalize, trace_id)
     return RunResult(trace_id, result or FinalResult(outcome="failed", reason="cancelled"), status, duration,
                      opts.recording.unconsumed() if opts.recording else [])

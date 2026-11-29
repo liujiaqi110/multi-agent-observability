@@ -24,7 +24,7 @@ COPY datasets ./datasets
 COPY experiments/gates.yaml ./experiments/gates.yaml
 COPY configs ./configs
 COPY --from=web /web/dist ./frontend/dist
-RUN adduser -D -u 1000 mao && mkdir -p /app/data /app/experiments/runs && chown -R mao /app
+RUN addgroup -g 10001 mao && adduser -D -u 10001 -G mao mao && mkdir -p /app/data /app/experiments/runs && chown -R mao /app
 USER mao
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s --retries=12 CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health').status==200 else 1)"
