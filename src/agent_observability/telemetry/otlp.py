@@ -135,11 +135,13 @@ def _has_messages(rows) -> bool:
 
 
 def _summary(rows, outcomes) -> tuple[dict[str, int], list[dict[str, Any]]]:
-    n = {"received": len(rows), "inserted": 0, "duplicates": 0, "rejected": 0}
+    n = {"received": len(rows), "inserted": 0, "duplicates": 0, "rejected": 0, "over_limit": 0}
     inserted = []
     for (row, _), res in zip(rows, outcomes, strict=True):
         key = {"inserted": "inserted", "duplicate": "duplicates"}.get(res, "rejected")
         n[key] += 1
+        if res == "over_limit":  # counted as rejected AND reported separately (quota, not an ownership conflict)
+            n["over_limit"] += 1
         if res == "inserted":
             inserted.append(row)
     return n, inserted
@@ -163,13 +165,20 @@ def ingest_otlp(store: Store, body: bytes, *, source: str = "otlp", tenant_id: s
 
 
 async def ingest_otlp_async(db, body: bytes, *, source: str = "otlp", tenant_id: str = "default",
-                            project_id: str | None = None) -> dict[str, int]:
+                            project_id: str | None = None, max_spans_per_trace: int | None = None) -> dict[str, int]:
     """ADR-003: the same ingest on the asynchronous driver (API event loop; nothing blocks it)."""
     from ..storage.dual import run_async
     from .ingest_tx import tx_ingest_batch
 
     rows, new_trace = _prepare(body, source, tenant_id, project_id)
-    outcomes, _dups = await run_async(db, tx_ingest_batch(rows, tenant_id, new_trace, db.dialect == "postgresql"))
+    if max_spans_per_trace is None:
+        import os
+
+        from .core import DEFAULT_MAX_SPANS_PER_TRACE
+
+        max_spans_per_trace = int(os.environ.get("MAO_MAX_SPANS_PER_TRACE") or DEFAULT_MAX_SPANS_PER_TRACE)
+    outcomes, _dups = await run_async(db, tx_ingest_batch(rows, tenant_id, new_trace, db.dialect == "postgresql",
+                                                          max_spans_per_trace))
     n, inserted = _summary(rows, outcomes)
     if _has_messages(inserted):
         await run_async(db, tx_record_messages(inserted))

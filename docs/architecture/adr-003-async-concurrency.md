@@ -48,6 +48,17 @@
 | 模型 | 网关按路由的并发信号量（同时调用数上限）+ 已有的预算与熔断 |
 | 任务 | 截止时间（已有）；每 trace 的 span 数上限；单任务控制预算（已有） |
 
+**实现状态（rc.2 P0，2026-11-29）**
+| 机制 | 位置 | 配置 | 测试 |
+|---|---|---|---|
+| 生产端背压：每次工具调用尝试前、每次 LLM 调用前 `await tel.admit()` | `runtime/orchestrator.py` `call_tool`、`runtime/llm.py` `call` | 写入器 `max_pending`（默认 20 000，高水位 80%） | `tests/unit/test_rc2_quotas.py`：慢写入 + 20 并发下缓冲峰值 198/860（去掉 admit 时为 780/860） |
+| 单 trace span 上限（SDK） | `telemetry/core.py` `Telemetry.span` → `SpanLimitExceeded`，运行以 `span_limit_exceeded` 明确失败 | `MAO_MAX_SPANS_PER_TRACE`（默认 5000，0 = 关闭） | 同上 |
+| 单 trace span 上限（OTLP 入库） | `telemetry/ingest_tx.py`：已有行 + 本批按顺序计数，超出部分结果为 `over_limit`（计入 rejected 并单独报告，响应头 `x-mao-over-limit`） | 同上 | 同上 |
+| API 在途请求上限 | `api/inflight.py`（纯 ASGI，最外层；探针与 `/metrics` 豁免；503 + `Retry-After: 1`） | `MAO_API_MAX_INFLIGHT`（默认 512，0 = 关闭） | 同上 |
+| 评测作业化 | `queue/handlers.py` `evaluate` 作业；`run_task` 的 `evaluate_after`（幂等键 `evaluate-after:<trace>`）；`POST /api/traces/{id}/evaluate` 的 `as_job=true` 返回 202；`POST /api/v2/work` 支持 `kind=evaluate`（`eval:run` 权限，trace 归属校验，`expected` 由服务端推导、不信任客户端） | — | 同上（含跨租户拒绝） |
+
+变异检查：`experiments/rc2/async/mutation_check_p0.py` → `mutation_p0.json`。
+
 ### 2.6 不引入 Kafka / Redis 的理由
 * 现有容量瓶颈在**单任务事务数和同步阻塞**，不是消息吞吐；PostgreSQL 的 `SKIP LOCKED` 队列在实测负载下无锁等待（`max_lock_waiters = 0`）。
 * 可靠性要求（成功任务 ⇒ trace 完整）由"完成屏障 + 租约重试"满足，不需要外部持久化日志。

@@ -86,6 +86,7 @@ class LLMClient:
         call_key = f"{agent.agent_id}/llm:{purpose}#{self._counters[key]}"
         prompt = self.prompts[purpose]
         user = build_user(purpose, payload, self.prompts)
+        await self.tel.admit()  # ADR-003 producer-side backpressure (see TravelWorkflow.call_tool)
         with self.tel.span(
             f"llm:{purpose}",
             agent_id=agent.agent_id,

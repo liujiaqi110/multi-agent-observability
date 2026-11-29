@@ -60,6 +60,15 @@ EVENT_TYPES = {
 }
 
 
+DEFAULT_MAX_SPANS_PER_TRACE = 5000
+
+
+class SpanLimitExceeded(RuntimeError):
+    """A trace reached MAO_MAX_SPANS_PER_TRACE; no further span is created (the run fails explicitly)."""
+
+    code = "span_limit_exceeded"
+
+
 def hex_trace(tid: int) -> str:
     return format(tid, "032x")
 
@@ -164,8 +173,16 @@ class Telemetry:
         async_writes: bool = True,
         writer_options: dict[str, Any] | None = None,
         metrics: Any = None,
+        max_spans_per_trace: int | None = None,
     ):
         self.store = store
+        # rc.2 resource quota: spans per trace (runaway loops / fan-out cannot grow one trace without bound).
+        # 0 disables the limit. Default from MAO_MAX_SPANS_PER_TRACE (5000).
+        if max_spans_per_trace is None:
+            import os
+
+            max_spans_per_trace = int(os.environ.get("MAO_MAX_SPANS_PER_TRACE") or DEFAULT_MAX_SPANS_PER_TRACE)
+        self.max_spans_per_trace = max_spans_per_trace
         self.provider = TracerProvider(resource=Resource.create({"service.name": service_name}))
         # ADR-003: inside a running event loop trace data goes to that loop's TraceWriter (async, batched); in
         # synchronous code without a loop the store is written directly (that blocks no event loop)
@@ -307,6 +324,14 @@ class Telemetry:
             attrs[ATTR + "input_json"] = _dumps(input)
         for k, v in (attributes or {}).items():
             attrs[ATTR + k] = v if isinstance(v, (str, bool, int, float)) else _dumps(v)
+        if not new_trace and self.max_spans_per_trace:
+            cur = otel_trace.get_current_span().get_span_context()
+            if cur.is_valid:
+                tid = hex_trace(cur.trace_id)
+                if len(self._trace_spans.get(tid, ())) >= self.max_spans_per_trace:
+                    if self.metrics is not None and hasattr(self.metrics, "span_limit_rejections"):
+                        self.metrics.span_limit_rejections.inc()
+                    raise SpanLimitExceeded(f"trace {tid} reached the span limit ({self.max_spans_per_trace})")
         otel_links = [Link(ctx, {k: str(v) for k, v in la.items()}) for ctx, la in links]
         ctx = otel_context.Context() if new_trace else None
         span = self.tracer.start_span(name, context=ctx, kind=KIND_MAP.get(kind, SpanKind.INTERNAL), attributes=attrs, links=otel_links)

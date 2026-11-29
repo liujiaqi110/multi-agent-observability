@@ -11,6 +11,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -26,7 +27,8 @@ pytestmark = pytest.mark.pg
 URL = os.environ.get("MAO_TEST_PG_URL", "")
 CONTAINER = os.environ.get("MAO_TEST_PG_CONTAINER", "")
 ROOT = Path(__file__).resolve().parents[2]
-LOG = ROOT / "experiments" / "v1.3" / "logs"
+# D-064: re-runs must not overwrite the committed v1.3 drill evidence; set MAO_PG_DRILL_LOG_DIR to record elsewhere
+LOG = Path(os.environ.get("MAO_PG_DRILL_LOG_DIR") or (Path(tempfile.gettempdir()) / "mao-pg-drill-logs"))
 
 
 def _reset():

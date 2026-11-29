@@ -59,6 +59,7 @@ from ..telemetry.validation import validate_trace
 from ..utils import new_id, utc_now_iso
 from .bodylimit import BodyLimitMiddleware
 from .hardening import HardeningMiddleware
+from .inflight import InflightLimitMiddleware
 from .security_routes import install_security_routes
 
 OTLP_MAX_BYTES = 5 * 1024 * 1024
@@ -90,6 +91,8 @@ class RunIn(BaseModel):
 class EvalIn(BaseModel):
     judge: bool = False
     judge_provider: str = "mock"
+    # rc.2: true -> enqueue an ``evaluate`` work item and return 202 (the request does not wait for evaluation)
+    as_job: bool = False
 
 
 class AnnotationIn(BaseModel):
@@ -461,6 +464,9 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
     app.add_middleware(HardeningMiddleware, json_limit=settings.max_request_bytes)  # D-057 (inside the body limit)
     app.add_middleware(BodyLimitMiddleware, default_limit=settings.max_request_bytes,
                        path_limits={"/v1/traces": OTLP_MAX_BYTES})  # R3-006: chunked bodies are bounded too
+    # rc.2 quota: bounded in-flight requests per API process (503 + Retry-After instead of unbounded queueing);
+    # added last = outermost, so a refused request costs no body read, authentication or database work
+    app.add_middleware(InflightLimitMiddleware, limit=settings.api_max_inflight, metrics=metrics)
 
     # ------------------------------------------------------------- authorization helpers
     def need(request: Request, perm: str) -> Principal:
@@ -673,6 +679,14 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
     @app.post("/api/traces/{trace_id}/evaluate")
     async def evaluate(request: Request, trace_id: str, body: EvalIn) -> dict[str, Any]:
         t = await run_in_threadpool(own_trace, request, trace_id, "eval:run")
+        if body.as_job:
+            _provider(ctx, body.judge_provider) if body.judge else None  # unknown provider -> 4xx now, not later
+            p = request.state.principal
+            item = await aqs().enqueue("evaluate", {"trace_id": trace_id, "judge": body.judge,
+                                                    "judge_provider": body.judge_provider,
+                                                    "expected": _expected_for(t)},
+                                       tenant_key=t.get("tenant_id") or "default", actor=p.id)
+            return JSONResponse({"work_id": item["id"], "status": item["status"]}, status_code=202)
         judges = [PlanQualityJudge(_provider(ctx, body.judge_provider))] if body.judge else []
         res = await evaluate_trace(ctx.store, trace_id, _expected_for(t), judges=judges)
         return {**res, "summary": summarize(res["results"])}
@@ -872,10 +886,19 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
 
     @app.post("/api/v2/work")
     async def enqueue_work(request: Request, body: WorkIn):
-        if body.kind not in ("run_task", "benchmark"):
+        if body.kind not in ("run_task", "benchmark", "evaluate"):
             return JSONResponse({"error": {"code": "unknown_kind", "message": body.kind[:64]}}, status_code=422)
-        p = need(request, "trace:run" if body.kind == "run_task" else "benchmark:run")
+        p = need(request, {"run_task": "trace:run", "benchmark": "benchmark:run", "evaluate": "eval:run"}[body.kind])
         payload = dict(body.payload)
+        t: dict[str, Any] = {}
+        if body.kind == "evaluate":  # the trace must belong to the caller's tenant (same rule as the sync route)
+            if not isinstance(payload.get("trace_id"), str):
+                return JSONResponse({"error": {"code": "invalid_payload", "message": "trace_id required"}},
+                                    status_code=422)
+            t = await run_in_threadpool(own_trace, request, payload["trace_id"], "eval:run")
+            payload = {"trace_id": payload["trace_id"], "judge": bool(payload.get("judge", False)),
+                       "judge_provider": str(payload.get("judge_provider", "mock"))[:32],
+                       "expected": _expected_for(t)}  # client-supplied "expected" is never trusted
         if body.kind == "benchmark":
             # R3-003: same rules as POST /api/benchmarks (benchmarks inject faults; schema-validated payload)
             if not settings.allow_fault_injection:
@@ -893,7 +916,8 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
                 return JSONResponse({"error": {"code": "unknown_project", "message": "project not in tenant"}},
                                     status_code=422)
         try:
-            item = await aqs().enqueue(body.kind, payload, tenant_key=write_tenant(p), priority=body.priority,
+            tenant_key = (t.get("tenant_id") or "default") if body.kind == "evaluate" else write_tenant(p)
+            item = await aqs().enqueue(body.kind, payload, tenant_key=tenant_key, priority=body.priority,
                                        max_attempts=body.max_attempts, idempotency_key=body.idempotency_key,
                                        deadline_s=body.deadline_s, actor=p.id)
         except IdempotencyMismatch as exc:
@@ -1002,14 +1026,16 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
                 raise HTTPException(422, "unknown project for this tenant")
         try:
             # D-046: protobuf parsing + span writes are blocking -> thread pool (contextvars are copied)
-            res = await ingest_otlp_async(adb(), body, tenant_id=write_tenant(p), project_id=project)  # ADR-003
+            res = await ingest_otlp_async(adb(), body, tenant_id=write_tenant(p), project_id=project,  # ADR-003
+                                        max_spans_per_trace=settings.max_spans_per_trace)
             for k in ("inserted", "duplicates", "rejected"):
                 metrics.otlp_spans.labels(k).inc(res[k])
         except Exception as exc:  # malformed payload
             raise HTTPException(400, "invalid OTLP payload") from exc
         return Response(content=b"", media_type="application/x-protobuf",
                         headers={"x-mao-ingested": str(res["inserted"]), "x-mao-duplicates": str(res["duplicates"]),
-                                 "x-mao-rejected": str(res["rejected"])})
+                                 "x-mao-rejected": str(res["rejected"]),
+                                 "x-mao-over-limit": str(res["over_limit"])})
 
     # -------------------------------------------------------------- frontend
     dist = PROJECT_ROOT / "frontend" / "dist"

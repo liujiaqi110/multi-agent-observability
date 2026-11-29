@@ -2,6 +2,8 @@
 
 ``run_task``   one multi-agent task (payload: request, workflow, provider, seed, budget{llm_calls,tokens})
 ``benchmark``  legacy v1/v2 benchmark job (same parameters as POST /api/benchmarks)
+``evaluate``   evaluate one trace (payload: trace_id, judge, judge_provider); rc.2: evaluation decoupled from the run
+               and from the API request. ``run_task`` with ``evaluate_after: true`` enqueues it for its own trace.
 ``diag.*``     diagnostic handlers for recovery drills; registered only with MAO_ENABLE_DIAGNOSTIC_HANDLERS=1
 """
 
@@ -57,7 +59,42 @@ def make_handlers(ctx: AppContext) -> dict[str, Any]:
                                                                  project_id=p.get("project_id")))
         if res.result.reason and "BudgetExceeded" in res.result.reason:
             raise PermanentError(f"budget exhausted inside the run: {res.result.reason}")
-        return {"trace_id": res.trace_id, "status": res.status, "outcome": res.result.outcome, "usage": ctl.used}
+        out = {"trace_id": res.trace_id, "status": res.status, "outcome": res.result.outcome, "usage": ctl.used}
+        if p.get("evaluate_after"):
+            # follow-up job, not inline: the run's lease is not held by evaluation work; the idempotency key keeps a
+            # re-executed run (lease takeover) from enqueueing a second evaluation of the same trace
+            from .store import QueueStore
+
+            ev = await asyncio.to_thread(QueueStore(ctx.store).enqueue, "evaluate",
+                                         {"trace_id": res.trace_id, "judge": bool(p.get("judge", False)),
+                                          "judge_provider": p.get("judge_provider", "mock")},
+                                         tenant_key=item.tenant_key, idempotency_key=f"evaluate-after:{res.trace_id}",
+                                         actor=f"work:{item.id}")
+            out["evaluation_work_id"] = ev["id"]
+        return out
+
+    async def h_evaluate(item: Claimed, ctl: Control) -> dict[str, Any]:
+        from ..evaluation.engine import evaluate_trace, summarize
+        from ..evaluation.judge import PlanQualityJudge
+        from ..security.context import tenant_scope
+
+        p = item.payload
+        tid = p.get("trace_id")
+        if not tid:
+            raise PermanentError("payload.trace_id is required")
+        with tenant_scope(item.tenant_key):  # RLS: the item's tenant only (a foreign trace is invisible -> permanent)
+            t = await asyncio.to_thread(ctx.store.get_trace, tid)
+            if not t or (t.get("tenant_id") or "default") != item.tenant_key:
+                raise PermanentError("trace not found in this tenant")
+            judges = []
+            if p.get("judge"):
+                try:
+                    judges = [PlanQualityJudge(BudgetedProvider(make_provider(ctx.settings,
+                                                                              p.get("judge_provider", "mock")), ctl))]
+                except ProviderError as exc:
+                    raise PermanentError(str(exc)) from exc
+            res = await evaluate_trace(ctx.store, tid, p.get("expected"), judges=judges)
+        return {"trace_id": tid, "evaluation_run_id": res["evaluation_run_id"], "summary": summarize(res["results"])}
 
     async def h_benchmark(item: Claimed, ctl: Control) -> dict[str, Any]:
         from ..benchmark.gate import gates_hash
@@ -89,7 +126,7 @@ def make_handlers(ctx: AppContext) -> dict[str, Any]:
         ctx.store.set_benchmark_tenant(row["id"], item.tenant_key)
         return {"run_id": row["id"]}
 
-    handlers: dict[str, Any] = {"run_task": h_run_task, "benchmark": h_benchmark}
+    handlers: dict[str, Any] = {"run_task": h_run_task, "benchmark": h_benchmark, "evaluate": h_evaluate}
     if os.environ.get("MAO_ENABLE_DIAGNOSTIC_HANDLERS") == "1":
         handlers.update(diagnostic_handlers(ctx))
     return handlers

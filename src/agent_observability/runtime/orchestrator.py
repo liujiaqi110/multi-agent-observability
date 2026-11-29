@@ -16,7 +16,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from ..storage.store import Store
-from ..telemetry.core import SpanHandle, Telemetry
+from ..telemetry.core import SpanHandle, SpanLimitExceeded, Telemetry
 from ..tools.executor import ToolExecutor, ToolResult
 from ..tools.travel import ToolArgumentError, ToolUpstreamError
 from ..utils import new_id, safe_payload, utc_now_iso
@@ -93,6 +93,9 @@ class TravelWorkflow:
                         depends_on: list[str] | None = None) -> ToolResult:
         last: BaseException | None = None
         for attempt in range(1, self.cfg.max_tool_attempts + 1):
+            # ADR-003 producer-side backpressure: suspend this agent step while the TraceWriter buffer is above its
+            # high-water mark (bounded memory; nothing is dropped). No-op outside an event loop / without a writer.
+            await self.tel.admit()
             try:
                 return await self.tools.call(agent, tool, args, depends_on=depends_on or [],
                                              timeout_s=self.cfg.tool_timeout_s, attempt=attempt)
@@ -120,6 +123,8 @@ class TravelWorkflow:
                 result = await self._supervise(sup, task, resume)
             except WorkflowFailure as wf:
                 result = FinalResult(outcome="failed", reason=wf.reason, iterations=wf.iterations)
+            except SpanLimitExceeded as exc:  # rc.2 quota: explicit, attributable failure reason
+                result = FinalResult(outcome="failed", reason=f"span_limit_exceeded: {str(exc)[:200]}")
             except Exception as exc:  # any unhandled agent error still terminates the workflow explicitly
                 result = FinalResult(outcome="failed", reason=f"unhandled_agent_error:{type(exc).__name__}: {str(exc)[:200]}")
             sup.event("termination", outcome=result.outcome, reason=result.reason, iterations=result.iterations)

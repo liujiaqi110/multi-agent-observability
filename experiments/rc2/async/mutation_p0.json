@@ -1,0 +1,56 @@
+{
+  "killed": 6,
+  "total": 6,
+  "results": [
+    {
+      "mutation": "orchestrator admit removed",
+      "tests": "test_orchestrator_admit_bounds_the_writer_buffer",
+      "killed": true,
+      "tail": [
+        "1 failed, 9 deselected in 1.18s"
+      ]
+    },
+    {
+      "mutation": "SDK span limit removed",
+      "tests": "test_span_limit_in_the_sdk or test_span_limit_fails_the_run_explicitly",
+      "killed": true,
+      "tail": [
+        "2 failed, 8 deselected in 0.72s"
+      ]
+    },
+    {
+      "mutation": "OTLP span limit removed",
+      "tests": "test_span_limit_on_otlp_ingest",
+      "killed": true,
+      "tail": [
+        "1 failed, 9 deselected in 0.51s"
+      ]
+    },
+    {
+      "mutation": "API in-flight check removed",
+      "tests": "test_inflight_limit_returns_503_and_recovers",
+      "killed": true,
+      "tail": [
+        "1 failed, 9 deselected in 2.44s"
+      ]
+    },
+    {
+      "mutation": "evaluate job tenant check removed",
+      "tests": "test_evaluate_job_refuses_a_foreign_trace",
+      "killed": true,
+      "tail": [
+        "1 failed, 9 deselected in 0.75s"
+      ]
+    },
+    {
+      "mutation": "model concurrency quota removed",
+      "tests": "test_model_concurrency_quota_caps_calls_per_model",
+      "killed": true,
+      "tail": [
+        "1 failed, 9 deselected in 0.38s"
+      ]
+    }
+  ],
+  "restored_files_verified": true,
+  "note": "files are part of the uncommitted P0 change; restore is verified by sha256 against the pre-mutation bytes"
+}

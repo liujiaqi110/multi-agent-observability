@@ -9,6 +9,13 @@ from .real import OllamaProvider, OpenAICompatibleProvider
 
 
 def make_provider(settings: Settings, name: str | None = None) -> ModelProvider:
+    """rc.2: real providers are wrapped by the per-(provider, model) concurrency quota (providers/limits.py)."""
+    from .limits import limit_model_concurrency
+
+    return limit_model_concurrency(_make_provider(settings, name), settings.model_max_concurrency)
+
+
+def _make_provider(settings: Settings, name: str | None = None) -> ModelProvider:
     name = (name or settings.model_provider or "mock").lower()
     if name == "mock":
         return MockProvider()

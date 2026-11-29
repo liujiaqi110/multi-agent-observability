@@ -1,6 +1,6 @@
 # STATUS (live breakpoint)
 
-Last update: 2026-11-29 (+08:00). **交接断点：见 `docs/roadmap/HANDOVER.md`。** rc.2 进行中（最新提交见 HANDOVER），rc.1 = bce6473 未移动。
+Last update: 2026-11-29 (+08:00). **交接断点：见 `docs/roadmap/HANDOVER.md`。** rc.2 进行中（最新提交见 HANDOVER），rc.1 = bce6473 未移动。P0（编排器背压 + span/在途/模型配额 + 评测作业化）已完成；下一步 P1 的 11 项异步并发专项验证。
 
 | Version | Branch / tag | Gate | Report |
 |---|---|---|---|
@@ -11,7 +11,7 @@ Last update: 2026-11-29 (+08:00). **交接断点：见 `docs/roadmap/HANDOVER.md
 | v1.5 | `feature/v1.5-integration-gateway` | real-framework E2E PASS | docs/v1.5/ |
 | v1.6 | `feature/v1.6-sre-deployment` | G-OPS **FAIL** | docs/v1.6/release_report.md |
 | v2.0 | `feature/v2.0-production-release`, local tag `v2.0-rc.1` | G-ENG PASS (local) · G-SEC INCONCLUSIVE · G-OPS FAIL · G-ALG FAIL · G-PILOT NOT RUN | docs/v2.0/GATE_MATRIX.md |
-| v2.0-rc.2 | same branch, in progress（安全专项完成；ADR-003 异步核心完成；性能对照/专项验证/PITR/K8s/告警/CI 复刻未完成） | gates re-evaluated at the end of rc.2（未更新） | docs/roadmap/HANDOVER.md |
+| v2.0-rc.2 | same branch, in progress（安全专项完成；ADR-003 异步核心完成；P0 背压与配额完成；性能对照/专项验证/PITR/K8s/告警/CI 复刻未完成） | gates re-evaluated at the end of rc.2（未更新） | docs/roadmap/HANDOVER.md |
 
 No branch or tag has been pushed. Worktree for v1.3–v2.0: `E:\AI\mao-v13`; v1.2 work: `E:\AI\multi-agent-observability`.
 

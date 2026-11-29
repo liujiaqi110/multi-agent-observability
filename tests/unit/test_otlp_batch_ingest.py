@@ -47,7 +47,7 @@ def test_mixed_batch_outcomes_and_single_transaction(tmp_path, monkeypatch, path
         (tc, "31" * 8),   # new trace -> inserted
         (tc, "31" * 8),   # same span twice in one batch -> duplicate
     ]), tenant_id="acme")
-    assert res == {"received": 6, "inserted": 2, "duplicates": 2, "rejected": 2}
+    assert res == {"received": 6, "inserted": 2, "duplicates": 2, "rejected": 2, "over_limit": 0}
     assert len(begins) == 1, begins  # one transaction for the whole batch (no message spans here)
     assert {s["span_id"] for s in st.get_spans(tc)} == {"31" * 8}
     assert st.get_trace(tc)["tenant_id"] == "acme"

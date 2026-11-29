@@ -43,8 +43,9 @@ def _maxima(rows) -> Tx:
 
 
 def tx_ingest_batch(items: list[tuple[dict[str, Any], list[dict[str, Any]]]], tenant_id: str, new_trace,
-                    pg: bool) -> Tx:
-    """Returns (outcomes, duplicates)."""
+                    pg: bool, max_spans_per_trace: int = 0) -> Tx:
+    """Returns (outcomes, duplicates). rc.2 quota: with ``max_spans_per_trace`` > 0, new spans beyond that many per
+    trace (existing rows + this batch, in batch order) are refused with outcome ``over_limit``."""
     if not items:
         return [], 0
     tids = sorted({r["trace_id"] for r, _ in items})
@@ -70,6 +71,18 @@ def tx_ingest_batch(items: list[tuple[dict[str, Any], list[dict[str, Any]]]], te
         else:
             seen[sid] = tid
             out.append(None)
+    if max_spans_per_trace:
+        want = sorted({items[i][0]["trace_id"] for i, o in enumerate(out) if o is None})
+        have = {r[0]: int(r[1]) for r in (yield ("rows", select(s.spans.c.trace_id, func.count())
+                                                 .where(s.spans.c.trace_id.in_(want))
+                                                 .group_by(s.spans.c.trace_id)))} if want else {}
+        for i, o in enumerate(out):
+            if o is None:
+                tid = items[i][0]["trace_id"]
+                if have.get(tid, 0) >= max_spans_per_trace:
+                    out[i] = "over_limit"
+                else:
+                    have[tid] = have.get(tid, 0) + 1
     cand = [i for i, o in enumerate(out) if o is None]
     if cand:
         ok = yield from _bulk(items, cand, trace_tenant, new_trace)

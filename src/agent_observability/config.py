@@ -78,6 +78,10 @@ class Settings:
     # v1.5 OTLP ingress limits (per credential, per API process)
     otlp_rate_per_s: float = 50.0
     otlp_burst: float = 200.0
+    # rc.2 resource quotas (0 disables)
+    api_max_inflight: int = 512
+    max_spans_per_trace: int = 5000
+    model_max_concurrency: int = 8
 
     def production_problems(self) -> list[str]:
         """Configuration errors that make a production start unsafe (refused at start-up)."""
@@ -140,6 +144,9 @@ class Settings:
             capture_payloads=env.get("MAO_CAPTURE_PAYLOADS", "redacted"),
             otlp_rate_per_s=float(env.get("MAO_OTLP_RATE_PER_S") or 50),
             otlp_burst=float(env.get("MAO_OTLP_BURST") or 200),
+            api_max_inflight=int(env.get("MAO_API_MAX_INFLIGHT") or 512),
+            max_spans_per_trace=int(env.get("MAO_MAX_SPANS_PER_TRACE") or 5000),
+            model_max_concurrency=int(env.get("MAO_MODEL_MAX_CONCURRENCY") or 8),
             retention_days=_opt_float("MAO_RETENTION_DAYS"),
             retention_mode=env.get("MAO_RETENTION_MODE", "payloads"),
             config_version=env.get("MAO_CONFIG_VERSION", "runtime-v1"),

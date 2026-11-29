@@ -34,6 +34,13 @@ class PlatformMetrics:
         self.http_latency = Histogram("mao_http_request_duration_seconds", "HTTP request latency", ["method", "route"],
                                       buckets=(0.005, 0.01, 0.025, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10), registry=r)
         self.otlp_spans = Counter("mao_otlp_spans_total", "OTLP spans by result", ["result"], registry=r)
+        # rc.2 resource quotas
+        self.api_overload = Counter("mao_api_overload_rejections_total",
+                                    "Requests refused with 503 because the in-flight limit was reached", registry=r)
+        self.api_inflight = Gauge("mao_api_inflight_requests", "API requests in flight (this process)", registry=r,
+                                  **livesum)
+        self.span_limit_rejections = Counter("mao_span_limit_rejections_total",
+                                             "Spans refused by MAO_MAX_SPANS_PER_TRACE", registry=r)
         self.auth_denials = Counter("mao_auth_denials_total", "Authentication/authorization denials", ["kind"],
                                     registry=r)
         self.queue_items = Gauge("mao_queue_items", "Work items by status (all workers)", ["status"], registry=r, **recent)
