@@ -1,0 +1,5 @@
+{"workers_requested": 1, "worker_containers_running": 1, "wall_s": 161.1, "items_per_s": 3.72, "queue_wait_ms": {"p50": 80167.9, "p95": 150552.1, "max": 157816.2}, "attempts_gt1": 0, "status": {"succeeded": 600}}
+{"workers_requested": 2, "worker_containers_running": 2, "wall_s": 83.2, "items_per_s": 7.21, "queue_wait_ms": {"p50": 39323.0, "p95": 75276.7, "max": 80427.4}, "attempts_gt1": 0, "status": {"succeeded": 600}}
+{"workers_requested": 4, "worker_containers_running": 4, "wall_s": 40.8, "items_per_s": 14.72, "queue_wait_ms": {"p50": 18245.5, "p95": 34711.0, "max": 36337.4}, "attempts_gt1": 0, "status": {"succeeded": 600}}
+{"workers_requested": 2, "worker_containers_running": 2, "wall_s": 81.5, "items_per_s": 7.36, "queue_wait_ms": {"p50": 39001.9, "p95": 73883.3, "max": 79015.8}, "attempts_gt1": 0, "status": {"succeeded": 600}}
+{"workers_requested": 1, "worker_containers_running": 1, "wall_s": 159.8, "items_per_s": 3.76, "queue_wait_ms": {"p50": 78550.5, "p95": 148981.4, "max": 156239.7}, "attempts_gt1": 0, "status": {"succeeded": 600}}

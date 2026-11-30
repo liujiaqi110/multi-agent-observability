@@ -1,0 +1,149 @@
+{
+ "image": "mao:rc2-d073",
+ "image_id": "sha256:f1095456ea04ea419dae3d8940b75394d0ebfdf08534ef201e337f6f1d753985",
+ "git_head": "c2e1a9cb258087e4adf3528770540c3500fd4f05",
+ "started": "2026-11-30T12:51:46+0800",
+ "per_worker": "--concurrency 2 (compose)",
+ "runs": [
+  {
+   "workers_requested": 1,
+   "worker_containers_running": 1,
+   "items": 600,
+   "enqueue_s": 2.7,
+   "wall_s": 161.1,
+   "items_per_s": 3.72,
+   "status": {
+    "succeeded": 600
+   },
+   "attempts_gt1": 0,
+   "queue_wait_ms": {
+    "p50": 80167.9,
+    "p95": 150552.1,
+    "max": 157816.2
+   },
+   "run_ms": {
+    "p50": 134.6,
+    "p95": 191.0
+   },
+   "cpu_pct_mean": {
+    "mao-perf-worker-1": 19.4,
+    "mao-perf-api-1": 12.6,
+    "mao-perf-db-1": 17.6
+   },
+   "pg_client_backends_max": 28
+  },
+  {
+   "workers_requested": 2,
+   "worker_containers_running": 2,
+   "items": 600,
+   "enqueue_s": 1.9,
+   "wall_s": 83.2,
+   "items_per_s": 7.21,
+   "status": {
+    "succeeded": 600
+   },
+   "attempts_gt1": 0,
+   "queue_wait_ms": {
+    "p50": 39323.0,
+    "p95": 75276.7,
+    "max": 80427.4
+   },
+   "run_ms": {
+    "p50": 140.4,
+    "p95": 188.1
+   },
+   "cpu_pct_mean": {
+    "mao-perf-worker-2": 20.0,
+    "mao-perf-worker-1": 18.6,
+    "mao-perf-api-1": 20.8,
+    "mao-perf-db-1": 28.5
+   },
+   "pg_client_backends_max": 34
+  },
+  {
+   "workers_requested": 4,
+   "worker_containers_running": 4,
+   "items": 600,
+   "enqueue_s": 3.2,
+   "wall_s": 40.8,
+   "items_per_s": 14.72,
+   "status": {
+    "succeeded": 600
+   },
+   "attempts_gt1": 0,
+   "queue_wait_ms": {
+    "p50": 18245.5,
+    "p95": 34711.0,
+    "max": 36337.4
+   },
+   "run_ms": {
+    "p50": 131.4,
+    "p95": 181.9
+   },
+   "cpu_pct_mean": {
+    "mao-perf-worker-3": 20.7,
+    "mao-perf-worker-1": 20.1,
+    "mao-perf-worker-4": 20.2,
+    "mao-perf-worker-2": 18.1,
+    "mao-perf-api-1": 22.6,
+    "mao-perf-db-1": 53.0
+   },
+   "pg_client_backends_max": 42
+  },
+  {
+   "workers_requested": 2,
+   "worker_containers_running": 2,
+   "items": 600,
+   "enqueue_s": 1.9,
+   "wall_s": 81.5,
+   "items_per_s": 7.36,
+   "status": {
+    "succeeded": 600
+   },
+   "attempts_gt1": 0,
+   "queue_wait_ms": {
+    "p50": 39001.9,
+    "p95": 73883.3,
+    "max": 79015.8
+   },
+   "run_ms": {
+    "p50": 137.6,
+    "p95": 194.2
+   },
+   "cpu_pct_mean": {
+    "mao-perf-api-1": 22.4,
+    "mao-perf-worker-1": 19.8,
+    "mao-perf-worker-2": 19.7,
+    "mao-perf-db-1": 30.7
+   },
+   "pg_client_backends_max": 36
+  },
+  {
+   "workers_requested": 1,
+   "worker_containers_running": 1,
+   "items": 600,
+   "enqueue_s": 2.7,
+   "wall_s": 159.8,
+   "items_per_s": 3.76,
+   "status": {
+    "succeeded": 600
+   },
+   "attempts_gt1": 0,
+   "queue_wait_ms": {
+    "p50": 78550.5,
+    "p95": 148981.4,
+    "max": 156239.7
+   },
+   "run_ms": {
+    "p50": 130.2,
+    "p95": 180.3
+   },
+   "cpu_pct_mean": {
+    "mao-perf-api-1": 9.3,
+    "mao-perf-worker-1": 18.7,
+    "mao-perf-db-1": 17.4
+   },
+   "pg_client_backends_max": 29
+  }
+ ]
+}
