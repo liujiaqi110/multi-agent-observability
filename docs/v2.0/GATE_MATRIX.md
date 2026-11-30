@@ -20,3 +20,23 @@ A single-host, privately deployed AgentOps platform for **evaluation and staging
 load (≈ 10 req/s mixed, ≈ 1.25 task/s on the reference workstation), with multi-tenant isolation verified on
 PostgreSQL RLS, token/OIDC authentication, audit, OTLP ingest from LangGraph and OpenAI Agents SDK, rule evaluation,
 sandbox replay and backup/restore/rollback procedures that were actually drilled.
+
+---
+
+# rc.2 门禁判定（2026-11-30，提交 `d0393cc` 之后；上方 rc.1 结论保留为历史）
+
+判定规则不变：各门禁单独判定，不平均；没有实际证据的项不判 PASS。冻结目标取自 `configs/v1.6/slo.yaml`（未修改）。
+
+| 门禁 | rc.2 判定 | 决定性证据 | 阻止 PASS 的原因 |
+|---|---|---|---|
+| **G-ENG** 工程发布 | **PASS（本地证据）** | 全量测试 Windows 294 通过 / 2 跳过（`experiments/rc2/release/full_suite_d075_rerun.txt`；一次偶发失败记为 D-076）；PostgreSQL 套件 16 通过（`pg_suite_d075.txt`）；变异检查 P0 6/6、R3 7/7（`mutation_*_final*`）；迁移检查：空库→head、幂等、rc.1 升级、校验和不变（`experiments/rc2/ci/migration_check_20261130.json`）；本地 CI 复刻中不需要 Docker 的作业全部通过（`experiments/rc2/ci/local-20261130/`）；生产 compose 栈多次从空数据卷启动并通过冻结负载（M0/M1 共 5 次） | 远端 CI 与 Linux CI 复刻本轮 NOT RUN（计入 G-OPS） |
+| **G-SEC** 安全 | **INCONCLUSIVE** | 真实 PG/RLS 并发跨租户越权成功 0 次（P1 第 8 项）；依赖改动后重扫：pip-audit 47 个运行时包 0 漏洞（`experiments/rc2/security/pip_audit_runtime_d073.json`），Trivy 镜像 `mao:rc2-d073` 0 漏洞、0 密钥（`trivy_rc2_d073.json`）；独立审查子 Agent 审查了 P1 之后的生产代码改动（1 重要 + 3 次要，均已修复：D-075/D-075b） | **第三方 / 人工安全审查 NOT RUN**；子 Agent 审查与开发 Agent 同模型，不等于独立第三方 |
+| **G-OPS** 运维 | **FAIL** | PASS 的部分：100% 冻结负载全部 SLO PASS（同环境 M0 两次、M1 三次，`docs/rc2/P2_PERF_FOLLOWUP.md` 第 5 节）；P1 11 项异步并发专项全部 PASS；WAL 归档 + PITR 单机演练 PASS（RPO 14.5 s、RTO 19.2 s，`docs/rc2/DR_REPORT.md`）；容器内 1→4 worker 扩容 3.94×；浸泡运行器真实栈自检 PASS | **168 h 浸泡 NOT RUN**（只有约 5 分钟的工具自检）；**Kubernetes 部署 NOT RUN**（kind 节点镜像本地没有，需用户同意下载）；**告警投递 NOT RUN**（Prometheus / Alertmanager 镜像本地没有）；**远端 CI NOT RUN**（未授权）；异地 WAL 归档 NOT RUN |
+| **G-ALG** 算法 | **FAIL**（不变） | `docs/v1.2/RELEASE_REPORT.md`；本轮按 AGENTS.md §8 未改动算法 | 新的预注册独立实验与真实标注 |
+| **G-PILOT** 真实试点 | **NOT RUN**（不变） | `docs/v2.0/PILOT_REPORT.md` | 没有授权的真实业务、用户和流量 |
+
+## rc.2 的结论
+* G-OPS FAIL、G-SEC INCONCLUSIVE → **不能声明 production-ready，不能打正式 `v2.0` 标签。**
+* rc.2 相对 rc.1 的实质进展：异步并发架构与资源配额（P0/P1）、PITR 演练、真实冻结负载下与 rc.1 持平且全部 SLO PASS；本轮修复 D-065–D-075（D-076 为已知偶发项）。
+* 性能收益的更正：同环境下，rc.2 在 100% 冻结负载下的延迟与 rc.1 基本持平。此前“P95 减半”的结论不成立（见 P2_PERF_FOLLOWUP 第 5 节）。
+* 本机环境风险：Docker 数据盘与项目仓库都位于 USB 移动硬盘（E:），2026-11-30 曾三次掉线，导致 Docker 只读（HANDOVER 第 5.0 节）。
