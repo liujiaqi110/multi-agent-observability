@@ -44,6 +44,14 @@
   * D-063：中断的变异运行截空了 gateway 文件（已用 git 恢复，脚本加锁、原子写、恢复校验）
   * D-064：PG 套件每次运行都会覆盖已提交的 v1.3 演练证据 `experiments/v1.3/logs/pg_*.json`（测试类缺陷）。已用 git 恢复原文件；测试改为默认写到系统临时目录，需要记录时设置 `MAO_PG_DRILL_LOG_DIR`
 
+## 5.000 最终断点（2026-11-30 rc.3 收尾）—— 先读这一节
+* 标签：`v2.0-rc.1`=bce6473、`v2.0-rc.2`=5c7ee0a、`v2.0-rc.3`=本轮最终提交（本地）。
+* 交付物：`docs/rc2/RELEASE_REPORT_RC3.md`（发布报告）、`docs/rc2/KUBERNETES_REPORT.md`、`docs/v2.0/GATE_MATRIX.md`（rc.3 一节）、`docs/rc2/DEFECTS_RC2.md`（D-065–D-081）。
+* 用户指令（2026-11-30）：第 7 次 kind 验证为本轮最后一次；之后不再改业务代码、不再重建镜像、不再扩大测试范围；以 RC 交付；完成发布后停止开发。
+* 未解决：D-076（未复现、未归因）。NOT RUN：168 h 浸泡（用户暂缓）、第三方安全审查（暂缓）、远端 CI、真实外部告警渠道、异地 WAL 归档、多节点 HA、真实试点。
+* 资源状态：kind 集群已删除；`mao-pg-test` 运行中；`mao-perf` 等测试栈已清理；本轮下载的镜像 `kindest/node:v1.33.1`、`prom/prometheus:v3.4.1`、`prom/alertmanager:v0.28.1` 保留在本机；无后台进程。
+* 环境风险：Docker 数据目录（junction → `E:\AI\DockerDesktopWSL`）和本仓库都在 E: USB 移动硬盘上，今天掉线过 3 次。
+
 ## 5.00 最新断点（2026-11-30 第二次会话收尾）—— 先读这一节
 * 已完成（提交 e15195d → 本节所在提交）：
   * 容器扩容 1/2/4 = 3.72/7.21/14.72 个/秒（`docs/rc2/P2_PERF_FOLLOWUP.md` 第 6 节）；

@@ -1,6 +1,6 @@
 # STATUS (live breakpoint)
 
-Last update: 2026-11-30 (+08:00)，第二次会话收尾。**交接断点：`docs/roadmap/HANDOVER.md` 第 5.0 节。** rc.1 = bce6473 未移动；**rc.2 标签未创建（待用户决定）**。rc.2 门禁（`docs/v2.0/GATE_MATRIX.md` rc.2 一节）：G-ENG PASS（本地）/ G-SEC INCONCLUSIVE / G-OPS FAIL / G-ALG FAIL / G-PILOT NOT RUN。本轮完成：P1 11 项全部 PASS；D-065–D-075 修复（D-076 为已知偶发项）；同环境 M0/M1 复测（更正了此前的性能收益结论）；容器扩容 3.94×；PITR PASS；迁移检查 PASS；浸泡运行器自检 PASS；独立审查子 Agent；依赖变更后安全重扫。未完成：168 h 浸泡、kind、告警投递（后两者需用户同意下载镜像）、远端 CI、第三方安全审查。
+Last update: 2026-11-30 (+08:00)，rc.3 收尾。**交接断点：`docs/roadmap/HANDOVER.md` 第 5.000 节。** 标签：rc.1 = bce6473、rc.2 = 5c7ee0a（均未移动）、**rc.3 = 本轮最终提交**。门禁（GATE_MATRIX rc.3）：G-ENG PASS（本地）/ G-SEC INCONCLUSIVE / G-OPS FAIL / G-ALG FAIL / G-PILOT NOT RUN；以 Release Candidate 交付（`docs/rc2/RELEASE_REPORT_RC3.md`）。本轮：kind 部署 + Prometheus + Alertmanager 全部验收项 PASS（`docs/rc2/KUBERNETES_REPORT.md`，r7 为最后一次）；修复 D-077–D-081；最终回归 304/2、PG 16、变异 6/6 + 7/7；D-076 未复现、未归因。按用户指令：不再启动 Kubernetes 验证，不再修改业务代码；168 h 浸泡与第三方审查暂缓。
 
 | Version | Branch / tag | Gate | Report |
 |---|---|---|---|
