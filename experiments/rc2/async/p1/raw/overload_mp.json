@@ -1,0 +1,327 @@
+{
+ "meta": {
+  "git_head": "66011db9de8c61d6267bc3f80b5fe0a479ed06d5",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22621-SP0",
+  "cpu_count": 32,
+  "db": "127.0.0.1:55432/mao_test",
+  "started": "2026-11-30T10:39:21+0800"
+ },
+ "api_max_inflight": 32,
+ "cpu_count": 32,
+ "load_generator": "8 processes x 50 coroutines",
+ "raw_dir": "experiments\\rc2\\async\\p1\\raw\\logs\\overload_mp_20261130T103919",
+ "api_server_pid": 52448,
+ "baseline": {
+  "phase": "baseline",
+  "client_procs": 1,
+  "clients_per_proc": 4,
+  "clients": 4,
+  "seconds": 15,
+  "requests": 4376,
+  "rps": 291.7,
+  "codes": {
+   "list:200": 2586,
+   "enqueue:200": 913,
+   "get:200": 877
+  },
+  "loaded_clients_list_200_ms": {
+   "p50": 12.2,
+   "p95": 16.3,
+   "p99": 19.5,
+   "n": 2586
+  },
+  "reference_probe_list_ms": {
+   "p50": 15.1,
+   "p95": 19.4,
+   "max": 112.7,
+   "codes": {
+    "200": 68
+   }
+  },
+  "server_handler_traces_list": {
+   "count": 2654,
+   "p50_le_s": "0.025",
+   "p95_le_s": "0.025",
+   "p99_le_s": "0.025"
+  },
+  "client_loop_lag_ms_per_proc": [
+   {
+    "p50": -9.8,
+    "p95": -5.3,
+    "p99": -2.1,
+    "max": 11.7
+   }
+  ],
+  "client_cpu_utilisation_per_proc": [
+   0.04
+  ],
+  "rejected_503": 0,
+  "rejected_with_retry_after": 0,
+  "other_5xx": 0,
+  "probe_codes": {
+   "/api/health:200": 8,
+   "/api/ready:200": 8,
+   "/metrics:200": 8
+  },
+  "probe_failures": 0,
+  "probe_p95_ms": 360.8,
+  "rss_mb": {
+   "min": 98.2,
+   "max": 100.4
+  }
+ },
+ "overload": {
+  "phase": "overload",
+  "client_procs": 8,
+  "clients_per_proc": 50,
+  "clients": 400,
+  "seconds": 30,
+  "requests": 77171,
+  "rps": 2572.4,
+  "codes": {
+   "list:client_cancel": 3488,
+   "enqueue:client_cancel": 1225,
+   "list:503": 41007,
+   "enqueue:503": 13796,
+   "list:200": 1968,
+   "enqueue:200": 631,
+   "get:503": 13231,
+   "get:client_cancel": 1187,
+   "get:200": 632,
+   "enqueue:err:ReadError": 3,
+   "list:err:ReadError": 3
+  },
+  "loaded_clients_list_200_ms": {
+   "p50": 357.2,
+   "p95": 751.2,
+   "p99": 1012.8,
+   "n": 1968
+  },
+  "reference_probe_list_ms": {
+   "p50": 289.1,
+   "p95": 402.8,
+   "max": 402.8,
+   "codes": {
+    "503": 129,
+    "200": 4
+   }
+  },
+  "server_handler_traces_list": {
+   "count": 2058,
+   "p50_le_s": "0.5",
+   "p95_le_s": "0.5",
+   "p99_le_s": "1.0"
+  },
+  "client_loop_lag_ms_per_proc": [
+   {
+    "p50": -2.8,
+    "p95": 2.3,
+    "p99": 4.9,
+    "max": 33.7
+   },
+   {
+    "p50": -3.6,
+    "p95": 3.0,
+    "p99": 5.9,
+    "max": 30.0
+   },
+   {
+    "p50": -3.8,
+    "p95": 1.4,
+    "p99": 4.0,
+    "max": 31.2
+   },
+   {
+    "p50": -3.0,
+    "p95": 2.7,
+    "p99": 5.1,
+    "max": 31.4
+   },
+   {
+    "p50": -3.3,
+    "p95": 1.6,
+    "p99": 3.9,
+    "max": 31.4
+   },
+   {
+    "p50": -3.4,
+    "p95": 1.6,
+    "p99": 3.8,
+    "max": 32.1
+   },
+   {
+    "p50": -4.3,
+    "p95": 1.0,
+    "p99": 3.9,
+    "max": 39.3
+   },
+   {
+    "p50": -4.5,
+    "p95": 1.2,
+    "p99": 4.2,
+    "max": 31.7
+   }
+  ],
+  "client_cpu_utilisation_per_proc": [
+   0.24,
+   0.21,
+   0.26,
+   0.23,
+   0.2,
+   0.25,
+   0.22,
+   0.26
+  ],
+  "rejected_503": 68034,
+  "rejected_with_retry_after": 68034,
+  "other_5xx": 0,
+  "probe_codes": {
+   "/api/health:200": 12,
+   "/api/ready:200": 12,
+   "/metrics:200": 12
+  },
+  "probe_failures": 0,
+  "probe_p95_ms": 686.7,
+  "rss_mb": {
+   "min": 100.4,
+   "max": 107.4
+  }
+ },
+ "after_overload_metrics": "mao_api_overload_rejections_total 69047.0\nmao_api_overload_rejections_created 1.7960063608997345e+09\nmao_api_inflight_requests 0.0",
+ "recovery": {
+  "phase": "recovery",
+  "client_procs": 1,
+  "clients_per_proc": 4,
+  "clients": 4,
+  "seconds": 15,
+  "requests": 4233,
+  "rps": 282.2,
+  "codes": {
+   "list:200": 2500,
+   "enqueue:200": 900,
+   "get:200": 833
+  },
+  "loaded_clients_list_200_ms": {
+   "p50": 12.7,
+   "p95": 16.6,
+   "p99": 20.3,
+   "n": 2500
+  },
+  "reference_probe_list_ms": {
+   "p50": 15.5,
+   "p95": 22.9,
+   "max": 39.7,
+   "codes": {
+    "200": 68
+   }
+  },
+  "server_handler_traces_list": {
+   "count": 2568,
+   "p50_le_s": "0.025",
+   "p95_le_s": "0.025",
+   "p99_le_s": "0.025"
+  },
+  "client_loop_lag_ms_per_proc": [
+   {
+    "p50": -9.8,
+    "p95": -5.2,
+    "p99": -1.8,
+    "max": 10.9
+   }
+  ],
+  "client_cpu_utilisation_per_proc": [
+   0.04
+  ],
+  "rejected_503": 0,
+  "rejected_with_retry_after": 0,
+  "other_5xx": 0,
+  "probe_codes": {
+   "/api/health:200": 8,
+   "/api/ready:200": 8,
+   "/metrics:200": 8
+  },
+  "probe_failures": 0,
+  "probe_p95_ms": 378.2,
+  "rss_mb": {
+   "min": 107.2,
+   "max": 107.4
+  }
+ },
+ "control_single_client_proc": {
+  "phase": "control_1proc",
+  "client_procs": 1,
+  "clients_per_proc": 400,
+  "clients": 400,
+  "seconds": 30,
+  "requests": 3107,
+  "rps": 103.6,
+  "codes": {
+   "enqueue:client_cancel": 71,
+   "list:client_cancel": 180,
+   "list:503": 521,
+   "enqueue:503": 196,
+   "list:200": 1242,
+   "enqueue:200": 436,
+   "get:client_cancel": 52,
+   "get:200": 342,
+   "get:503": 66,
+   "list:err:ReadError": 1
+  },
+  "loaded_clients_list_200_ms": {
+   "p50": 4042.2,
+   "p95": 12959.5,
+   "p99": 17905.0,
+   "n": 1242
+  },
+  "reference_probe_list_ms": {
+   "p50": 12.4,
+   "p95": 69.0,
+   "max": 230.8,
+   "codes": {
+    "200": 132,
+    "503": 1
+   }
+  },
+  "server_handler_traces_list": {
+   "count": 1384,
+   "p50_le_s": "0.025",
+   "p95_le_s": "0.2",
+   "p99_le_s": "0.2"
+  },
+  "client_loop_lag_ms_per_proc": [
+   {
+    "p50": 21.0,
+    "p95": 134.1,
+    "p99": 457.1,
+    "max": 3940.2
+   }
+  ],
+  "client_cpu_utilisation_per_proc": [
+   0.26
+  ],
+  "rejected_503": 783,
+  "rejected_with_retry_after": 783,
+  "other_5xx": 0,
+  "probe_codes": {
+   "/api/health:200": 16,
+   "/api/ready:200": 16,
+   "/metrics:200": 16
+  },
+  "probe_failures": 0,
+  "probe_p95_ms": 380.5,
+  "rss_mb": {
+   "min": 107.2,
+   "max": 107.7
+  }
+ },
+ "api_alive_after": true,
+ "queue_depth": {
+  "max_depth_per_tenant": 50,
+  "attempts": 80,
+  "accepted": 50,
+  "queue_full": 30,
+  "other_tenant_still_accepted": true
+ },
+ "elapsed_s": 108.1
+}
