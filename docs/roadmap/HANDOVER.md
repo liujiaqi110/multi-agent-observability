@@ -65,6 +65,13 @@
   * 推测：系统息屏或睡眠打断了 Docker VM 的磁盘 I/O（推断，未证实）。
   * 本会话未再次重启 Docker，等待用户决定。
   * 建议：长时间实验前开启防睡眠（本应用提供 keep-awake），并检查 USB 移动硬盘的电源管理设置。
+* **根因已确认（2026-11-30 12:40，第三次只读之后）**：`C:\Users\ZhuanZ\Documents\DockerDesktopWSL` 是 junction，实际指向 `E:\AI\DockerDesktopWSL`，Docker 数据盘 `docker_data.vhdx` 位于 **E: = 三星 T7 USB 移动硬盘**。
+  * E: 今天至少掉线两次：09:23:52 NTFS 140“设备不存在”；12:33:29 NTFS 140“卷已卸载”，卷号 Volume8 → Volume22，说明硬盘断开后被重新识别。09:58 还有 11 次 Event 51 分页错误。
+  * 每次掉线后，Docker VM 磁盘出现 I/O 错误并变为只读。“睡眠导致”的推测不成立：第三次发生时防睡眠已开启，且没有睡眠事件。
+  * 第三次只读发生在开启防睡眠、重启 Docker（含 `wsl --shutdown`）之后约 10 分钟。扩容对照只完成 1 个 worker：600 个任务，157.4 s，3.81 个/秒（`experiments/rc2/perf/scale-container-20261130c.log`），与上午的 156.6 s 一致。
+  * 已停止本项目的压测进程。`mao-perf-*` 容器因 Docker 只读无法停止，仍显示 Up。
+  * 本项目仓库 `E:\AI\mao-v13` 同样在这块硬盘上。
+  * **需用户处理**：检查 USB 线和接口（尽量直连主板接口）、关闭 USB 选择性暂停 / 硬盘节能；对 E: 做磁盘检查（chkdsk）并备份。硬盘连接稳定后再重启 Docker 继续。
 * 恢复时的下一步（按顺序）：
   1. 重跑 `container_scale.py --image mao:rc2-d073 --items 600 --out experiments/rc2/perf/runs/scale-container-<新标签>.json`（1,2,4,2,1）。
   2. P3 `pitr_drill.py`。
