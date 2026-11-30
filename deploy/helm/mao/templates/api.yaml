@@ -40,6 +40,9 @@ spec:
               valueFrom: {secretKeyRef: {name: {{ .Values.existingSecret }}, key: app-db-url}}
             - name: MAO_GROUND_TRUTH_DB_URL
               valueFrom: {secretKeyRef: {name: {{ .Values.existingSecret }}, key: gt-db-url}}
+            # D-080: optional SHA-256 of the scraper token, so /metrics authenticates without the database
+            - name: MAO_METRICS_TOKEN_SHA256
+              valueFrom: {secretKeyRef: {name: {{ .Values.existingSecret }}, key: metrics-token-sha256, optional: true}}
           startupProbe:
             httpGet: {path: /api/ready, port: http}
             periodSeconds: 2

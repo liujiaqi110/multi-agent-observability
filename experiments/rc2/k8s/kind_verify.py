@@ -164,9 +164,18 @@ def prober_result(k: K, ns: str, name: str, timeout: int) -> dict | None:
 
 
 def wait_ready(k: K, selector: str, timeout: int = 300) -> bool:
-    r = subprocess.run(["docker", "exec", k.node, "kubectl", "wait", "-n", NS, "--for=condition=Ready", "pod",
-                        "-l", selector, f"--timeout={timeout}s"], capture_output=True, text=True)
-    return r.returncode == 0
+    """kubectl wait fails at once with "no matching resources" while the pods are not created yet: retry until the
+    deadline instead of reporting a ready component as not ready (run r3: pg_ready false although migrations ran)."""
+    t_end = time.time() + timeout
+    while True:
+        left = max(5, int(t_end - time.time()))
+        r = subprocess.run(["docker", "exec", k.node, "kubectl", "wait", "-n", NS, "--for=condition=Ready", "pod",
+                            "-l", selector, f"--timeout={left}s"], capture_output=True, text=True)
+        if r.returncode == 0:
+            return True
+        if time.time() >= t_end or "no matching resources" not in (r.stderr + r.stdout):
+            return False
+        time.sleep(2)
 
 
 def in_pod_python(k: K, deploy: str, code: str) -> str:
@@ -265,11 +274,11 @@ def main() -> int:
         prober(k, "other", "probe-denied", a.image, 10)
         allowed = prober_result(k, "ingress-nginx", "probe-allowed", 120)
         denied = prober_result(k, "other", "probe-denied", 120)
-        metrics = in_pod_python(k, f"{REL}-api", "import urllib.request as u\nfor p in ('/api/health','/api/ready',"
-                                                 "'/metrics'):\n print(p, u.urlopen('http://127.0.0.1:8000'+p)"
-                                                 ".status)")
-        record("probes", "PASS" if allowed and allowed.get("ok") and not allowed.get("fail") and
-               metrics.count(" 200") == 3 else "FAIL", in_pod=metrics.strip().splitlines(), from_allowed_ns=allowed)
+        # /metrics requires metrics:read by design; D-078: a least-privilege metrics_reader token for scrapers
+        metrics_token = X.issue_metrics_token(k)
+        got, exp = X.probe_status(k, metrics_token)
+        record("probes", "PASS" if allowed and allowed.get("ok") and not allowed.get("fail") and got == exp else "FAIL",
+               in_pod=dict(zip(X.PROBE_CASES, got, strict=False)), expected=dict(zip(X.PROBE_CASES, exp, strict=True)), from_allowed_ns=allowed)
         if denied and denied.get("ok") == 0 and denied.get("fail"):
             record("network_policy", "PASS", allowed_ns=allowed, other_ns=denied)
         elif denied and denied.get("ok"):
@@ -338,7 +347,11 @@ def main() -> int:
                retention_days_after=env.strip())
         if not a.skip_monitoring:
             try:
-                X.monitoring_alerting(k, record, wait_ready, a.image)
+                def allow_scrape():  # D-079: opt-in NetworkPolicy rule for the scraper's namespace
+                    k.helm("upgrade", REL, str(ROOT / "deploy" / "helm" / "mao"), "-n", NS, "--wait", "--timeout",
+                           "10m", *sets, "--set", X.SCRAPE_NS_SET)
+
+                X.monitoring_alerting(k, record, wait_ready, a.image, metrics_token, allow_scrape)
             except Exception as exc:  # noqa: BLE001
                 record("monitoring_alerting", "FAIL", error=f"{type(exc).__name__}: {str(exc)[-400:]}")
         return 0 if all(c["status"] == "PASS" for c in RES["checks"].values()) else 1

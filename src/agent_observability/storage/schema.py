@@ -388,7 +388,7 @@ role_bindings = _Table(
     metadata,
     Column("id", Integer, primary_key=True, autoincrement=True),
     Column("principal_id", String(64), ForeignKey("principals.id", ondelete="CASCADE"), nullable=False),
-    Column("tenant_id", String(64), nullable=False),  # "*" only for platform_admin
+    Column("tenant_id", String(64), nullable=False),  # "*" only for platform roles (platform_admin, metrics_reader)
     Column("role", String(32), nullable=False),
     Column("created_by", String(64)),
     Column("created_at", String(40), nullable=False),

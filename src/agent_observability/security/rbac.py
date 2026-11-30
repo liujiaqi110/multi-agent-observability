@@ -26,7 +26,11 @@ ROLES: dict[str, set[str]] = {
     "service_account": {"ingest:otlp", "trace:run", "trace:read", "queue:read"},
 }
 ROLES["platform_admin"] = set(PERMISSIONS)
-TENANT_ROLES = set(ROLES) - {"platform_admin"}
+# D-078: a platform-level, read-only role for metric scrapers (Prometheus) -- before it, scraping /metrics needed a
+# full platform_admin token stored in the monitoring system. Bound to tenant "*" only, granted only by a platform admin.
+ROLES["metrics_reader"] = {"metrics:read"}
+PLATFORM_ROLES = {"platform_admin", "metrics_reader"}
+TENANT_ROLES = set(ROLES) - PLATFORM_ROLES
 # a role may only grant roles whose permissions are a subset of its own (no escalation)
 assert all(p <= PERMISSIONS for p in ROLES.values())
 
@@ -71,6 +75,8 @@ class Principal:
 def can_grant(granter: Principal, role: str, tenant_id: str) -> bool:
     if role not in ROLES:
         return False
+    if role in PLATFORM_ROLES and tenant_id != "*":
+        return False  # D-078: platform roles exist only globally
     if role == "platform_admin" or tenant_id == "*":
         return granter.is_platform_admin
     if not granter.owns(tenant_id) or not granter.can("member:manage"):

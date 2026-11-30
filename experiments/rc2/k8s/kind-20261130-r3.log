@@ -1,0 +1,31 @@
+[FAIL] install {"seconds": 42.9, "pg_ready": false, "helm_install": true, "api_ready": true, "worker_ready": true, "migrate_jobs": [["mao-migrate-1", 1]]}
+[PASS] security_and_resources {"pods": [{"pod": "mao-api-78b6f9b98f-75nll", "runAsNonRoot": true, "runAsUser": 10001, "readOnlyRootFilesystem": true, "allowPrivilegeEscalation": false, "capsDrop": ["ALL"], "seccomp": "RuntimeDefault", "resources": {"limits": {"cpu": "2", "memory": "2Gi"}, "requests": {"cpu": "100m", "memory": "5
+[PASS] db_connection_budget {"budget_formula": "api 2x2x(8+4+3) + worker 2x(4+2+3)", "budget": 78, "max_connections": 200, "open_client_backends": "15"}
+Traceback (most recent call last):
+  File "E:\AI\mao-v13\experiments\rc2\k8s\kind_verify.py", line 355, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "E:\AI\mao-v13\experiments\rc2\k8s\kind_verify.py", line 268, in main
+    metrics = in_pod_python(k, f"{REL}-api", "import urllib.request as u\nfor p in ('/api/health','/api/ready',"
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI\mao-v13\experiments\rc2\k8s\kind_verify.py", line 173, in in_pod_python
+    return k.kubectl("exec", "-n", NS, f"deploy/{deploy}", "--", "python", "-c", code, timeout=120)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI\mao-v13\experiments\rc2\k8s\kind_verify.py", line 63, in kubectl
+    return sh(["docker", "exec", "-i", self.node, "kubectl", *a], inp=inp, check=check, timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI\mao-v13\experiments\rc2\k8s\kind_verify.py", line 52, in sh
+    raise RuntimeError(f"{' '.join(args[:4])} ... failed ({r.returncode}): {r.stderr.strip()[-600:]}")
+RuntimeError: docker exec -i mao-kindv-control-plane ... failed (1): y", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 401: Unauthorized
+command terminated with exit code 1

@@ -1,0 +1,172 @@
+{
+ "checks": {
+  "install": {
+   "status": "FAIL",
+   "seconds": 42.9,
+   "pg_ready": false,
+   "helm_install": true,
+   "api_ready": true,
+   "worker_ready": true,
+   "migrate_jobs": [
+    [
+     "mao-migrate-1",
+     1
+    ]
+   ]
+  },
+  "security_and_resources": {
+   "status": "PASS",
+   "pods": [
+    {
+     "pod": "mao-api-78b6f9b98f-75nll",
+     "runAsNonRoot": true,
+     "runAsUser": 10001,
+     "readOnlyRootFilesystem": true,
+     "allowPrivilegeEscalation": false,
+     "capsDrop": [
+      "ALL"
+     ],
+     "seccomp": "RuntimeDefault",
+     "resources": {
+      "limits": {
+       "cpu": "2",
+       "memory": "2Gi"
+      },
+      "requests": {
+       "cpu": "100m",
+       "memory": "512Mi"
+      }
+     }
+    },
+    {
+     "pod": "mao-api-78b6f9b98f-zjtcd",
+     "runAsNonRoot": true,
+     "runAsUser": 10001,
+     "readOnlyRootFilesystem": true,
+     "allowPrivilegeEscalation": false,
+     "capsDrop": [
+      "ALL"
+     ],
+     "seccomp": "RuntimeDefault",
+     "resources": {
+      "limits": {
+       "cpu": "2",
+       "memory": "2Gi"
+      },
+      "requests": {
+       "cpu": "100m",
+       "memory": "512Mi"
+      }
+     }
+    },
+    {
+     "pod": "mao-migrate-1-74q22",
+     "runAsNonRoot": true,
+     "runAsUser": 10001,
+     "readOnlyRootFilesystem": true,
+     "allowPrivilegeEscalation": false,
+     "capsDrop": [
+      "ALL"
+     ],
+     "seccomp": "RuntimeDefault",
+     "resources": {
+      "limits": {
+       "cpu": "1",
+       "memory": "512Mi"
+      },
+      "requests": {
+       "cpu": "100m",
+       "memory": "256Mi"
+      }
+     }
+    },
+    {
+     "pod": "mao-migrate-1-lljv4",
+     "runAsNonRoot": true,
+     "runAsUser": 10001,
+     "readOnlyRootFilesystem": true,
+     "allowPrivilegeEscalation": false,
+     "capsDrop": [
+      "ALL"
+     ],
+     "seccomp": "RuntimeDefault",
+     "resources": {
+      "limits": {
+       "cpu": "1",
+       "memory": "512Mi"
+      },
+      "requests": {
+       "cpu": "100m",
+       "memory": "256Mi"
+      }
+     }
+    },
+    {
+     "pod": "mao-worker-7bbb9d6cbc-6w4ck",
+     "runAsNonRoot": true,
+     "runAsUser": 10001,
+     "readOnlyRootFilesystem": true,
+     "allowPrivilegeEscalation": false,
+     "capsDrop": [
+      "ALL"
+     ],
+     "seccomp": "RuntimeDefault",
+     "resources": {
+      "limits": {
+       "cpu": "2",
+       "memory": "2Gi"
+      },
+      "requests": {
+       "cpu": "100m",
+       "memory": "512Mi"
+      }
+     }
+    },
+    {
+     "pod": "mao-worker-7bbb9d6cbc-b5pts",
+     "runAsNonRoot": true,
+     "runAsUser": 10001,
+     "readOnlyRootFilesystem": true,
+     "allowPrivilegeEscalation": false,
+     "capsDrop": [
+      "ALL"
+     ],
+     "seccomp": "RuntimeDefault",
+     "resources": {
+      "limits": {
+       "cpu": "2",
+       "memory": "2Gi"
+      },
+      "requests": {
+       "cpu": "100m",
+       "memory": "512Mi"
+      }
+     }
+    }
+   ],
+   "uid_in_api_container": "10001",
+   "root_fs_write": "read-only 30"
+  },
+  "db_connection_budget": {
+   "status": "PASS",
+   "budget_formula": "api 2x2x(8+4+3) + worker 2x(4+2+3)",
+   "budget": 78,
+   "max_connections": 200,
+   "open_client_backends": "15"
+  }
+ },
+ "image": "mao:v2.0-rc.2",
+ "cluster": "mao-kindv",
+ "kind": "kind v0.29.0 go1.24.2 windows/amd64",
+ "helm": "v3.18.4+gd80839c",
+ "started": "2026-11-30T13:53:49+0800",
+ "note": "single-node kind: functional verification only, NOT production HA",
+ "node_image": "kindest/node:v1.33.1@sha256:050072256b9a903bd914c0b2866828150cb229cea0efe5892e2b644d5dd3b34f",
+ "image_load_fallback": [
+  "postgres:16-alpine",
+  "prom/prometheus:v3.4.1",
+  "prom/alertmanager:v0.28.1"
+ ],
+ "k8s_version": "{\n  \"clientVersion\": {\n    \"major\": \"1\",\n    \"minor\": \"33\",\n    \"gitVersion\": \"v1.33.1\",\n    \"gitCommit\": \"8adc0f041b8e7ad1d30e29cc59c6ae7a15e19828\",\n    \"gitTreeState\": \"clean\",\n    \"buildDate\": \"2025-05-15T08:27:33Z\",\n    \"goVersion\": \"go1.24.2\",\n    \"compiler\": \"gc\",\n    \"platform\": \"linux/amd64\"\n  },\n  \"kustomizeVersion\": \"v5.6.0\",\n  \"serverVersion\": {\n    \"major\": \"1\",\n    \"minor\": \"33\",\n    ",
+ "finished": "2026-11-30T13:57:29+0800"
+}

@@ -37,7 +37,10 @@ def test_alert_rules_are_complete_and_consistent():
             anchor = r["annotations"]["runbook"].split("#")[1]
             assert anchor in anchors, (r["alert"], anchor)
             used = set(re.findall(r"\b(mao_[a-z_]+)", r["expr"]))
-            assert used and used <= metrics, (r["alert"], used - metrics)
+            if not used:  # D-080: Prometheus' own scrape-health series, restricted to the platform's job
+                assert re.fullmatch(r'up\{job="mao-api"\} == 0', r["expr"]), (r["alert"], r["expr"])
+                continue
+            assert used <= metrics, (r["alert"], used - metrics)
             assert not re.search(r"tenant|trace_id|user|token", r["expr"])
     assert n >= 8
 

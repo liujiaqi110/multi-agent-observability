@@ -29,6 +29,11 @@ groups:
         for: 2m
         labels: {severity: ticket, owner: platform-oncall}
         annotations: {summary: "running items with expired leases: workers dead or partitioned", runbook: "docs/v1.6/runbooks.md#workers"}
+      - alert: MaoApiScrapeFailing  # D-080: API process down, or /metrics unauthenticated / failing
+        expr: up{job="mao-api"} == 0
+        for: 2m
+        labels: {severity: page, owner: platform-oncall}
+        annotations: {summary: "Prometheus cannot scrape an API pod (process down or /metrics failing)", runbook: "docs/v1.6/runbooks.md#api-errors"}
       - alert: MaoDatabaseDown
         expr: mao_db_up == 0
         for: 1m

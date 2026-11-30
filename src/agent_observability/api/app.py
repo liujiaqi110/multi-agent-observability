@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import hmac
+import os
 import time
 from collections import Counter, defaultdict
 from contextlib import asynccontextmanager
@@ -393,6 +395,21 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
             p.tenant_id = wanted  # platform admin acting inside one tenant (audited)
         return p
 
+    scrape_hash = (os.environ.get("MAO_METRICS_TOKEN_SHA256") or "").strip().lower()
+    if scrape_hash and len(scrape_hash) != 64:
+        raise RuntimeError("MAO_METRICS_TOKEN_SHA256 must be the hex SHA-256 of the scraper token")
+
+    def _static_scraper(request: Request) -> Principal | None:
+        if not scrape_hash:
+            return None
+        raw = request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+        if not raw:
+            return None
+        got = hashlib.sha256(raw.encode()).hexdigest()
+        if not hmac.compare_digest(got, scrape_hash):
+            return None
+        return Principal("metrics-scraper", "service_account", "*", {"metrics_reader"}, scopes={"metrics:read"})
+
     @app.middleware("http")
     async def security(request: Request, call_next):
         path = request.url.path
@@ -402,8 +419,13 @@ def create_app(ctx: AppContext | None = None) -> FastAPI:
             resp.headers["x-request-id"] = rid
             return resp
         try:
+            # D-080: the scraper must authenticate WITHOUT the database, otherwise /metrics fails exactly when the
+            # database is down and MaoDatabaseDown (mao_db_up == 0) can never fire. Opt-in: MAO_METRICS_TOKEN_SHA256
+            # holds the SHA-256 of one scraper token; it grants metrics:read on /metrics and nothing else.
+            p = _static_scraper(request) if path == "/metrics" else None
             # D-046 / ADR-003: token lookup on the asynchronous driver -> never blocks the event loop
-            p = await resolve_async(request)
+            if p is None:
+                p = await resolve_async(request)
         except PoolTimeout:
             return _busy()
         except OIDCError as exc:

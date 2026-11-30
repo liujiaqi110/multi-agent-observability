@@ -1,0 +1,333 @@
+{
+ "checks": {
+  "install": {
+   "status": "PASS",
+   "seconds": 13.1,
+   "pg_ready": true,
+   "helm_install": true,
+   "api_ready": true,
+   "worker_ready": true,
+   "migrate_jobs": [
+    [
+     "mao-migrate-1",
+     1
+    ]
+   ]
+  },
+  "security_and_resources": {
+   "status": "PASS",
+   "pods": [
+    {
+     "pod": "mao-api-6fdc778669-4w789",
+     "runAsNonRoot": true,
+     "runAsUser": 10001,
+     "readOnlyRootFilesystem": true,
+     "allowPrivilegeEscalation": false,
+     "capsDrop": [
+      "ALL"
+     ],
+     "seccomp": "RuntimeDefault",
+     "resources": {
+      "limits": {
+       "cpu": "2",
+       "memory": "2Gi"
+      },
+      "requests": {
+       "cpu": "100m",
+       "memory": "512Mi"
+      }
+     }
+    },
+    {
+     "pod": "mao-api-6fdc778669-pww9w",
+     "runAsNonRoot": true,
+     "runAsUser": 10001,
+     "readOnlyRootFilesystem": true,
+     "allowPrivilegeEscalation": false,
+     "capsDrop": [
+      "ALL"
+     ],
+     "seccomp": "RuntimeDefault",
+     "resources": {
+      "limits": {
+       "cpu": "2",
+       "memory": "2Gi"
+      },
+      "requests": {
+       "cpu": "100m",
+       "memory": "512Mi"
+      }
+     }
+    },
+    {
+     "pod": "mao-migrate-1-pwltl",
+     "runAsNonRoot": true,
+     "runAsUser": 10001,
+     "readOnlyRootFilesystem": true,
+     "allowPrivilegeEscalation": false,
+     "capsDrop": [
+      "ALL"
+     ],
+     "seccomp": "RuntimeDefault",
+     "resources": {
+      "limits": {
+       "cpu": "1",
+       "memory": "512Mi"
+      },
+      "requests": {
+       "cpu": "100m",
+       "memory": "256Mi"
+      }
+     }
+    },
+    {
+     "pod": "mao-worker-5c7c749779-7hdcl",
+     "runAsNonRoot": true,
+     "runAsUser": 10001,
+     "readOnlyRootFilesystem": true,
+     "allowPrivilegeEscalation": false,
+     "capsDrop": [
+      "ALL"
+     ],
+     "seccomp": "RuntimeDefault",
+     "resources": {
+      "limits": {
+       "cpu": "2",
+       "memory": "2Gi"
+      },
+      "requests": {
+       "cpu": "100m",
+       "memory": "512Mi"
+      }
+     }
+    },
+    {
+     "pod": "mao-worker-5c7c749779-vx72b",
+     "runAsNonRoot": true,
+     "runAsUser": 10001,
+     "readOnlyRootFilesystem": true,
+     "allowPrivilegeEscalation": false,
+     "capsDrop": [
+      "ALL"
+     ],
+     "seccomp": "RuntimeDefault",
+     "resources": {
+      "limits": {
+       "cpu": "2",
+       "memory": "2Gi"
+      },
+      "requests": {
+       "cpu": "100m",
+       "memory": "512Mi"
+      }
+     }
+    }
+   ],
+   "uid_in_api_container": "10001",
+   "root_fs_write": "read-only 30"
+  },
+  "db_connection_budget": {
+   "status": "PASS",
+   "budget_formula": "api 2x2x(8+4+3) + worker 2x(4+2+3)",
+   "budget": 78,
+   "max_connections": 200,
+   "open_client_backends": "15"
+  },
+  "probes": {
+   "status": "PASS",
+   "in_pod": {
+    "health": "200",
+    "ready": "200",
+    "metrics_anonymous": "401",
+    "metrics_with_metrics_reader": "200",
+    "traces_with_metrics_reader": "403"
+   },
+   "expected": {
+    "health": "200",
+    "ready": "200",
+    "metrics_anonymous": "401",
+    "metrics_with_metrics_reader": "200",
+    "traces_with_metrics_reader": "403"
+   },
+   "from_allowed_ns": {
+    "ok": 39,
+    "fail": 0,
+    "errors": {}
+   }
+  },
+  "network_policy": {
+   "status": "PASS",
+   "allowed_ns": {
+    "ok": 39,
+    "fail": 0,
+    "errors": {}
+   },
+   "other_ns": {
+    "ok": 0,
+    "fail": 5,
+    "errors": {
+     "URLError": 5
+    }
+   }
+  },
+  "rolling_update": {
+   "status": "PASS",
+   "helm_upgrade_s": 15.0,
+   "prober": {
+    "ok": 585,
+    "fail": 0,
+    "errors": {}
+   },
+   "revision": "\"2026-11-30T14:13:45.306066+08:00\",\"status\":\"superseded\",\"chart\":\"mao-0.2.0\",\"app_version\":\"2.0.0-rc.2\",\"description\":\"Install complete\"},{\"revision\":2,\"updated\":\"2026-11-30T14:14:21.4714862+08:00\",\"status\":\"deployed\",\"chart\":\"mao-0.2.0\",\"app_version\":\"2.0.0-rc.2\",\"description\":\"Upgrade complete\"}]\n"
+  },
+  "worker_drain": {
+   "status": "PASS",
+   "item": "b7ca44ca-ff39-45e9-a62c-8984fa83bdf4",
+   "leased_by": "mao-worker-67845ccf4b-q4m2v:1:68434|running",
+   "deleted_pod": "mao-worker-67845ccf4b-q4m2v",
+   "delete_seconds": 20.5,
+   "final": "succeeded|1",
+   "drain_log_lines": []
+  },
+  "worker_scaling": {
+   "status": "PASS",
+   "runs": {
+    "2": {
+     "items": 40,
+     "item_seconds": 2.0,
+     "wall_s": 25.2,
+     "status": {
+      "succeeded": 40
+     },
+     "distinct_workers": 2
+    },
+    "4": {
+     "items": 40,
+     "item_seconds": 2.0,
+     "wall_s": 12.8,
+     "status": {
+      "succeeded": 40
+     },
+     "distinct_workers": 4
+    }
+   },
+   "speedup": 1.97
+  },
+  "pod_kill_recovery": {
+   "status": "PASS",
+   "api_killed": "mao-api-c45597c44-p2mqv",
+   "api_ready_again_s": 4.7,
+   "prober_during_kill": {
+    "ok": 235,
+    "fail": 0,
+    "errors": {}
+   },
+   "worker_killed": "mao-worker-67845ccf4b-v5kvf",
+   "item": "a6857ac0-6d0f-49b7-9ffa-c2377a1cca33",
+   "leased_by": "mao-worker-67845ccf4b-v5kvf:1:69219",
+   "item_final": "succeeded|2",
+   "item_recovered_after_s": 46.0,
+   "note": "availability failures during a force kill are counted, not hidden"
+  },
+  "tenant_isolation": {
+   "status": "FAIL",
+   "results": {
+    "a_enqueue": 422,
+    "a_otlp": [
+     200,
+     "1"
+    ],
+    "a_reads_own_work": 404,
+    "a_reads_own_trace": 200,
+    "b_reads_a_work": 404,
+    "b_reads_a_trace": 404,
+    "b_list_contains_a_trace": false,
+    "b_otlp_into_a_trace": [
+     200,
+     "0",
+     "1"
+    ],
+    "b_cancel_a_work": 404,
+    "no_token": 401
+   },
+   "tenant_a_spans_in_db": "1",
+   "note": "operator tokens of two tenants through the Service's pod, token auth + PostgreSQL RLS (app role)"
+  },
+  "rollback": {
+   "status": "PASS",
+   "seconds": 11.3,
+   "retention_days_after": "30"
+  },
+  "prometheus_scrape_default_policy": {
+   "status": "INFO",
+   "scrape_up": false,
+   "targets": [
+    [
+     "http://10.244.0.28:8000/metrics",
+     "down",
+     "Get \"http://10.244.0.28:8000/metrics\": context deadline exceeded"
+    ],
+    [
+     "http://10.244.0.25:8000/metrics",
+     "down",
+     "Get \"http://10.244.0.25:8000/metrics\": context deadline exceeded"
+    ]
+   ],
+   "note": "the chart's NetworkPolicy admits only the ingress namespace; a scraper elsewhere is blocked unless networkPolicy.metricsFromNamespaceLabel is set (D-079)"
+  },
+  "prometheus_scrape": {
+   "status": "PASS",
+   "components_ready": true,
+   "rules_loaded": 9,
+   "allowance_applied": true,
+   "targets": [
+    [
+     "http://10.244.0.28:8000/metrics",
+     "up",
+     ""
+    ],
+    [
+     "http://10.244.0.25:8000/metrics",
+     "up",
+     ""
+    ]
+   ],
+   "mao_db_up": [
+    [
+     "10.244.0.25:8000",
+     "1"
+    ],
+    [
+     "10.244.0.28:8000",
+     "1"
+    ]
+   ],
+   "auth": "metrics_reader bearer token from a Secret (D-078)"
+  },
+  "alerting": {
+   "status": "FAIL",
+   "fired_after_s": null,
+   "condition_held_s": 208.4,
+   "firing_notifications": 0,
+   "alerts_per_notification": [],
+   "resolved_after_heal_s": null,
+   "api_ready_after_heal": true,
+   "receiver_events": [],
+   "dedup_note": "rule for=1m, scrape/eval 10 s, group_by alertname, group_interval 30 s, repeat 2 m: one grouped notification per repeat interval (both API pods' series in one), not one per evaluation"
+  }
+ },
+ "image": "mao:rc3-dev",
+ "cluster": "mao-kindv",
+ "kind": "kind v0.29.0 go1.24.2 windows/amd64",
+ "helm": "v3.18.4+gd80839c",
+ "started": "2026-11-30T14:10:48+0800",
+ "note": "single-node kind: functional verification only, NOT production HA",
+ "node_image": "kindest/node:v1.33.1@sha256:050072256b9a903bd914c0b2866828150cb229cea0efe5892e2b644d5dd3b34f",
+ "image_load_fallback": [
+  "postgres:16-alpine",
+  "prom/prometheus:v3.4.1",
+  "prom/alertmanager:v0.28.1"
+ ],
+ "k8s_version": "{\n  \"clientVersion\": {\n    \"major\": \"1\",\n    \"minor\": \"33\",\n    \"gitVersion\": \"v1.33.1\",\n    \"gitCommit\": \"8adc0f041b8e7ad1d30e29cc59c6ae7a15e19828\",\n    \"gitTreeState\": \"clean\",\n    \"buildDate\": \"2025-05-15T08:27:33Z\",\n    \"goVersion\": \"go1.24.2\",\n    \"compiler\": \"gc\",\n    \"platform\": \"linux/amd64\"\n  },\n  \"kustomizeVersion\": \"v5.6.0\",\n  \"serverVersion\": {\n    \"major\": \"1\",\n    \"minor\": \"33\",\n    ",
+ "finished": "2026-11-30T14:28:44+0800"
+}

@@ -14,6 +14,7 @@ Secrets/tokens stay in memory and inside the cluster; they are never written to 
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -24,6 +25,36 @@ REL = "mao"
 MON = "monitoring"
 PROM_IMAGE = "prom/prometheus:v3.4.1"
 AM_IMAGE = "prom/alertmanager:v0.28.1"
+
+
+PROBE_CASES = ("health", "ready", "metrics_anonymous", "metrics_with_metrics_reader", "traces_with_metrics_reader")
+SCRAPE_NS_SET = r"networkPolicy.metricsFromNamespaceLabel.kubernetes\.io/metadata\.name=" + MON
+
+
+def issue_metrics_token(k) -> str:
+    """D-078: least-privilege scraper token (metrics:read only) issued with the platform CLI inside the API pod."""
+    out = k.kubectl("exec", "-n", NS, f"deploy/{REL}-api", "--", "python", "-m", "agent_observability", "admin",
+                    "issue-metrics-token", "--name", "prometheus", "--ttl-days", "1", timeout=120)
+    return json.loads(out[out.index("{"):])["token"]
+
+
+_PROBE_CODE = r'''
+import os, urllib.request as u, urllib.error as e
+def st(p, tok=None):
+    r = u.Request("http://127.0.0.1:8000" + p, headers={"authorization": "Bearer " + tok} if tok else {})
+    try:
+        return u.urlopen(r, timeout=10).status
+    except e.HTTPError as x:
+        return x.code
+t = os.environ["MT"]
+print(st("/api/health"), st("/api/ready"), st("/metrics"), st("/metrics", t), st("/api/traces", t))
+'''
+
+
+def probe_status(k, token: str) -> tuple[list[str], list[str]]:
+    got = k.kubectl("exec", "-n", NS, f"deploy/{REL}-api", "--", "env", f"MT={token}", "python", "-c", _PROBE_CODE,
+                    timeout=60).split()
+    return got[-5:], ["200", "200", "401", "200", "403"]
 
 
 def psql(k, q: str) -> str:
@@ -136,7 +167,7 @@ def otlp(tid):
     sp.start_time_unix_nano, sp.end_time_unix_nano = now, now + 10
     return req.SerializeToString()
 out = {}
-s, b, _ = call("POST", "/api/v2/work", toks["ta"], {"kind": "diag.sleep", "payload": {"seconds": 0}})
+s, b, _ = call("POST", "/api/v2/work", toks["ta"], {"kind": "run_task", "payload": {"request": "Plan a 2-day trip from Shanghai to Kyoto for 1 traveler with a total budget of 1500 USD.", "provider": "mock"}})
 wid = json.loads(b).get("id"); out["a_enqueue"] = s
 tid = secrets.token_hex(16)
 s, _, h = call("POST", "/v1/traces", toks["ta"], otlp(tid), "application/x-protobuf"); out["a_otlp"] = (s, h.get("x-mao-ingested"))
@@ -170,6 +201,7 @@ def _monitoring_manifests() -> str:
             "rule_files": ["/etc/prometheus/alert_rules.yml"],
             "alerting": {"alertmanagers": [{"static_configs": [{"targets": ["alertmanager.monitoring.svc:9093"]}]}]},
             "scrape_configs": [{"job_name": "mao-api", "metrics_path": "/metrics",
+                                "authorization": {"type": "Bearer", "credentials_file": "/etc/prom-token/token"},
                                 "dns_sd_configs": [{"names": [f"{REL}-api-headless.{NS}.svc"], "type": "A",
                                                     "port": 8000, "refresh_interval": "15s"}]}]}
     am = {"route": {"receiver": "hook", "group_by": ["alertname"], "group_wait": "10s", "group_interval": "30s",
@@ -214,8 +246,10 @@ def _monitoring_manifests() -> str:
     tmp = [{"name": "data", "emptyDir": {}}]
     items += dep("prometheus", PROM_IMAGE, ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/data",
                                             "--web.enable-lifecycle"], 9090,
-                 tmp + [{"name": "cfg", "configMap": {"name": "prom"}}],
-                 [{"name": "cfg", "mountPath": "/etc/prometheus"}, {"name": "data", "mountPath": "/data"}])
+                 tmp + [{"name": "cfg", "configMap": {"name": "prom"}},
+                        {"name": "tok", "secret": {"secretName": "prom-token"}}],
+                 [{"name": "cfg", "mountPath": "/etc/prometheus"}, {"name": "data", "mountPath": "/data"},
+                  {"name": "tok", "mountPath": "/etc/prom-token", "readOnly": True}])
     items += dep("alertmanager", AM_IMAGE, ["--config.file=/etc/am/alertmanager.yml", "--storage.path=/data"], 9093,
                  tmp + [{"name": "cfg", "configMap": {"name": "am"}}],
                  [{"name": "cfg", "mountPath": "/etc/am"}, {"name": "data", "mountPath": "/data"}])
@@ -243,8 +277,24 @@ def _hook_events(k) -> list[dict]:
     return ev
 
 
-def monitoring_alerting(k, record, wait_ready, image: str) -> None:
+def _scrape_state(k, attempts: int) -> tuple[list, list]:
+    act, ups = [], []
+    for _ in range(attempts):
+        targets = _prom_query(k, "/api/v1/targets?state=active")
+        act = (targets.get("data") or {}).get("activeTargets") or []
+        ups = (_prom_query(k, "/api/v1/query?query=mao_db_up").get("data") or {}).get("result", [])
+        if len(act) >= 2 and all(t.get("health") == "up" for t in act):
+            break
+        time.sleep(10)
+    return ([(t.get("scrapeUrl"), t.get("health"), (t.get("lastError") or "")[:160]) for t in act],
+            [(s["metric"].get("instance"), s["value"][1]) for s in ups])
+
+
+def monitoring_alerting(k, record, wait_ready, image: str, metrics_token: str, allow_scrape) -> None:
     k.kubectl("create", "namespace", MON, check=False)
+    sec = {"apiVersion": "v1", "kind": "Secret", "metadata": {"name": "prom-token", "namespace": MON},
+           "stringData": {"token": metrics_token}}
+    k.kubectl("apply", "-f", "-", inp=json.dumps(sec))  # stdin: the token never touches the disk
     manifests, hook_code = _monitoring_manifests()
     k.kubectl("apply", "-f", "-", inp=manifests)
     hook = {"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"name": "hook", "namespace": MON},
@@ -259,24 +309,29 @@ def monitoring_alerting(k, record, wait_ready, image: str) -> None:
     k.kubectl("apply", "-f", "-", inp=json.dumps({"apiVersion": "v1", "kind": "List", "items": [hook, svc]}))
     ready = all(k.kubectl("rollout", "status", "-n", MON, f"deploy/{d}", "--timeout=180s", check=False,
                           timeout=200).find("successfully") >= 0 for d in ("prometheus", "alertmanager", "hook"))
-    # 1. scraping: both API pods must be UP targets with mao_ metrics
-    targets, up_series = {}, {}
-    for _ in range(18):
-        targets = _prom_query(k, "/api/v1/targets?state=active")
-        up_series = _prom_query(k, "/api/v1/query?query=mao_db_up")
-        act = (targets.get("data") or {}).get("activeTargets") or []
-        if len(act) >= 2 and all(t.get("health") == "up" for t in act):
-            break
-        time.sleep(10)
-    act = (targets.get("data") or {}).get("activeTargets") or []
-    scrape = {"targets": [(t.get("scrapeUrl"), t.get("health"), (t.get("lastError") or "")[:160]) for t in act],
-              "mao_db_up": [(s["metric"].get("instance"), s["value"][1]) for s in
-                            (up_series.get("data") or {}).get("result", [])]}
+    # 1a. scraping with the chart's DEFAULT NetworkPolicy (only ingress-nginx may reach the API pods)
+    t_default, up_default = _scrape_state(k, 9)
+    default_ok = len(t_default) >= 2 and all(t[1] == "up" for t in t_default)
+    record("prometheus_scrape_default_policy", "INFO", scrape_up=default_ok, targets=t_default,
+           note="the chart's NetworkPolicy admits only the ingress namespace; a scraper elsewhere is blocked unless "
+                "networkPolicy.metricsFromNamespaceLabel is set (D-079)")
+    # 1b. opt-in allowance for the monitoring namespace, then both API pods must be UP targets with mao_ metrics
+    if not default_ok:
+        allow_scrape()
+    # D-080: the scraper token is also checked without the database (hash in the app secret) -> restart the API
+    h = hashlib.sha256(metrics_token.encode()).hexdigest()
+    k.kubectl("patch", "secret", "mao-secrets", "-n", NS, "--type", "merge", "-p",
+              json.dumps({"stringData": {"metrics-token-sha256": h}}))
+    k.kubectl("rollout", "restart", "-n", NS, f"deploy/{REL}-api")
+    k.kubectl("rollout", "status", "-n", NS, f"deploy/{REL}-api", "--timeout=180s", check=False, timeout=200)
+    wait_ready(k, "app.kubernetes.io/component=api", 180)
+    t_after, up_after = _scrape_state(k, 18)
     rules = _prom_query(k, "/api/v1/rules")
     n_rules = sum(len(g.get("rules", [])) for g in (rules.get("data") or {}).get("groups", []))
-    scrape_ok = ready and len(act) >= 2 and all(t[1] == "up" for t in scrape["targets"]) and n_rules == 9
+    scrape_ok = ready and len(t_after) >= 2 and all(t[1] == "up" for t in t_after) and n_rules == 10
     record("prometheus_scrape", "PASS" if scrape_ok else "FAIL", components_ready=ready, rules_loaded=n_rules,
-           **scrape)
+           allowance_applied=not default_ok, targets=t_after, mao_db_up=up_after,
+           auth="metrics_reader bearer token from a Secret (D-078)")
     if not scrape_ok:
         record("alerting", "NOT RUN", reason="scraping failed; alert firing cannot be evaluated")
         return
@@ -310,8 +365,9 @@ def monitoring_alerting(k, record, wait_ready, image: str) -> None:
     ev = _hook_events(k)
     dbdown = [e for e in ev_firing if any(a[0] == "MaoDatabaseDown" for a in e["alerts"])]
     alerts_per_notification = [len(e["alerts"]) for e in dbdown]
-    ok = bool(fired_at and resolved_at) and len(dbdown) <= 3 and api_ok
-    record("alerting", "PASS" if ok else "FAIL",
+    scrape_alert = [e for e in ev if any(a[0] == "MaoApiScrapeFailing" for a in e["alerts"])]
+    ok = bool(fired_at and resolved_at) and len(dbdown) <= 3 and api_ok and not scrape_alert
+    record("alerting", "PASS" if ok else "FAIL", scrape_failing_alerts_during_db_outage=len(scrape_alert),
            fired_after_s=round(fired_at - t0, 1) if fired_at else None, condition_held_s=round(down_s, 1),
            firing_notifications=len(dbdown), alerts_per_notification=alerts_per_notification,
            resolved_after_heal_s=round(resolved_at - t1, 1) if resolved_at else None,

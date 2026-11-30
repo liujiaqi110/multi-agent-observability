@@ -35,3 +35,7 @@ env:
 networkPolicy:
   enabled: true
   ingressFromNamespaceLabel: {kubernetes.io/metadata.name: ingress-nginx}
+  # D-079: namespace of the Prometheus that scrapes /metrics, e.g. {kubernetes.io/metadata.name: monitoring}.
+  # Empty = no scraper allowed. NetworkPolicy cannot restrict by path: the scraper reaches port 8000, where every
+  # endpoint still requires a token (issue a least-privilege one: `mao admin issue-metrics-token`, D-078).
+  metricsFromNamespaceLabel: {}

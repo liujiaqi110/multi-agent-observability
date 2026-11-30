@@ -12,6 +12,12 @@ spec:
         - namespaceSelector:
             matchLabels:
               {{- toYaml .Values.networkPolicy.ingressFromNamespaceLabel | nindent 14 }}
+        {{- with .Values.networkPolicy.metricsFromNamespaceLabel }}
+        # D-079: the metrics scraper's namespace (/metrics still requires a metrics_reader token, D-078)
+        - namespaceSelector:
+            matchLabels:
+              {{- toYaml . | nindent 14 }}
+        {{- end }}
       ports:
         - {port: 8000}
 {{- end }}

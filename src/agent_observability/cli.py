@@ -328,6 +328,17 @@ def cmd_admin(args) -> int:
                                   tenant_id=None, object_type="principal", object_id=pr["id"])
         _print({"principal_id": pr["id"], "token": raw, "token_id": meta["id"], "expires_ns": meta["expires_ns"],
                 "note": "shown once; store it in a secret manager"})
+    elif args.action == "issue-metrics-token":  # D-078: least privilege for Prometheus
+        pr = idn.create_principal("service_account", args.name)
+        idn.bind(pr["id"], "*", "metrics_reader", created_by="cli-metrics-token")
+        raw, meta = idn.issue_token(pr["id"], "*", scopes=["metrics:read"], ttl_s=args.ttl_days * 86400,
+                                    created_by="cli-metrics-token")
+        from .security.audit import AuditLog
+
+        AuditLog(ctx.store).write(action="cli admin issue-metrics-token", result="allow", actor_id="cli",
+                                  actor_kind="cli", tenant_id=None, object_type="principal", object_id=pr["id"])
+        _print({"principal_id": pr["id"], "token": raw, "token_id": meta["id"], "expires_ns": meta["expires_ns"],
+                "permissions": ["metrics:read"], "note": "shown once; store it in the scraper's secret"})
     elif args.action == "create-tenant":
         try:
             _print(idn.create_tenant(args.tenant))
@@ -346,7 +357,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="mao", description="Multi-agent observability & evaluation platform")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("admin", help="identity bootstrap / break-glass (v1.4)")
-    s.add_argument("action", choices=["bootstrap", "create-tenant", "revoke-token"])
+    s.add_argument("action", choices=["bootstrap", "create-tenant", "revoke-token", "issue-metrics-token"])
     s.add_argument("--name", default="platform-admin")
     s.add_argument("--issuer", default=None)
     s.add_argument("--subject", default=None)

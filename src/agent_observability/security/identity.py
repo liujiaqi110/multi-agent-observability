@@ -20,7 +20,7 @@ from sqlalchemy.exc import IntegrityError
 from ..storage import schema as s
 from ..storage.store import Store
 from ..utils import utc_now_iso
-from .rbac import PERMISSIONS, ROLES, Principal
+from .rbac import PERMISSIONS, PLATFORM_ROLES, ROLES, Principal
 
 TOKEN_PREFIX = "mao_"
 
@@ -107,8 +107,8 @@ class IdentityStore:
     def bind(self, principal_id: str, tenant_id: str, role: str, created_by: str | None) -> None:
         if role not in ROLES:
             raise IdentityError(f"unknown role {role}")
-        if (role == "platform_admin") != (tenant_id == "*"):
-            raise IdentityError("platform_admin is bound to tenant '*' and only it")
+        if (role in PLATFORM_ROLES) != (tenant_id == "*"):  # D-078: metrics_reader is platform-level too
+            raise IdentityError("platform roles (platform_admin, metrics_reader) are bound to tenant '*' and only they")
         try:
             with self.engine.begin() as c:
                 c.execute(insert(s.role_bindings).values(principal_id=principal_id, tenant_id=tenant_id, role=role,
