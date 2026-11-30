@@ -1,6 +1,6 @@
 # STATUS (live breakpoint)
 
-Last update: 2026-11-30 (+08:00)，第二次会话。**交接断点：见 `docs/roadmap/HANDOVER.md` 第 5.0 节。** rc.1 = bce6473 未移动，rc.2 标签未创建。本次：修复 D-071/D-072/D-073（OTLP P50 回退根因：批量插入每请求重新编译，已修复）；P1 第 10 项多进程复测改判 PASS（P1 11 项全部 PASS）；全局配额取消/断连释放已在真实 PG 上验证；本地 CI 复刻（不需 Docker 部分）全部通过。Docker 上午故障，已经用户授权重启恢复。M1 同环境复测已完成（更正了此前的性能收益结论）。**用户要求暂停**；未完成：容器内扩容 2/4、P3–P6（断点见 HANDOVER 5.0）。
+Last update: 2026-11-30 (+08:00)，第二次会话收尾。**交接断点：`docs/roadmap/HANDOVER.md` 第 5.0 节。** rc.1 = bce6473 未移动；**rc.2 标签未创建（待用户决定）**。rc.2 门禁（`docs/v2.0/GATE_MATRIX.md` rc.2 一节）：G-ENG PASS（本地）/ G-SEC INCONCLUSIVE / G-OPS FAIL / G-ALG FAIL / G-PILOT NOT RUN。本轮完成：P1 11 项全部 PASS；D-065–D-075 修复（D-076 为已知偶发项）；同环境 M0/M1 复测（更正了此前的性能收益结论）；容器扩容 3.94×；PITR PASS；迁移检查 PASS；浸泡运行器自检 PASS；独立审查子 Agent；依赖变更后安全重扫。未完成：168 h 浸泡、kind、告警投递（后两者需用户同意下载镜像）、远端 CI、第三方安全审查。
 
 | Version | Branch / tag | Gate | Report |
 |---|---|---|---|

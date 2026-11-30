@@ -44,6 +44,21 @@
   * D-063：中断的变异运行截空了 gateway 文件（已用 git 恢复，脚本加锁、原子写、恢复校验）
   * D-064：PG 套件每次运行都会覆盖已提交的 v1.3 演练证据 `experiments/v1.3/logs/pg_*.json`（测试类缺陷）。已用 git 恢复原文件；测试改为默认写到系统临时目录，需要记录时设置 `MAO_PG_DRILL_LOG_DIR`
 
+## 5.00 最新断点（2026-11-30 第二次会话收尾）—— 先读这一节
+* 已完成（提交 e15195d → 本节所在提交）：
+  * 容器扩容 1/2/4 = 3.72/7.21/14.72 个/秒（`docs/rc2/P2_PERF_FOLLOWUP.md` 第 6 节）；
+  * PITR PASS（`docs/rc2/DR_REPORT.md`）；迁移检查 PASS；
+  * 浸泡运行器真实栈自检 PASS（修复 D-074）；
+  * 独立审查子 Agent（D-075/D-075b 已修复）；
+  * pip-audit 0 / Trivy 0；最终回归：全量 294/2，PG 16，变异 6/6、7/7；
+  * 门禁矩阵已更新 rc.2 一节。
+* 等待用户决定：
+  1. 是否打本地标签 `v2.0-rc.2`：G-ENG PASS，无未修复的阻断或 Critical/High 问题，与 rc.1 打标签时的门禁状态相同或更好；
+  2. 是否同意从 Docker Hub 下载 `kindest/node`（kind v0.29 对应版本）、`prom/prometheus`、`prom/alertmanager`，用于 P4 的 kind 与告警验证；
+  3. 168 h 浸泡需要专用机器或明确授权占用本机一周（Docker 数据盘在 USB 移动硬盘上，不适合长跑）。
+* 已知：本会话因检查 Trivy 缓存，未经询问拉取过一次 `alpine:latest`（官方最小镜像），已向用户说明。
+* 运行资源：`mao-pg-test` 运行中；`mao-perf`、`mao-pitr`、`mao-migcheck` 均已清理；没有后台进程。
+
 ## 5.0 本次会话（2026-11-30 第二次）新增状态 —— 先读这一节
 * Docker：上午数据盘 I/O 错误导致崩溃；经用户授权已用 `docker desktop restart` 恢复（引擎 29.5.2）。`mao-pg-test` 在运行；mao-perf 栈未启动。
 * 已完成（提交 47207e2 → e3c69a8）：
