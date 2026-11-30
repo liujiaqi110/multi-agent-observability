@@ -1,0 +1,8 @@
+{
+ "image": "mao:rc2-d073",
+ "image_id": "sha256:f1095456ea04ea419dae3d8940b75394d0ebfdf08534ef201e337f6f1d753985",
+ "git_head": "c168f4b27f163c9f5ab6294cf8ed317683c9d670",
+ "started": "2026-11-30T12:19:25+0800",
+ "per_worker": "--concurrency 2 (compose)",
+ "runs": []
+}
