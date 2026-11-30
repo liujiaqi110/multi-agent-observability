@@ -84,11 +84,11 @@
   * 容器扩容对照 `container_scale.py` 只完成 1 个 worker（600 个任务，156.6 s，3.83 个/秒，`experiments/rc2/perf/scale-container-20261130.log`），2/4 未跑，运行时被主动停止。
   * 当前 mao-perf 栈已 down -v，无后台进程。
 * **2026-11-30 约 11:37 Docker 数据盘第二次变为只读**：恢复后重跑扩容对照时，在创建网络一步失败（`local-kv.db: read-only file system`），日志见 `experiments/rc2/perf/scale-container-20261130b.log`。
-  * 时间对应：Win32k 700/701（显示器/电源状态）事件在 10:08 和 11:37 出现，与两次只读时间重合；`docker_data.vhdx`（位于 `C:\Users\ZhuanZ\Documents\DockerDesktopWSL\disk`）最后写入时间为 11:37:28；09:58 E: 盘（三星 T7 USB 移动硬盘）出现 11 次 Event 51 分页错误。
+  * 时间对应：Win32k 700/701（显示器/电源状态）事件在 10:08 和 11:37 出现，与两次只读时间重合；`docker_data.vhdx`（位于 `C:\Users\<user>\Documents\DockerDesktopWSL\disk`）最后写入时间为 11:37:28；09:58 E: 盘（三星 T7 USB 移动硬盘）出现 11 次 Event 51 分页错误。
   * 推测：系统息屏或睡眠打断了 Docker VM 的磁盘 I/O（推断，未证实）。
   * 本会话未再次重启 Docker，等待用户决定。
   * 建议：长时间实验前开启防睡眠（本应用提供 keep-awake），并检查 USB 移动硬盘的电源管理设置。
-* **根因已确认（2026-11-30 12:40，第三次只读之后）**：`C:\Users\ZhuanZ\Documents\DockerDesktopWSL` 是 junction，实际指向 `E:\AI\DockerDesktopWSL`，Docker 数据盘 `docker_data.vhdx` 位于 **E: = 三星 T7 USB 移动硬盘**。
+* **根因已确认（2026-11-30 12:40，第三次只读之后）**：`C:\Users\<user>\Documents\DockerDesktopWSL` 是 junction，实际指向 `E:\AI\DockerDesktopWSL`，Docker 数据盘 `docker_data.vhdx` 位于 **E: = 三星 T7 USB 移动硬盘**。
   * E: 今天至少掉线两次：09:23:52 NTFS 140“设备不存在”；12:33:29 NTFS 140“卷已卸载”，卷号 Volume8 → Volume22，说明硬盘断开后被重新识别。09:58 还有 11 次 Event 51 分页错误。
   * 每次掉线后，Docker VM 磁盘出现 I/O 错误并变为只读。“睡眠导致”的推测不成立：第三次发生时防睡眠已开启，且没有睡眠事件。
   * 第三次只读发生在开启防睡眠、重启 Docker（含 `wsl --shutdown`）之后约 10 分钟。扩容对照只完成 1 个 worker：600 个任务，157.4 s，3.81 个/秒（`experiments/rc2/perf/scale-container-20261130c.log`），与上午的 156.6 s 一致。
@@ -133,7 +133,7 @@
 * 容器：`mao-pg-test`（127.0.0.1:55432，PG 测试库）在运行；`mao-perf` 栈（M1 用，项目 `mao-perf`，随机密码，测试数据）状态以 `docker ps` 为准。`mao-sec-*` 已停止；`mao-jaeger` 是旧的已停止容器。用户自己的 Dify / FastGPT / starbucks 容器（共 24 个）**不要动**。
 * 数据卷（均为测试数据，保留未删）：`mao-prodtest_pgdata`（v1.6 累积数据，M0b 用过）、`mao-prodtest_pgarchive`、`mao-bringup_pgdata`、`mao-bringup-stg_pgdata`、`mao-sec_pgdata`、`trivy-cache`。
 * 没有后台实验任务或宿主进程在运行。Ollama 未运行：用户需从托盘重启 Ollama 应用；我之前启动的临时 `ollama serve` 已停止。
-* 密钥文件（只记录位置，不记录值）在 scratchpad `C:\Users\ZhuanZ\AppData\Local\Temp\claude\d279cdcff0a26baf\211b334e-579a-4956-94e8-e0da066d11ef\scratchpad\`：`pgtest_pw`、`prod_pg`、`prod_app_pw`、`sec_pg`、`sec_app`、`*_admin_tok`。重启后可能被清理：`pgtest_pw` 丢失时需重建 `mao-pg-test`；其余测试栈可 `down -v` 后用新密码重建（属于测试数据）。
+* 密钥文件（只记录位置，不记录值）在 scratchpad `C:\Users\<user>\AppData\Local\Temp\claude\d279cdcff0a26baf\211b334e-579a-4956-94e8-e0da066d11ef\scratchpad\`：`pgtest_pw`、`prod_pg`、`prod_app_pw`、`sec_pg`、`sec_app`、`*_admin_tok`。重启后可能被清理：`pgtest_pw` 丢失时需重建 `mao-pg-test`；其余测试栈可 `down -v` 后用新密码重建（属于测试数据）。
 
 ## 7. 恢复命令
 ```powershell

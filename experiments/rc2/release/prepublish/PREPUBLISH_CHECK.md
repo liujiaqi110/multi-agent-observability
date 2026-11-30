@@ -21,7 +21,7 @@
 ## 3. 个人信息
 
 * 提交作者：85 个提交全部是 `MAO Dev Agent <dev-agent@localhost>`；仓库中没有用户邮箱。
-* Windows 用户名 `ZhuanZ` 出现在 4 个文件的本机路径中：`docs/roadmap/HANDOVER.md`（含本机测试密钥文件的存放路径，不含内容）、`experiments/rc2/perf/runs/otlp-profile-head-20261130.txt`、`experiments/rc2/release/full_suite_d075.txt`、`experiments/v2.0/logs/bringup_prod_run1_FAIL.out`。公开发布前是否脱敏，由用户决定。
+* Windows 用户名（已替换为 `<user>`） 出现在 4 个文件的本机路径中：`docs/roadmap/HANDOVER.md`（含本机测试密钥文件的存放路径，不含内容）、`experiments/rc2/perf/runs/otlp-profile-head-20261130.txt`、`experiments/rc2/release/full_suite_d075.txt`、`experiments/v2.0/logs/bringup_prod_run1_FAIL.out`。公开发布前是否脱敏，由用户决定。
 
 ## 4. 发布阻断项
 
@@ -32,3 +32,12 @@
 ## 5. 其他安全状态（来自 GATE_MATRIX rc.3）
 
 产品镜像 pip-audit 0、Trivy 0；没有未修复的 Critical/High 产品缺陷；第三方安全审查 NOT RUN（用户暂缓）。
+
+## 6. 第二轮审核（用户授权公开发布之后，2026-11-30）
+
+* **密钥内容比对**（用户授权，仅在本地执行）：本机 15 个测试密码 / 令牌文件的内容，在 `git rev-list --all` 可达的全部提交中命中 **0** 次，在工作区命中 **0** 次。比对只输出计数，密钥值没有被输出、记录或上传。
+* 三个标签 `v2.0-rc.1/2/3` 都是发布分支的祖先，第 1 节的历史扫描（84 个提交）已经覆盖它们。
+* 没有超过 20 MB 的大文件；没有提交依赖目录（node_modules、vendor、site-packages、dist）；没有二进制包；源码中没有第三方版权或许可证声明。
+* **脱敏**：4 个文件中的 Windows 用户名替换为 `<user>`（共 14 处）。按用户要求**不重写 Git 历史**：这些路径仍然存在于之前的提交中。它们只是本机路径，不含任何凭证。
+* 仓库**没有 LICENSE 文件**：许可证选择属于法律决定，不在本次授权范围内，没有添加。没有许可证时，公开代码默认保留全部权利。
+* **结论：没有发现阻断公开发布的真实凭证、敏感业务数据或未经授权的第三方源码。**

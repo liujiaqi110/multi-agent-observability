@@ -68,7 +68,7 @@ Traceback (most recent call last):
   File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpx\_transports\default.py", line 249, in handle_request
     with map_httpcore_exceptions():
          ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 158, in __exit__
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 158, in __exit__
     self.gen.throw(value)
   File "E:\AI\multi-agent-observability\.venv\Lib\site-packages\httpx\_transports\default.py", line 118, in map_httpcore_exceptions
     raise mapped_exc(message) from exc

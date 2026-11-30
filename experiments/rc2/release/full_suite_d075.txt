@@ -6,7 +6,7 @@
 ================================== FAILURES ===================================
 ___________________ test_attribution_no_fault_on_clean_runs ___________________
 
-ctx = AppContext(settings=Settings(db_url='sqlite:///C:/Users/ZhuanZ/AppData/Local/Temp/pytest-of-ZhuanZ（无密码）/pytest-336/tes...thStore object at 0x0000016F3742D730>, tel=<agent_observability.telemetry.core.Telemetry object at 0x0000016F3742F380>)
+ctx = AppContext(settings=Settings(db_url='sqlite:///C:/Users/<user>/AppData/Local/Temp/pytest-of-<user>（无密码）/pytest-336/tes...thStore object at 0x0000016F3742D730>, tel=<agent_observability.telemetry.core.Telemetry object at 0x0000016F3742F380>)
 mock = <agent_observability.providers.mock.MockProvider object at 0x0000016F37247200>
 
     async def test_attribution_no_fault_on_clean_runs(ctx, mock):

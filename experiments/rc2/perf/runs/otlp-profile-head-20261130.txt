@@ -4,8 +4,8 @@
    List reduced from 1075 to 60 due to restriction <60>
 
    ncalls  tottime  percall  cumtime  percall filename:lineno(function)
-23525/23524    0.089    0.000   18.892    0.001 C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\asyncio\base_events.py:1922(_run_once)
-    35800    0.026    0.000   15.646    0.000 C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py:86(_run)
+23525/23524    0.089    0.000   18.892    0.001 C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\asyncio\base_events.py:1922(_run_once)
+    35800    0.026    0.000   15.646    0.000 C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py:86(_run)
 36400/36100    0.047    0.000   15.619    0.000 {method 'run' of '_contextvars.Context' objects}
     17180    0.016    0.000   14.971    0.001 E:\AI\multi-agent-observability\.venv\Lib\site-packages\anyio\_core\_tasks.py:322(_run_coro)
     13580    0.015    0.000   13.948    0.001 E:\AI\multi-agent-observability\.venv\Lib\site-packages\starlette\middleware\base.py:144(coro)
@@ -20,8 +20,8 @@
      5778    0.009    0.000    4.201    0.001 E:\AI\multi-agent-observability\.venv\Lib\site-packages\fastapi\routing.py:154(app)
      4578    0.007    0.000    4.169    0.001 E:\AI\multi-agent-observability\.venv\Lib\site-packages\fastapi\routing.py:438(app)
      4578    0.013    0.000    4.147    0.001 E:\AI\multi-agent-observability\.venv\Lib\site-packages\fastapi\routing.py:372(run_endpoint_function)
-    23524    0.053    0.000    2.929    0.000 C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\selectors.py:319(select)
-    23524    0.015    0.000    2.863    0.000 C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\selectors.py:313(_select)
+    23524    0.053    0.000    2.929    0.000 C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\selectors.py:319(select)
+    23524    0.015    0.000    2.863    0.000 C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\selectors.py:313(_select)
     23524    2.847    0.000    2.847    0.000 {built-in method select.select}
      2400    0.006    0.000    2.368    0.001 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\elements.py:695(_compile_w_cache)
      1200    0.002    0.000    2.280    0.002 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\elements.py:325(_compiler)
@@ -48,7 +48,7 @@
      4280    0.006    0.000    1.108    0.000 E:\AI\mao-v13\src\agent_observability\storage\aio.py:60(begin)
      7800    0.010    0.000    1.104    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\psycopg\_cursor_base.py:195(_execute_gen)
      9300    0.005    0.000    1.037    0.000 {built-in method builtins.next}
-5860/3380    0.008    0.000    1.026    0.000 C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\contextlib.py:205(__aenter__)
+5860/3380    0.008    0.000    1.026    0.000 C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\contextlib.py:205(__aenter__)
    153600    0.232    0.000    1.004    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:4006(visit_bindparam)
      4280    0.007    0.000    0.884    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\ext\asyncio\engine.py:1069(begin)
      3600    0.004    0.000    0.874    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\psycopg\_cursor_base.py:461(_convert_query)
@@ -83,10 +83,10 @@
 1717175/1716575    0.163    0.000    0.175    0.000 {built-in method builtins.isinstance}
    153600    0.154    0.000    1.352    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\crud.py:520(_create_bind_param)
       300    0.130    0.000    0.704    0.002 E:\AI\multi-agent-observability\.venv\Lib\site-packages\psycopg\_queries.py:198(_query2pg_nocache)
-   475800    0.111    0.000    0.111    0.000 C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\weakref.py:414(__getitem__)
+   475800    0.111    0.000    0.111    0.000 C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\weakref.py:414(__getitem__)
   1116000    0.106    0.000    0.106    0.000 {method 'append' of 'list' objects}
    157800    0.090    0.000    0.130    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\elements.py:2061(__init__)
-23525/23524    0.089    0.000   18.892    0.001 C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\asyncio\base_events.py:1922(_run_once)
+23525/23524    0.089    0.000   18.892    0.001 C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\asyncio\base_events.py:1922(_run_once)
    164700    0.088    0.000    0.395    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\coercions.py:439(expect_as_key)
      3000    0.082    0.000    0.082    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\psycopg\_cursor_base.py:583(_send_query_prepared)
    148200    0.073    0.000    0.328    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\base.py:2217(render_bind_cast)
@@ -94,7 +94,7 @@
    308100    0.069    0.000    0.146    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\type_api.py:941(dialect_impl)
 24000/4800    0.066    0.000    0.402    0.000 {method 'switch' of 'greenlet.greenlet' objects}
    160200    0.054    0.000    0.090    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\coercions.py:80(_is_literal)
-    23524    0.053    0.000    2.929    0.000 C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\selectors.py:319(select)
+    23524    0.053    0.000    2.929    0.000 C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\selectors.py:319(select)
    451800    0.052    0.000    0.052    0.000 {method 'group' of 're.Match' objects}
    517500    0.052    0.000    0.052    0.000 {built-in method builtins.hasattr}
    153600    0.050    0.000    0.063    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:4261(_truncate_bindparam)
