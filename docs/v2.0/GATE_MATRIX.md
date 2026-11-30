@@ -40,3 +40,22 @@ sandbox replay and backup/restore/rollback procedures that were actually drilled
 * rc.2 相对 rc.1 的实质进展：异步并发架构与资源配额（P0/P1）、PITR 演练、真实冻结负载下与 rc.1 持平且全部 SLO PASS；本轮修复 D-065–D-075（D-076 为已知偶发项）。
 * 性能收益的更正：同环境下，rc.2 在 100% 冻结负载下的延迟与 rc.1 基本持平。此前“P95 减半”的结论不成立（见 P2_PERF_FOLLOWUP 第 5 节）。
 * 本机环境风险：Docker 数据盘与项目仓库都位于 USB 移动硬盘（E:），2026-11-30 曾三次掉线，导致 Docker 只读（HANDOVER 第 5.0 节）。
+
+---
+
+# rc.3 门禁判定（2026-11-30，最终回归后；rc.1 / rc.2 结论保留为历史）
+
+rc.2 打标签之后，首次真实 Kubernetes 部署发现了 D-077–D-081，因此修复后按规则使用新的候选标签 `v2.0-rc.3`，rc.2 不覆盖。
+
+| 门禁 | rc.3 判定 | 决定性证据 | 阻止 PASS 的原因 |
+|---|---|---|---|
+| **G-ENG** 工程发布 | **PASS（本地证据）** | 全量测试 304 通过 / 2 跳过（`experiments/rc2/release/full_suite_rc3.txt`）；PG 套件 16 通过；变异检查 P0 6/6、R3 7/7；迁移检查 PASS；Helm chart **首次真实部署**于 kind：安装、滚动更新、回滚、drain 全部 PASS（`docs/rc2/KUBERNETES_REPORT.md`） | 远端 CI NOT RUN |
+| **G-SEC** 安全 | **INCONCLUSIVE** | 真实集群内多租户隔离 PASS（Service + 令牌 + RLS）；NetworkPolicy 实际生效；最小权限的指标角色（D-078）；产品镜像 pip-audit 0、Trivy 0（rc.2 重扫后运行时依赖无变化）；独立审查子 Agent（D-075） | 第三方 / 人工安全审查 NOT RUN（用户暂缓）；测试基础设施镜像的 CVE 不计入产品，但生产需使用打过补丁的版本 |
+| **G-OPS** 运维 | **FAIL** | 已 PASS：100% 冻结负载 SLO、P1 11 项异步并发专项、PITR（单机）、容器内扩容 3.94×、kind 部署全部验收项、Prometheus 采集、告警触发 / 投递 / 去重 / 恢复（`MaoDatabaseDown` 端到端） | **168 h 浸泡 NOT RUN**（用户暂缓，不在移动硬盘上执行）；远端 CI NOT RUN；真实外部告警渠道 NOT RUN；异地 WAL 归档 NOT RUN；多节点 / 高可用 NOT RUN |
+| **G-ALG** 算法 | **FAIL**（不变） | 本轮未修改算法 | 新的预注册独立实验与真实标注 |
+| **G-PILOT** 真实试点 | **NOT RUN**（不变） | — | 没有授权的真实业务、用户和流量 |
+
+## rc.3 结论
+* **以 Release Candidate 形式交付**（用户已明确：不要求全部生产门禁通过）。不能声明 production-ready，不打正式 `v2.0` 标签。
+* 相对 rc.2 的修复：Helm 部署从“不可用”变为“已在 kind 中实测可用”（D-077），监控与告警从“数据库宕机时失效”变为“端到端实测有效”（D-080 / D-081），抓取改为最小权限（D-078 / D-079）。
+* 未解决：D-076（偶发测试失败，未复现、未归因）；其余缺陷均已修复。
