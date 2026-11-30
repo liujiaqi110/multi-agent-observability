@@ -1,0 +1,35 @@
+{
+ "from_ref": "bce6473",
+ "head": 6,
+ "checks": {
+  "fresh_to_head": {
+   "applied": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "at_head": true,
+   "pass": true
+  },
+  "idempotent": {
+   "second_run_applied": [],
+   "ledger_unchanged": true,
+   "pass": true
+  },
+  "upgrade": {
+   "old_head": 6,
+   "applied_by_new_code": [],
+   "at_head": true,
+   "old_rows_kept": {
+    "traces": 1,
+    "spans": 1
+   },
+   "checksum_changed_versions": [],
+   "pass": true
+  }
+ },
+ "pass": true
+}
