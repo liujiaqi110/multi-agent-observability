@@ -1,89 +1,100 @@
-# MAO · Multi-Agent Observability & Evaluation Platform
+# MAO · 多智能体可观测性与评测平台
 
-一个可本地运行、可复现的多智能体可观测性与自动化评测平台：跨 Agent 执行追踪、通信拓扑、结果/轨迹评测、故障注入、根因归因（含基线对比与反事实验证）、三种回放模式、Benchmark 与回归门禁，配套 React UI、FastAPI、SQLite/PostgreSQL、Docker Compose。
+[English](README.en.md) · **当前版本：`v2.0-rc.3`（Release Candidate，发布候选）——不是生产就绪版本。**
 
-> **v1.1** 状态与限制请先读 [`docs/reports/final_review_v1.1.md`](docs/reports/final_review_v1.1.md)；统计结果见 [`docs/reports/statistics_v1.1.md`](docs/reports/statistics_v1.1.md)，v1.0→v1.1 对比见 [`docs/reports/comparison_v1.0_v1.1.md`](docs/reports/comparison_v1.0_v1.1.md)。v1.0 报告（`final_review.md`、`benchmark.md`）保留为历史记录，其中部分结论已被更正。**本项目不是生产就绪系统**：评测数据为合成数据，人工校准未执行（NOT RUN）。
+MAO 是一个可自托管的 AgentOps 平台，覆盖多智能体执行的全过程：
+* 跨 Agent 的分布式追踪（OpenTelemetry / OTLP）与通信拓扑；
+* 结果与轨迹评测、故障注入、实验性根因归因、三种回放模式；
+* 多租户安全与持久化任务队列。
 
-## v1.1 新增
+技术栈：FastAPI + React + PostgreSQL，提供 Docker Compose 与 Helm chart 部署方式。
 
-- 5 个多 Agent 工作流：旅游规划、多 Agent RAG、软件开发、数据分析、企业审批（`src/agent_observability/scenarios/`）
-- 静默语义故障：模型生成错误、约束遗漏、信息丢失、消息篡改、事实篡改（通用故障算子，`fault_injection/operators.py`）
-- 语义感知图归因 `semantic_graph`（语义核验 + 数据血缘 + 跨跳一致性 + 传播抑制）及消融；新基线 dep_backtrack、error_propagation、LLM 归因（DeepSeek）
-- Benchmark v2：dev2 150 / cal2 50 / eval2 500 个独立任务，实体、模板、故障机制按拆分隔离；eval2 在算法与门禁冻结（tag `v1.1-freeze`）之后生成
-- 环境噪声稳健性条件、反事实中的持久故障环境、任务级配对统计（Wilson CI、配对 bootstrap、McNemar、Holm）
-- API token 认证、数据留存清理、持久化任务队列、浏览器自动化 E2E、Ollama 测试、Jaeger OTLP 兼容测试
+## 发布状态（请先阅读）
 
-## 快速开始（Windows / PowerShell）
-
-```powershell
-cd E:\AI\multi-agent-observability
-py -3.12 -m venv .venv
-.venv\Scripts\python -m pip install -e ".[dev]"
-cd frontend; pnpm install; pnpm build; cd ..
-.venv\Scripts\python -m agent_observability serve      # http://127.0.0.1:8000
-```
-
-Linux/macOS 相同，把 `.venv\Scripts\python` 换成 `.venv/bin/python`。
-
-### Docker（PostgreSQL + 独立真值库）
-
-```powershell
-$env:MAO_API_TOKEN="<choose-a-token>"; docker compose up -d --build   # http://127.0.0.1:8000（只绑定回环地址）
-```
-
-可选：`$env:MAO_MODEL_PROVIDER="deepseek"` 并设置 `DEEPSEEK_API_KEY` 后再启动，或在 UI 中按次选择 provider。
-
-## 模型 provider
-
-| provider | 说明 | 配置 |
+| 门禁 | 结论 | 含义 |
 |---|---|---|
-| `mock`（默认） | 确定性规则桩，**不是语言模型**，离线、零成本；token/cost 记为 null | 无 |
-| `deepseek` | DeepSeek API（OpenAI 兼容） | `DEEPSEEK_API_KEY`，可选 `MAO_DEEPSEEK_MODEL`、价格 `MAO_DEEPSEEK_PRICE_*` |
-| `ollama` | 本地模型（默认 qwen2.5:7b） | `MAO_OLLAMA_BASE_URL`、`MAO_OLLAMA_MODEL` |
-| `openai_compatible` | 任意兼容服务 | `MAO_OPENAI_BASE_URL/API_KEY/MODEL` |
+| G-ENG 工程 | **PASS（本地证据）** | 功能、迁移、回归、部署、回滚有实证；远端 CI 结果见本次 Release 说明 |
+| G-SEC 安全 | **INCONCLUSIVE** | 自动化扫描与负向测试通过；**没有第三方或人工安全审查** |
+| G-OPS 运维 | **FAIL** | 168 小时浸泡、外部告警渠道、异地 WAL 归档、多节点高可用均**未执行** |
+| G-ALG 算法 | **FAIL** | 归因算法未通过独立预注册实验，仅为实验性、只读功能 |
+| G-PILOT 试点 | **NOT RUN** | 没有真实业务、真实用户和真实流量 |
 
-所有配置见 [`.env.example`](.env.example)。密钥只从环境变量读取。
+* 已知问题 **D-076**：实验性归因有一次偶发测试失败，60 次复现均未再现，**原因尚未明确**（不影响平台功能）。
+* 完整门禁与证据见 [`docs/v2.0/GATE_MATRIX.md`](docs/v2.0/GATE_MATRIX.md)；发布报告见 [`docs/rc2/RELEASE_REPORT_RC3.md`](docs/rc2/RELEASE_REPORT_RC3.md)。
 
-## 常用命令
+## 经过实测的技术成果
 
-```powershell
-.venv\Scripts\python -m pytest -q                         # 离线测试（unit/integration/e2e，mock）
-.venv\Scripts\python -m pytest -q -m real_model           # 真实模型测试（需 DEEPSEEK_API_KEY）
-.venv\Scripts\python -m agent_observability run --request "Plan a 3-day trip from Tokyo to Seoul for 2 travelers with a total budget of 2500 USD."
-.venv\Scripts\python -m agent_observability benchmark --split test --seeds 1,2,3 --cf
-.venv\Scripts\python -m agent_observability gate --baseline <run_id> --candidate <run_id>
-.venv\Scripts\python -m agent_observability audit         # 数据泄漏审计（v1 历史集）
-.venv\Scripts\python -m agent_observability audit2        # v2 泄漏审计
-.venv\Scripts\python -m agent_observability benchmark2 --split eval2 --cf   # v2 基准（每任务一条记录）
-.venv\Scripts\python experiments/run_v11.py c0            # 预注册实验 C0（另有 c1 / c2 / llm）
-.venv\Scripts\python experiments/report_v11.py --c0 <id> --c1 <id> --c2 <id>
-.venv\Scripts\python -m pytest -q -m browser tests/e2e/test_ui_browser.py   # 浏览器 E2E（需 frontend/dist 与 Chromium）
-.venv\Scripts\python -m agent_observability replay <trace_id> --mode recorded
+所有数字都来自仓库中保存的原始产物，测量环境为单台 Windows 工作站 + Docker Desktop。
+
+| 方面 | 结果 | 证据 |
+|---|---|---|
+| 自动化测试 | **304 项通过，2 项跳过**；PostgreSQL 测试 **16 项通过**；变异检查 6/6、7/7 | `experiments/rc2/release/full_suite_rc3.txt`、`pg_suite_rc3.txt` |
+| 全链路异步并发 | 异步 API / OTLP 接入、异步 PostgreSQL 驱动与连接池、trace 写入与执行解耦、有界背压、在途上限、模型并发配额；11 项异步并发专项全部 PASS | [`docs/rc2/ASYNC_CONCURRENCY_REPORT.md`](docs/rc2/ASYNC_CONCURRENCY_REPORT.md) |
+| 1000 个在途任务 | 1000 个任务全部进入终态，1000 条 trace 完整，每个任务只执行一次；同时执行的任务数上限为 32（区分排队与执行） | 同上，第 4 项 |
+| 横向扩容 | 容器内 1 → 4 个 worker，积压任务吞吐 **约 3.94 倍**（3.72 → 14.72 个/秒） | [`docs/rc2/P2_PERF_FOLLOWUP.md`](docs/rc2/P2_PERF_FOLLOWUP.md) 第 6 节 |
+| 冻结负载 SLO | 100% 冻结负载下全部 SLO 通过；与 rc.1 同环境对比，延迟基本持平 | 同上，第 5 节 |
+| 分布式追踪 | OpenTelemetry SDK 与 OTLP/HTTP 接入，提供 LangGraph、OpenAI Agents SDK 适配；冻结负载下 span 完整率 100%（36000/36000） | `tests/integration/test_v15_*` |
+| 多租户安全 | PostgreSQL 行级安全（RLS）、RBAC、令牌与 OIDC 认证、审计日志；并发跨租户越权成功 0 次；Kubernetes 集群内隔离测试通过 | [`docs/rc2/KUBERNETES_REPORT.md`](docs/rc2/KUBERNETES_REPORT.md) |
+| WAL / PITR 容灾 | 实测 **RPO 14.5 秒、RTO 19.2 秒**；时间点恢复结果与快照完全一致。**限制：归档与数据库位于同一台机器、同一块磁盘，演练只覆盖容器与数据卷丢失，不覆盖整机丢失** | [`docs/rc2/DR_REPORT.md`](docs/rc2/DR_REPORT.md) |
+| Kubernetes | 在 kind 上用 Helm 实际部署；滚动更新期间 585 次探测 0 失败；worker 2 → 4 个约 2 倍提速；强杀 Pod 后自动恢复；worker 优雅退出（drain）；回滚；非 root、只读根文件系统、NetworkPolicy 实际生效 | 同上 |
+| 监控与告警 | Prometheus 抓取（最小权限令牌）+ Alertmanager：数据库宕机告警的**触发、投递、去重与恢复**端到端实测通过 | 同上 |
+
+## 架构
+
+```mermaid
+flowchart LR
+  subgraph Clients["客户端"]
+    SDK["Agent / SDK<br/>OpenTelemetry"]
+    UI["React UI"]
+    PROM["Prometheus"]
+  end
+  subgraph API["API（FastAPI，异步）"]
+    MW["鉴权 · RBAC · 在途上限 · 请求体限制"]
+    OTLP["OTLP 接入<br/>（span 上限、去重）"]
+    CTRL["任务 / trace / 评测接口"]
+    MET["/metrics<br/>（metrics_reader）"]
+  end
+  subgraph Workers["Worker（多进程，有界并发）"]
+    ORCH["编排器<br/>（DAG、背压、重试、超时）"]
+    TW["TraceWriter<br/>（按租户批量提交）"]
+    QUOTA["模型并发配额<br/>（进程 / 全局）"]
+  end
+  PG[("PostgreSQL<br/>RLS · 持久队列 · 租约与 fencing")]
+  AM["Alertmanager"]
+  SDK -->|OTLP/HTTP| OTLP
+  UI --> CTRL
+  PROM -->|抓取| MET
+  PROM --> AM
+  MW --> OTLP & CTRL & MET
+  OTLP --> PG
+  CTRL -->|入队| PG
+  PG -->|领取 / 租约| ORCH
+  ORCH --> TW --> PG
+  ORCH --> QUOTA
 ```
 
-## UI
+设计决策见 [`docs/architecture/adr-003-async-concurrency.md`](docs/architecture/adr-003-async-concurrency.md)。
 
-- **Runs & Traces**：发起运行（数据集样本或自定义请求，可叠加故障），trace 列表（全部来自真实运行，无演示数据）。
-- **Trace 详情**：通信拓扑（React Flow，边只来自消息 send/receive 链接）、时间线（ECharts）、span 树与输入输出/事件/错误、结果与轨迹评测（可选 LLM Judge、人工标注）、根因归因（三种方法 + 真值对照 + 反事实验证）、回放（事件步进 / 记录回放 / 真实重执行 / 从 checkpoint 恢复）。
-- **Benchmarks & Gate**：发起 benchmark、样本级结果、按故障类型分层、两次运行的配对门禁对比。
-- **Cost / Latency**：按 Agent 与 span 类型的延迟、错误、token、成本（null 不当 0）。
-- **Data Audit**：泄漏审计结果与指标 rubric。
+## 快速开始
 
-## 目录
-
-```
-src/agent_observability/
-  runtime/  providers/  tools/  telemetry/  storage/  api/
-  evaluation/  fault_injection/  attribution/  replay/  benchmark/
-frontend/            React + TypeScript + @xyflow/react + ECharts
-datasets/            fixtures/、dev/、calibration/、test/、stress/（samples 与 faults 分文件）
-experiments/         gates.yaml（冻结阈值）、报告脚本；runs/（运行产物，不入库）
-tests/               unit/、integration/、e2e/
-docs/                research/、architecture/、reports/、progress.md
+```bash
+python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+python -m pytest -q tests/                            # 不需要 PostgreSQL 的测试
+python -m agent_observability serve                   # 开发模式：http://127.0.0.1:8000
 ```
 
-## 文档
+* 生产 profile（Docker Compose + PostgreSQL）：`docker-compose.prod.yml`，运维手册见 `docs/v1.6/runbooks.md`。
+* Kubernetes：`deploy/helm/mao`。启用监控前，请阅读 `docs/rc2/KUBERNETES_REPORT.md` 和 `values.yaml` 中关于 `networkPolicy.metricsFromNamespaceLabel`、`metrics-token-sha256`、`<release>-api-metrics` 的说明；指标令牌通过 `mao admin issue-metrics-token` 签发。
 
-- 调研：`docs/research/open_source_review.md`
-- 架构决策：`docs/architecture/adr-001.md`；设计：`docs/architecture/design.md`
-- Benchmark：`docs/reports/benchmark.md`；缺陷记录：`docs/reports/defects.md`；最终自审：`docs/reports/final_review.md`
+## 文档索引
+
+* rc.3 发布报告：[`docs/rc2/RELEASE_REPORT_RC3.md`](docs/rc2/RELEASE_REPORT_RC3.md)
+* 门禁矩阵（含 rc.1 / rc.2 历史结论）：[`docs/v2.0/GATE_MATRIX.md`](docs/v2.0/GATE_MATRIX.md)
+* 缺陷记录 D-065–D-081：[`docs/rc2/DEFECTS_RC2.md`](docs/rc2/DEFECTS_RC2.md)
+* 安全扫描：[`docs/rc2/SECURITY_SCAN_REPORT.md`](docs/rc2/SECURITY_SCAN_REPORT.md)；发布前审核：`experiments/rc2/release/prepublish/PREPUBLISH_CHECK.md`
+* 历史版本（v1.x）报告：`docs/reports/`、`docs/v1.*`（其中部分结论已被后续版本更正）
+
+## 许可证
+
+本仓库**目前没有附带开源许可证**。在作者添加许可证之前，代码保留全部权利，仅供查看。
