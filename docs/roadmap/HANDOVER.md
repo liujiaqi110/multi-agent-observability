@@ -60,6 +60,11 @@
   * PITR 脚本加入卷身份核验和不覆盖输出（未运行）；
   * 容器扩容对照 `container_scale.py` 只完成 1 个 worker（600 个任务，156.6 s，3.83 个/秒，`experiments/rc2/perf/scale-container-20261130.log`），2/4 未跑，运行时被主动停止。
   * 当前 mao-perf 栈已 down -v，无后台进程。
+* **2026-11-30 约 11:37 Docker 数据盘第二次变为只读**：恢复后重跑扩容对照时，在创建网络一步失败（`local-kv.db: read-only file system`），日志见 `experiments/rc2/perf/scale-container-20261130b.log`。
+  * 时间对应：Win32k 700/701（显示器/电源状态）事件在 10:08 和 11:37 出现，与两次只读时间重合；`docker_data.vhdx`（位于 `C:\Users\ZhuanZ\Documents\DockerDesktopWSL\disk`）最后写入时间为 11:37:28；09:58 E: 盘（三星 T7 USB 移动硬盘）出现 11 次 Event 51 分页错误。
+  * 推测：系统息屏或睡眠打断了 Docker VM 的磁盘 I/O（推断，未证实）。
+  * 本会话未再次重启 Docker，等待用户决定。
+  * 建议：长时间实验前开启防睡眠（本应用提供 keep-awake），并检查 USB 移动硬盘的电源管理设置。
 * 恢复时的下一步（按顺序）：
   1. 重跑 `container_scale.py --image mao:rc2-d073 --items 600 --out experiments/rc2/perf/runs/scale-container-<新标签>.json`（1,2,4,2,1）。
   2. P3 `pitr_drill.py`。
