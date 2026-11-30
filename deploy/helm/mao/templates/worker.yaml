@@ -46,5 +46,8 @@ spec:
             {{- include "mao.containerSecurity" . | nindent 12 }}
           volumeMounts:
             - {name: tmp, mountPath: /tmp}
+            # D-077: PROMETHEUS_MULTIPROC_DIR must exist; the /tmp emptyDir hides anything the image has there
+            - {name: prom, mountPath: /tmp/prom}
       volumes:
         - {name: tmp, emptyDir: {}}
+        - {name: prom, emptyDir: {}}

@@ -66,6 +66,25 @@ class K:
         return sh([HELM, "--kubeconfig", str(self.kubeconfig), *a], timeout=timeout)
 
 
+def load_image(img: str, cluster: str) -> None:
+    """kind load docker-image imports --all-platforms; with Docker Desktop's containerd image store a pulled
+    multi-platform image only has the local platform's layers ("content digest ... not found"). Fall back to a
+    single-platform archive (docker save --platform linux/amd64 + kind load image-archive)."""
+    try:
+        sh([KIND, "load", "docker-image", img, "--name", cluster], timeout=900)
+        return
+    except RuntimeError as exc:
+        if "not found" not in str(exc):
+            raise
+    tar = Path(tempfile.mkdtemp(prefix="mao-kindimg-")) / "img.tar"
+    try:
+        sh(["docker", "save", "--platform", "linux/amd64", "-o", str(tar), img], timeout=900)
+        sh([KIND, "load", "image-archive", str(tar), "--name", cluster], timeout=900)
+    finally:
+        shutil.rmtree(tar.parent, ignore_errors=True)
+    RES.setdefault("image_load_fallback", []).append(img)
+
+
 def record(name: str, status: str, **evidence) -> None:
     RES["checks"][name] = {"status": status, **evidence}
     print(f"[{status}] {name} {json.dumps(evidence, default=str)[:300]}", flush=True)
@@ -160,6 +179,8 @@ def main() -> int:
     ap.add_argument("--cluster", default="mao-kindv")
     ap.add_argument("--out", required=True)
     ap.add_argument("--keep", action="store_true")
+    ap.add_argument("--node-image", default="kindest/node:v1.33.1@sha256:050072256b9a903bd914c0b2866828150cb229cea0efe5892e2b644d5dd3b34f")
+    ap.add_argument("--skip-monitoring", action="store_true")
     ap.add_argument("--reuse", action="store_true")
     a = ap.parse_args()
     out = Path(a.out)
@@ -176,11 +197,13 @@ def main() -> int:
     created = False
     try:
         if a.cluster not in clusters:
-            sh([KIND, "create", "cluster", "--name", a.cluster, "--wait", "180s"], timeout=900)
+            sh([KIND, "create", "cluster", "--name", a.cluster, "--image", a.node_image, "--wait", "180s"], timeout=900)
             created = True
         k.kubeconfig.write_text(sh([KIND, "get", "kubeconfig", "--name", a.cluster]), encoding="utf-8")
-        for img in (a.image, PG_IMAGE):
-            sh([KIND, "load", "docker-image", img, "--name", a.cluster], timeout=900)
+        import kind_extra as X  # noqa: PLC0415 - same directory
+        RES["node_image"] = a.node_image
+        for img in (a.image, PG_IMAGE) + (() if a.skip_monitoring else (X.PROM_IMAGE, X.AM_IMAGE)):
+            load_image(img, a.cluster)
         RES["k8s_version"] = k.kubectl("version", "-o", "json", check=False)[:400]
         owner_pw, app_pw = secrets.token_urlsafe(24), secrets.token_urlsafe(24)
         k.kubectl("create", "namespace", NS, check=False)
@@ -296,6 +319,14 @@ def main() -> int:
         record("worker_drain", "PASS" if final.startswith("succeeded") and del_s <= 45 else "FAIL", item=iid,
                leased_by=holder, deleted_pod=victim, delete_seconds=del_s, final=final,
                drain_log_lines=[ln for ln in logs.splitlines() if "drain" in ln.lower()][-5:])
+        # ---- rc.2 additions: horizontal worker scaling, force-kill recovery, tenant isolation
+        for fn, args in ((X.worker_scaling, (k, record, wait_ready)),
+                         (X.pod_kill_recovery, (k, record, wait_ready, prober, prober_result, a.image)),
+                         (X.tenant_isolation, (k, record))):
+            try:
+                fn(*args)
+            except Exception as exc:  # noqa: BLE001 - recorded as a failed check, the run continues
+                record(fn.__name__, "FAIL", error=f"{type(exc).__name__}: {str(exc)[-400:]}")
         # ---- rollback
         t0 = time.time()
         k.helm("rollback", REL, "1", "-n", NS, "--wait", "--timeout", "10m")
@@ -305,6 +336,11 @@ def main() -> int:
                         "jsonpath={.spec.template.spec.containers[0].env[?(@.name=='MAO_RETENTION_DAYS')].value}")
         record("rollback", "PASS" if ok and env.strip() == "30" else "FAIL", seconds=round(time.time() - t0, 1),
                retention_days_after=env.strip())
+        if not a.skip_monitoring:
+            try:
+                X.monitoring_alerting(k, record, wait_ready, a.image)
+            except Exception as exc:  # noqa: BLE001
+                record("monitoring_alerting", "FAIL", error=f"{type(exc).__name__}: {str(exc)[-400:]}")
         return 0 if all(c["status"] == "PASS" for c in RES["checks"].values()) else 1
     finally:
         RES["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")

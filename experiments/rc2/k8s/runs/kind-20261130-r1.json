@@ -1,0 +1,11 @@
+{
+ "checks": {},
+ "image": "mao:v2.0-rc.2",
+ "cluster": "mao-kindv",
+ "kind": "kind v0.29.0 go1.24.2 windows/amd64",
+ "helm": "v3.18.4+gd80839c",
+ "started": "2026-11-30T13:39:04+0800",
+ "note": "single-node kind: functional verification only, NOT production HA",
+ "node_image": "kindest/node:v1.33.1@sha256:050072256b9a903bd914c0b2866828150cb229cea0efe5892e2b644d5dd3b34f",
+ "finished": "2026-11-30T13:40:47+0800"
+}

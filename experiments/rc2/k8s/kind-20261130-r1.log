@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "E:\AI\mao-v13\experiments\rc2\k8s\kind_verify.py", line 336, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "E:\AI\mao-v13\experiments\rc2\k8s\kind_verify.py", line 187, in main
+    sh([KIND, "load", "docker-image", img, "--name", a.cluster], timeout=900)
+  File "E:\AI\mao-v13\experiments\rc2\k8s\kind_verify.py", line 52, in sh
+    raise RuntimeError(f"{' '.join(args[:4])} ... failed ({r.returncode}): {r.stderr.strip()[-600:]}")
+RuntimeError: E:\AI\.tools\kind.exe load docker-image postgres:16-alpine ... failed (1): Image: "postgres:16-alpine" with ID "sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d" not yet present on node "mao-kindv-control-plane", loading...
+ERROR: failed to load image: command "docker exec --privileged -i mao-kindv-control-plane ctr --namespace=k8s.io images import --all-platforms --digests --snapshotter=overlayfs -" failed with error: exit status 1
+
+Command Output: ctr: rpc error: code = NotFound desc = content digest sha256:f9033c333585b55661ab030434d48fa578b1d7c148af5286da91f9eefdbeee18: not found
