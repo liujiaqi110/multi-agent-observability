@@ -1,0 +1,34 @@
+# v2.0-rc.3 公开发布前检查（2026-11-30）
+
+结论：**发布未执行（停止并报告）。** 没有发现真实密钥泄露，但存在发布阻断项和一个未完成的检查项。
+
+## 1. 密钥扫描（Gitleaks，本地已有镜像，默认规则 + 仓库 `.gitleaks.toml`）
+
+| 范围 | 结果 | 原始数据 |
+|---|---|---|
+| 发布分支 `feature/v2.0-production-release` 的全部 84 个提交 | 39 条发现，逐条核对后**全部为误报** | `gitleaks_history.json` |
+| 当前工作区（约 127 MB） | 同样 39 条，全部为误报 | `gitleaks_tree.json` |
+
+逐条核对（generic-api-key 规则）：
+* 34 条：ZAP 扫描报告中的 URL `http://api:8000/...`，主机名为 `api`；
+* 4 条：kind 日志中 `"api_killed": "<Pod 名>"`，例如 `mao-api-5d49678bcb-h5f75`；
+* 1 条：`src/agent_observability/queue/handlers.py:79` 代码中的 `item.tenant_key, ...`。
+
+## 2. 未完成的检查
+
+* “按内容比对本机测试密码 / 令牌文件，确认这些值没有进入任何提交”这一步被本机权限系统拦截（判定为可能泄露敏感信息），**没有执行**，也没有绕过。目前只有 Gitleaks 规则扫描作为依据。是否需要补做，由用户决定。
+
+## 3. 个人信息
+
+* 提交作者：85 个提交全部是 `MAO Dev Agent <dev-agent@localhost>`；仓库中没有用户邮箱。
+* Windows 用户名 `ZhuanZ` 出现在 4 个文件的本机路径中：`docs/roadmap/HANDOVER.md`（含本机测试密钥文件的存放路径，不含内容）、`experiments/rc2/perf/runs/otlp-profile-head-20261130.txt`、`experiments/rc2/release/full_suite_d075.txt`、`experiments/v2.0/logs/bringup_prod_run1_FAIL.out`。公开发布前是否脱敏，由用户决定。
+
+## 4. 发布阻断项
+
+1. **没有配置任何 git 远端**：本 worktree 与主仓库 `E:\AI\multi-agent-observability` 的 `git remote -v` 都为空，本会话没有可用的“已授权 GitHub 目标仓库”信息。
+2. **本机没有安装 GitHub CLI（`gh`）**，无法通过命令行创建仓库或 Release。
+3. 创建公开仓库并推送属于公开发布，属于不可撤回的对外操作。需要用户提供或确认：目标仓库地址、仓库可见性、推送范围（建议只推送 `feature/v2.0-production-release` 分支和 `v2.0-rc.1/2/3` 三个标签），以及是否先处理上面第 2、3 节。
+
+## 5. 其他安全状态（来自 GATE_MATRIX rc.3）
+
+产品镜像 pip-audit 0、Trivy 0；没有未修复的 Critical/High 产品缺陷；第三方安全审查 NOT RUN（用户暂缓）。
