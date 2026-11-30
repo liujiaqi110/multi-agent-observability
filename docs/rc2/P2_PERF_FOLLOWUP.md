@@ -1,6 +1,6 @@
 # rc.2 P2 性能对照后续（2026-11-30 会话）
 
-状态：**部分完成。** 下列需要 PostgreSQL / Docker 的实验因 Docker Desktop 故障（见第 4 节）尚未运行。脚本已写好，原始数据为空，结论只写到证据允许的程度。
+状态（2026-11-30 更新）：Docker 已由本会话按用户授权重启恢复。OTLP 回退**已归因并修复（D-073）**；第 10 项**已复测并改判 PASS**；全局配额释放**已在真实 PG 上验证（D-072）**。M1 重复运行与容器内 1/2/4 worker 对照仍未运行（第 3 节）。
 
 ## 1. OTLP P50 回退（M0 约 20–22 ms → M1 约 26–27 ms）
 
@@ -38,7 +38,11 @@
 * 变体：仅 `_prepare`；当前异步路径；异步路径关闭 span 上限查询；同一事务体在同步驱动 + 线程中执行（开启/关闭上限查询，后者即 rc.1 等价）；`SELECT 1` 单次往返（异步 / 同步 + 线程）。
 * 同时统计每请求的语句数。
 
-**状态：NOT RUN（Docker 故障）。根因暂未确认**，在消融数据出来之前不做任何代码修改。
+**结果（`runs/otlp-ablation-20261130.json`，进程内、P50）**：`_prepare` 0.34 ms（F3 可忽略）；异步当前 14.7、关闭上限 13.7、同步+线程关闭上限（rc.1 等价）13.3 ms。数据层合计只多约 1.4 ms（F1 约 1.0、F2 约 0.4）。
+
+**HTTP 层对照（`runs/otlp-http-ab-20261130.json`，同机同库，ABAB 两轮）**：rc.1 14.7 ms 对当前 21.4 ms，复现了回退；服务端处理耗时同样多出约 7 ms。cProfile（`runs/otlp-profile-head-20261130.txt`）显示 SQL 编译占大头：`_extend_values_for_multiparams`、512 个绑定参数、psycopg `_query2pg_nocache`。
+
+**根因（D-073）**：rc.2 把 OTLP 批量插入从 executemany 改成了 `insert().values([...])`，每个请求都重新编译。改回 executemany 后（`runs/otlp-http-ab-after-d073.json`）P50 为 16.8 ms，rc.1 为 15.0 ms。剩余约 1.7 ms 已归因：P0 span 上限查询约 0.75 ms（有意的配额检查），异步驱动约 1 ms。容器内 M1 复测尚未进行。
 
 ## 2. P1 第 10 项复测（多进程压测端）
 
@@ -52,17 +56,20 @@
   3. 服务端 `mao_http_request_duration_seconds` 直方图在每个阶段的增量。
 * 另有对照组：同样 400 个客户端放在单个进程中（复现首次配置），连接同一服务端。
 
-**状态：NOT RUN（Docker 故障）。第 10 项延迟归因仍为 INCONCLUSIVE。**
+**结果**：已运行（`raw/overload_mp.json`），归因完成，第 10 项改判 PASS，详见 `ASYNC_CONCURRENCY_REPORT.md` 第 10 节。
 
 ## 3. 其余待运行（脚本状态）
 
 | 项 | 脚本 | 状态 |
 |---|---|---|
-| 全局模型配额：崩溃、取消、数据库断连后槽位释放（生产配置） | 扩展 `p1_workers.py model_quota`（崩溃释放已在 P1 测过；取消与断连未测） | NOT RUN |
+| 全局模型配额：崩溃、取消、数据库断连后槽位释放 | 崩溃：P1 `model_quota.json`；取消与断连：`tests/integration/test_rc2_model_quota_release_pg.py` | **PASS**（D-072） |
 | M1 重复运行（≥2 次） | `experiments/rc2/perf/perf_run.py --image mao:rc2-async` | NOT RUN |
 | 容器内 1/2/4 worker 对照 | 同上，加 worker 进程数参数 | NOT RUN |
 
-## 4. 外部阻塞：Docker Desktop 故障
+## 4. Docker Desktop 故障记录（已恢复）
+
+* 恢复：用户授权后执行 `docker desktop restart`，引擎 29.5.2 恢复；用户的 24 个容器按各自的重启策略自动启动；重启后未见新的 I/O 错误；`mao-pg-test` 已手动启动，可正常读写。数据盘出现 I/O 错误的根本原因（宿主磁盘或 VHDX）未查明，建议用户关注。
+
 
 * 现象：`docker version` 返回 `Docker Desktop is unable to start`；WSL 发行版 `docker-desktop` 为 Stopped。
 * VM 日志（`%LOCALAPPDATA%\Docker\log\vm\init.log`）记录：2026-11-30 02:08 UTC，Docker 数据盘（`sdd`）出现 `EXT4-fs warning … I/O error` 和 `Buffer I/O error`，文件系统变为只读（`read-only file system`），随后 dockerd 退出。

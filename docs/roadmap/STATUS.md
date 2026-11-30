@@ -1,6 +1,6 @@
 # STATUS (live breakpoint)
 
-Last update: 2026-11-30 (+08:00)，第二次会话。**交接断点：见 `docs/roadmap/HANDOVER.md` 第 1、5、6 节。** rc.1 = bce6473 未移动，rc.2 标签未创建。本次完成：D-071 修复（变异脚本，P0 6/6、R3 7/7 复测）；D-072 修复（全局模型槽位泄漏、释放失败丢弃响应；代码审查发现，单元回归）；本地 CI 复刻中不需要 Docker 的作业全部通过（`experiments/rc2/ci/local-20261130/`）；浸泡运行器机制修复与测试；kind_verify、多进程过载复测、OTLP 消融脚本已写好。**外部阻塞：Docker Desktop 数据盘 I/O 错误后无法启动**（详见 `docs/rc2/P2_PERF_FOLLOWUP.md` 第 4 节），所有需要 PostgreSQL/Docker 的实验 NOT RUN。
+Last update: 2026-11-30 (+08:00)，第二次会话。**交接断点：见 `docs/roadmap/HANDOVER.md` 第 5.0 节。** rc.1 = bce6473 未移动，rc.2 标签未创建。本次：修复 D-071/D-072/D-073（OTLP P50 回退根因：批量插入每请求重新编译，已修复）；P1 第 10 项多进程复测改判 PASS（P1 11 项全部 PASS）；全局配额取消/断连释放已在真实 PG 上验证；本地 CI 复刻（不需 Docker 部分）全部通过。Docker 上午故障，已经用户授权重启恢复。未完成：M1 复测与容器内扩容（需重建镜像）、P3–P6。
 
 | Version | Branch / tag | Gate | Report |
 |---|---|---|---|
