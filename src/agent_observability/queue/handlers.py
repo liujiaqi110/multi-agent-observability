@@ -102,10 +102,15 @@ def make_handlers(ctx: AppContext) -> dict[str, Any]:
                 except ProviderError as exc:
                     raise PermanentError(str(exc)) from exc
             res = await evaluate_trace(ctx.store, tid, p.get("expected"), judges=judges)
-        final = t.get("status") in ("completed", "failed", "cancelled") and t.get("ended_at") is not None
+        external = t.get("scenario_id") == "external"  # OTLP-ingested: the platform cannot know when it is complete
+        final = None if external else (t.get("status") in ("completed", "failed", "cancelled")
+                                       and t.get("ended_at") is not None)
         out = {"trace_id": tid, "evaluation_run_id": res["evaluation_run_id"], "summary": summarize(res["results"]),
                "trace_status": t.get("status"), "trace_final": final}
-        if not final:  # AGENTS.md 4.1: never evaluate an unfinished trace without saying so
+        if external:  # review finding: say "unknown" instead of wrongly calling a finished external trace unfinished
+            out["warning"] = ("external (OTLP) trace: completeness is unknown to the platform; spans exported later "
+                              "are not included in this evaluation")
+        elif not final:  # AGENTS.md 4.1: never evaluate an unfinished trace without saying so
             out["warning"] = "trace not finished: evaluation is provisional and based on a partial trace"
         return out
 

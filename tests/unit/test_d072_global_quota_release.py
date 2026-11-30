@@ -102,7 +102,7 @@ def test_model_response_survives_a_release_failure(monkeypatch):
 
     c = FakeConn(unlock_fails=True)
     g = slots([c])
-    monkeypatch.setattr(L, "_slots", lambda url, limit: g)
+    monkeypatch.setattr(L, "_slots", lambda *a: g)
     p = L.ConcurrencyLimitedProvider(Inner(), 2, global_url="postgresql://x")
     assert asyncio.run(p.complete()) == "RESPONSE"
     assert c.invalidated
@@ -118,3 +118,33 @@ def test_successful_release_returns_the_connection_to_the_pool():
 
     c = asyncio.run(go())
     assert c.closed and not c.invalidated and not c.held
+
+
+def test_d075_pool_timeout_is_retried_and_ends_in_model_quota_timeout():
+    from sqlalchemy.exc import TimeoutError as SATimeout
+
+    class Busy:
+        calls = 0
+
+        async def connect(self):
+            Busy.calls += 1
+            raise SATimeout("pool exhausted by another model's calls")
+
+    g = L.GlobalSlots.__new__(L.GlobalSlots)
+    g.engine = Busy()
+    with pytest.raises(L.ModelQuotaTimeout):
+        asyncio.run(g.acquire("m", 2, 0.3))
+    assert Busy.calls >= 2  # retried within the deadline, not one 30 s pool wait
+
+
+def test_d075_each_model_key_has_its_own_slot_pool():
+    async def go():
+        a = L._slots("postgresql+psycopg://u:p@127.0.0.1:1/x", 2, "model-a")
+        b = L._slots("postgresql+psycopg://u:p@127.0.0.1:1/x", 2, "model-b")
+        a2 = L._slots("postgresql+psycopg://u:p@127.0.0.1:1/x", 2, "model-a")
+        for g in {id(a): a, id(b): b}.values():
+            await g.engine.dispose()
+        return a, b, a2
+
+    a, b, a2 = asyncio.run(go())
+    assert a is a2 and a is not b

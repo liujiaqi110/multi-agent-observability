@@ -1,0 +1,23 @@
+{
+ "target_hours": 0.05,
+ "accumulated_s": 301.91281843185425,
+ "segments": 5,
+ "interruptions": [
+  {
+   "from": 1796015781.9485312,
+   "to": 1796015802.3993857,
+   "gap_s": 20.5
+  }
+ ],
+ "first_start": 1796015600.358256,
+ "last_end": 1796015924.3477132,
+ "stopped_reason": "stop_file",
+ "guard_trips": [],
+ "continuous": false,
+ "resumes": [
+  {
+   "at": 1796015802.3993857,
+   "gap_s": 20.5
+  }
+ ]
+}

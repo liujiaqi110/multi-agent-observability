@@ -1,0 +1,7 @@
+{
+ "run1_completed": true,
+ "all_segments_complete": true,
+ "no_5xx": true,
+ "stop_file_honoured": true,
+ "gap_recorded_as_interruption": true
+} pass= True

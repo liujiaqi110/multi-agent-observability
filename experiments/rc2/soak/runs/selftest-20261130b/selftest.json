@@ -1,0 +1,106 @@
+{
+ "image": "mao:rc2-d073",
+ "started": "2026-11-30T13:13:05+0800",
+ "runs": [
+  {
+   "run": 1,
+   "exit": 0,
+   "seconds": 182.0,
+   "stderr_tail": ""
+  },
+  {
+   "run": 2,
+   "exit": 0,
+   "seconds": 122.4,
+   "stderr_tail": ""
+  }
+ ],
+ "state": {
+  "target_hours": 0.05,
+  "accumulated_s": 301.91281843185425,
+  "segments": 5,
+  "interruptions": [
+   {
+    "from": 1796015781.9485312,
+    "to": 1796015802.3993857,
+    "gap_s": 20.5
+   }
+  ],
+  "first_start": 1796015600.358256,
+  "last_end": 1796015924.3477132,
+  "stopped_reason": "stop_file",
+  "guard_trips": [],
+  "continuous": false,
+  "resumes": [
+   {
+    "at": 1796015802.3993857,
+    "gap_s": 20.5
+   }
+  ]
+ },
+ "segments": [
+  {
+   "segment": 1,
+   "seconds": 60.6,
+   "requests_sent": 2400,
+   "5xx": 0,
+   "otlp_spans_accepted": 6000,
+   "otlp_spans_stored": 6000,
+   "completeness": 1.0,
+   "work_enqueued": 300,
+   "disk_free_gb": 1468.2
+  },
+  {
+   "segment": 2,
+   "seconds": 60.7,
+   "requests_sent": 2400,
+   "5xx": 0,
+   "otlp_spans_accepted": 6000,
+   "otlp_spans_stored": 6000,
+   "completeness": 1.0,
+   "work_enqueued": 300,
+   "disk_free_gb": 1468.2
+  },
+  {
+   "segment": 3,
+   "seconds": 59.3,
+   "requests_sent": 2345,
+   "5xx": 0,
+   "otlp_spans_accepted": 5860,
+   "otlp_spans_stored": 5860,
+   "completeness": 1.0,
+   "work_enqueued": 293,
+   "disk_free_gb": 1468.2
+  },
+  {
+   "segment": 4,
+   "seconds": 60.6,
+   "requests_sent": 2400,
+   "5xx": 0,
+   "otlp_spans_accepted": 6000,
+   "otlp_spans_stored": 6000,
+   "completeness": 1.0,
+   "work_enqueued": 300,
+   "disk_free_gb": 1468.2
+  },
+  {
+   "segment": 5,
+   "seconds": 60.6,
+   "requests_sent": 2400,
+   "5xx": 0,
+   "otlp_spans_accepted": 6000,
+   "otlp_spans_stored": 6000,
+   "completeness": 1.0,
+   "work_enqueued": 300,
+   "disk_free_gb": 1468.2
+  }
+ ],
+ "checks": {
+  "run1_completed": true,
+  "all_segments_complete": true,
+  "no_5xx": true,
+  "stop_file_honoured": true,
+  "gap_recorded_as_interruption": true
+ },
+ "pass": true
+}

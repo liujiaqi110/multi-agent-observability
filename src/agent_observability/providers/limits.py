@@ -31,6 +31,8 @@ import time
 import weakref
 from typing import Any
 
+from sqlalchemy.exc import TimeoutError as SATimeout
+
 from .base import ModelResponse, ProviderError
 
 log = logging.getLogger("agent_observability.model_quota")
@@ -77,7 +79,7 @@ class GlobalSlots:
         from ..storage.aio import async_url
 
         self.engine = create_async_engine(async_url(url), pool_size=max(1, limit), max_overflow=0,
-                                          pool_timeout=30, pool_pre_ping=True)
+                                          pool_timeout=2, pool_pre_ping=True)  # short: the retry loop enforces the deadline
 
     async def acquire(self, key: str, limit: int, timeout_s: float):
 
@@ -85,7 +87,17 @@ class GlobalSlots:
         deadline = time.monotonic() + timeout_s
         backoff = 0.02
         while True:
-            conn = await self.engine.connect()
+            try:
+                conn = await self.engine.connect()
+            except SATimeout:  # D-075: no pooled connection right now = no slot right now; bounded by the deadline
+                conn = None
+            if conn is None:
+                if time.monotonic() >= deadline:
+                    raise ModelQuotaTimeout(f"no global model slot for {key} within {timeout_s:.0f}s (limit {limit})",
+                                            code="model_quota_timeout", retryable=True)
+                await asyncio.sleep(min(backoff, max(0.0, deadline - time.monotonic())) * (0.5 + random.random()))
+                backoff = min(0.5, backoff * 2)
+                continue
             try:
                 for slot in random.sample(range(limit), limit):
                     got = (await conn.execute(_TRY, {"k": k1, "s": slot})).scalar()
@@ -133,16 +145,21 @@ async def _discard(conn) -> None:
     """Invalidate (physically close) a slot connection, even under cancellation, without raising."""
     try:
         await asyncio.shield(conn.invalidate())
-    except BaseException:  # noqa: BLE001 - best effort; a dead connection holds no lock on the server
+    except asyncio.CancelledError:  # review: never swallow cancellation (the shielded invalidate still completes)
+        raise
+    except Exception:  # noqa: BLE001 - best effort; a dead connection holds no lock on the server
         pass
 
 
-def _slots(url: str, limit: int) -> GlobalSlots:
+def _slots(url: str, limit: int, key: str = "") -> GlobalSlots:
+    """One slot engine per (event loop, database, model key) -- D-075: a shared pool of ``limit`` connections let one
+    model's calls starve another model's slot acquisition. Connection budget: per process and model key at most
+    ``limit`` connections."""
     loop = asyncio.get_running_loop()
     per_loop = _SLOTS.setdefault(loop, {})
-    g = per_loop.get(url)
+    g = per_loop.get((url, key))
     if g is None:
-        g = per_loop[url] = GlobalSlots(url, limit)
+        g = per_loop[(url, key)] = GlobalSlots(url, limit)
     return g
 
 
@@ -168,7 +185,8 @@ class ConcurrencyLimitedProvider:
             held = None
             if self.global_url:
                 t1 = time.perf_counter()
-                held = await _slots(self.global_url, self.limit).acquire(self.key, self.limit, self.queue_timeout_s)
+                held = await _slots(self.global_url, self.limit, self.key).acquire(self.key, self.limit,
+                                                                                  self.queue_timeout_s)
                 self.stats["global_wait_s"] += time.perf_counter() - t1
             try:
                 self.stats["wait_s"] += time.perf_counter() - t0
