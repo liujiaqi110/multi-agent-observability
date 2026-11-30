@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "splits": [
+    "dev2",
+    "cal2",
+    "eval2"
+  ],
+  "findings": [],
+  "checks": {
+    "exact_request_overlap": [],
+    "near_duplicates": {
+      "threshold": 0.8,
+      "count": 0,
+      "examples": []
+    },
+    "template_text_overlap": {
+      "dev2~cal2": {},
+      "dev2~eval2": {},
+      "cal2~eval2": {}
+    },
+    "entity_pool_overlap": {
+      "dev2~cal2": [],
+      "dev2~eval2": [],
+      "cal2~eval2": []
+    },
+    "foreign_entities_in_requests": [],
+    "mechanism_overlap_eval_vs_dev_cal": [],
+    "label_keys_in_samples": {
+      "dev2": [],
+      "cal2": [],
+      "eval2": []
+    },
+    "attribution_transitive_imports": [],
+    "dataset_versions": {
+      "dev2": "v2/dev2@0a59435bc11a+7bfa706fd064",
+      "cal2": "v2/cal2@986ddda99d73+ad28f3c887e7",
+      "eval2": "v2/eval2@2224fe8e9660+82881b7a4efa"
+    }
+  },
+  "limitations": [
+    "Near-duplicate check is lexical; paraphrase-level leakage is not detected.",
+    "Travel origins and the shared catalog/KB/table are the same 'world' across splits; only the entities sampled for tasks are partitioned.",
+    "Fault TYPES are shared across splits by necessity; mechanisms (type, target, operator) of the evaluation split are disjoint from dev/cal."
+  ]
+}

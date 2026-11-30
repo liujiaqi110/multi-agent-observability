@@ -1,0 +1,75 @@
+{
+ "host": "Windows-11-10.0.22621-SP0",
+ "python": "3.12.10",
+ "replica": "local Windows (not ubuntu-latest)",
+ "git_head": "47207e29d5b8691920df478938bdbe8a7359d9e6",
+ "jobs": {
+  "lint_ruff": {
+   "exit": 0,
+   "status": "PASS",
+   "seconds": 0.1,
+   "last": "All checks passed!"
+  },
+  "unit_security": {
+   "exit": 0,
+   "status": "PASS",
+   "seconds": 25.6,
+   "last": "108 passed, 6 deselected in 22.63s"
+  },
+  "leakage_audit_v1": {
+   "exit": 0,
+   "status": "PASS",
+   "seconds": 0.4,
+   "last": "}"
+  },
+  "leakage_audit_v2": {
+   "exit": 0,
+   "status": "PASS",
+   "seconds": 1.5,
+   "last": "}"
+  },
+  "leakage_audit_v3": {
+   "exit": 0,
+   "status": "PASS",
+   "seconds": 1.4,
+   "last": "}"
+  },
+  "integration_e2e_no_pg": {
+   "exit": 0,
+   "status": "PASS",
+   "seconds": 58.1,
+   "last": "172 passed, 2 skipped, 13 deselected in 55.56s"
+  },
+  "sdk_contract": {
+   "exit": 0,
+   "status": "PASS",
+   "seconds": 7.6,
+   "last": "6 passed in 5.74s"
+  },
+  "bandit": {
+   "exit": 0,
+   "status": "PASS",
+   "seconds": 1.5,
+   "last": ""
+  },
+  "helm_lint": {
+   "exit": 0,
+   "status": "PASS",
+   "seconds": 0.5,
+   "last": "1 chart(s) linted, 0 chart(s) failed"
+  },
+  "helm_template": {
+   "exit": 0,
+   "status": "PASS",
+   "seconds": 0.2,
+   "last": "        - {name: tmp, emptyDir: {}}"
+  }
+ },
+ "not_run": {
+  "pg_suite": "needs PostgreSQL (mao-pg-test container) -- run separately with -m pg",
+  "migration_check": "needs an isolated PostgreSQL instance (DROPs the schema)",
+  "frontend_build / browser_e2e / pnpm_audit": "pnpm + Playwright Chromium not part of this replica",
+  "gitleaks / trivy_config / image / sbom": "run as Docker containers in the workflow",
+  "kind_deploy": "needs Docker (kind)"
+ }
+}

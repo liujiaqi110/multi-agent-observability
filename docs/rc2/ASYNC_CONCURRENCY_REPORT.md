@@ -43,7 +43,7 @@ Python 3.12.10；mock 模型（无真实推理）或本地桩模型（`model_stu
 * 全部 6 项 SLO PASS（M0 也全部 PASS）；完整率 1.0（36000/36000 span），1800/1800 工作项 succeeded。
 * step_100 P95：list_traces 13.3 ms（M0 25.5）、get_work 14.1（26.4）、enqueue 21.9（39.8）、OTLP 34.4（34.0）；burst_300 P95：18.9/23.6/26.4/37.6（M0 62.0/61.0/74.4/91.2）。
 * 负载结束后排空 0.16 s（M0 5.36 s）；pg_stat_statements 调用总数 566k（M0 884k，−36%），语句总耗时 25.5 s（M0 39.5 s）。
-* 回退项：OTLP P50 约 27 ms（M0 约 20–22 ms），仍远低于 500 ms 目标；推测与 OTLP 路径按 trace 的 advisory 事务锁及异步驱动开销有关，未做 profiling 归因（记录为待查）。
+* 回退项：OTLP P50 约 27 ms（M0 约 20–22 ms），仍远低于 500 ms 目标。**更正（2026-11-30）**：原推测的 advisory 事务锁不成立（冻结负载无 event，不加锁）；固定开销分析与消融计划见 `docs/rc2/P2_PERF_FOLLOWUP.md`，尚未归因。
 * 限制：M0/M1 各 1 次运行；Docker Desktop（WSL2）单机；同机其他容器（Dify/FastGPT 等）处于运行状态但未施加负载。
 
 ## 4. 1000 在途任务

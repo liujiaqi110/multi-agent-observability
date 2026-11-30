@@ -5,8 +5,9 @@ against a running stack in fixed-length segments and records every segment; noth
   OTLP spans accepted vs stored, work-item status, container resources, disk free) and ``<out>/state.json``
 * resume: re-running with the same ``--out`` continues the accumulated duration; any gap between the previous
   segment's end and the new start is recorded as an INTERRUPTION -- an interrupted run is never reported as continuous
-* safe stop: create ``<out>/STOP`` (or Ctrl+C / SIGTERM) -> the current segment finishes, state is written, exit 0
-* fault exit: stops with exit 3 when a guard trips: 5xx rate of a segment > --max-5xx-rate, completeness of a segment
+* safe stop: create ``<out>/STOP`` (or Ctrl+C / SIGTERM) -> the current segment finishes, state is written, exit 0;
+  re-running with the same ``--out`` consumes the STOP file (renamed, recorded as ``resumed_after_stop``)
+* fault exit: stops with exit 3 when a segment raises (recorded as ``segment_error``) or a guard trips: 5xx rate of a segment > --max-5xx-rate, completeness of a segment
   < --min-completeness, free disk < --min-free-gb, or the API is not ready for --max-unready-s
 * the 30-day SLO is NOT proven by this run; the report must state the actual continuous duration
 
@@ -99,6 +100,9 @@ async def main_async(a) -> int:
     if st["last_end"] is not None and now - st["last_end"] > a.segment_minutes * 60 * 0.5 + 60:
         st["interruptions"].append({"from": st["last_end"], "to": now, "gap_s": round(now - st["last_end"], 1)})
     st["first_start"] = st["first_start"] or now
+    if stop_file.exists():  # a STOP left by the previous run: re-running is an explicit resume, record it
+        stop_file.rename(out / f"STOP.consumed-{int(now)}")
+        st.setdefault("resumed_after_stop", []).append(now)
     stopping = {"flag": False}
 
     def _stop(*_):
@@ -120,7 +124,14 @@ async def main_async(a) -> int:
         unready_since = None
         secs = min(a.segment_minutes * 60, a.hours * 3600 - st["accumulated_s"])
         t0 = time.time()
-        r = await segment(lt, secs)
+        try:
+            r = await segment(lt, secs)
+        except Exception as exc:  # noqa: BLE001 - fault exit: record it, never die without state
+            st["guard_trips"].append({"t": time.time(), "guard": "segment_error",
+                                      "error": f"{type(exc).__name__}: {str(exc)[:300]}"})
+            st["stopped_reason"] = "guard:segment_error"
+            write_state(sp, st)
+            return 3
         t1 = time.time()
         free_gb = shutil.disk_usage(str(ROOT)).free / 1e9
         rec = {"segment": st["segments"] + 1, "start": t0, "end": t1, "seconds": round(t1 - t0, 1),
