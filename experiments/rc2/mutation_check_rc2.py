@@ -4,7 +4,6 @@ experiments/v1.6/mutation_check_r3.py. Writes nothing; prints one line per mutat
 from __future__ import annotations
 
 import os
-import subprocess
 import sys
 from pathlib import Path
 
@@ -24,27 +23,31 @@ MUTATIONS = [
 
 def main() -> int:
     sys.path.insert(0, str(ROOT / "experiments"))
-    from mutation_guard import atomic_write, exclusive_run, restore_and_verify  # D-063
+    from mutation_guard import (  # D-063/D-071
+        atomic_write,
+        exclusive_run,
+        read_exact,
+        restore_and_verify,
+        run_tests,
+    )
 
     with exclusive_run():
-        return _main(atomic_write, restore_and_verify)
+        return _main(atomic_write, restore_and_verify, read_exact, run_tests)
 
 
-def _main(atomic_write, restore_and_verify) -> int:
+def _main(atomic_write, restore_and_verify, read_exact, run_tests) -> int:
     bad = 0
     for name, rel, old, new, test in MUTATIONS:
         p = ROOT / rel
-        orig = p.read_text(encoding="utf-8")
+        orig = read_exact(p)  # D-071: no newline translation
         assert old in orig, (name, "anchor not found")
         try:
             atomic_write(p, orig.replace(old, new, 1))
-            try:  # rc.2: a mutated test that hangs must not hang the whole check (counted as caught, reported)
-                r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", test], cwd=ROOT,
-                                   capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
-                                   timeout=240)
-                last = (r.stdout.strip().splitlines() or ["?"])[-1]
-            except subprocess.TimeoutExpired:
-                last = "error: test timed out after 240 s (hang)"
+            # rc.2: a mutated test that hangs must not hang the whole check (counted as caught, reported);
+            # D-071: output decoded as UTF-8 whatever the console code page
+            _, out = run_tests([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", test], cwd=ROOT,
+                               env={**os.environ, "PYTHONPATH": str(ROOT / "src")}, timeout=240)
+            last = ([ln for ln in out.strip().splitlines() if ln.strip()] or ["?"])[-1]
             ok = "failed" in last or "error" in last
             bad += not ok
             print(f"{name}: fix reverted -> {'FAILS (test effective)' if ok else 'STILL PASSES (INEFFECTIVE)'} | {last}")

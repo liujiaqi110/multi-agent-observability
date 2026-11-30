@@ -1,22 +1,32 @@
 """rc.2 P0 mutation check: each mutation removes one quota/backpressure mechanism; the P0 tests must fail.
 
-Safety (D-063): exclusive lock file, original bytes kept in memory + on disk, atomic restore, sha256 verification
-after every mutation, and a final `git diff --quiet` check of the mutated files.
+Safety (D-063/D-071, see experiments/mutation_guard.py): shared exclusive lock, byte-exact reads/writes, atomic restore
+verified by sha256, UTF-8 decoding of test output, and results written to a NEW file (--out, default temp dir).
 """
 
 from __future__ import annotations
 
-import hashlib
+import argparse
 import json
 import os
-import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 PY = sys.executable
 TEST = "tests/unit/test_rc2_quotas.py"
-LOCK = ROOT / "experiments/rc2/async/.mutation_p0.lock"
+LOCK = ROOT / "experiments/.mutation.lock"  # the same lock as every other mutation check (D-063)
+
+sys.path.insert(0, str(ROOT / "experiments"))
+from mutation_guard import (  # noqa: E402  D-063/D-071
+    atomic_write,
+    exclusive_run,
+    new_output_path,
+    read_exact,
+    restore_and_verify,
+    run_tests,
+    write_new,
+)
 
 MUTATIONS = [
     ("orchestrator admit removed", [
@@ -43,53 +53,38 @@ MUTATIONS = [
 ]
 
 
-def sha(b: bytes) -> str:
-    return hashlib.sha256(b).hexdigest()
-
-
-def atomic_write(p: Path, data: bytes) -> None:
-    tmp = p.with_suffix(p.suffix + ".mutation-tmp")
-    tmp.write_bytes(data)
-    os.replace(tmp, p)
-
-
 def main() -> int:
-    fd = os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-    os.close(fd)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", help="new evidence file (must not exist); default: a unique file in the temp directory")
+    a = ap.parse_args()
+    out_path = new_output_path(a.out, "mutation_p0")  # D-071: never overwrite committed evidence
     results = []
-    try:
+    with exclusive_run(LOCK):
         for name, edits, select in MUTATIONS:
-            originals = {}
-            for rel, old, new in edits:
-                p = ROOT / rel
-                originals.setdefault(rel, p.read_bytes())
-                text = p.read_text(encoding="utf-8")
-                assert text.count(old) >= 1, f"{name}: pattern not found in {rel}"
-                atomic_write(p, text.replace(old, new).encode("utf-8"))
+            originals: dict[str, str] = {}
             try:
-              try:
-                r = subprocess.run([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", TEST, "-k", select],
-                                   cwd=ROOT, env={**os.environ, "PYTHONPATH": "src"}, capture_output=True, text=True,
-                                   timeout=600)
-                killed = r.returncode != 0
-                results.append({"mutation": name, "tests": select, "killed": killed,
-                                "tail": r.stdout.strip().splitlines()[-1:]})
-              except subprocess.TimeoutExpired:  # a hang is a detected regression too (recorded as such)
-                results.append({"mutation": name, "tests": select, "killed": True, "tail": ["timeout"]})
+                for rel, old, new in edits:
+                    p = ROOT / rel
+                    originals.setdefault(rel, read_exact(p))  # bytes-exact: CRLF/LF preserved (D-071)
+                    cur = read_exact(p)
+                    assert cur.count(old) >= 1, f"{name}: pattern not found in {rel}"
+                    atomic_write(p, cur.replace(old, new))
+                rc, out = run_tests([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", TEST, "-k", select],
+                                    cwd=ROOT, env={**os.environ, "PYTHONPATH": "src"}, timeout=600)
+                killed = rc is None or rc == 1  # timeout (a hang) or failing tests; rc 5 = nothing collected
+                results.append({"mutation": name, "tests": select, "killed": killed, "returncode": rc,
+                                "tail": out.strip().splitlines()[-1:]})
             finally:
                 for rel, data in originals.items():
-                    atomic_write(ROOT / rel, data)
-                    assert sha((ROOT / rel).read_bytes()) == sha(data), f"restore failed: {rel}"
-        out = {"killed": sum(r["killed"] for r in results), "total": len(results), "results": results,
-               "restored_files_verified": True, "note": "files are part of the uncommitted P0 change; restore is "
-                                                        "verified by sha256 against the pre-mutation bytes"}
-        (ROOT / "experiments/rc2/async/mutation_p0.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
-        print(json.dumps({k: out[k] for k in ("killed", "total")}))
-        for r in results:
-            print(("KILLED  " if r["killed"] else "SURVIVED") + "  " + r["mutation"])
-        return 0 if out["killed"] == out["total"] else 1
-    finally:
-        LOCK.unlink(missing_ok=True)
+                    restore_and_verify(ROOT / rel, data)  # aborts loudly if the bytes differ
+    out = {"killed": sum(r["killed"] for r in results), "total": len(results), "results": results,
+           "restored_files_verified": True, "note": "restore verified byte-for-byte (sha256) against the "
+                                                    "pre-mutation bytes"}
+    write_new(out_path, json.dumps(out, indent=2))
+    print(json.dumps({k: out[k] for k in ("killed", "total")}), "->", out_path)
+    for r in results:
+        print(("KILLED  " if r["killed"] else "SURVIVED") + "  " + r["mutation"])
+    return 0 if out["killed"] == out["total"] else 1
 
 
 if __name__ == "__main__":
