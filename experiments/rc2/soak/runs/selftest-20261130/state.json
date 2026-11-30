@@ -1,0 +1,11 @@
+{
+ "target_hours": 0.05,
+ "accumulated_s": 302.01002311706543,
+ "segments": 5,
+ "interruptions": [],
+ "first_start": 1796015195.7287753,
+ "last_end": 1796015519.726504,
+ "stopped_reason": "stop_file",
+ "guard_trips": [],
+ "continuous": true
+}

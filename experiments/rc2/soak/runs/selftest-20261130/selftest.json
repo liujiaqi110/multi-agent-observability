@@ -1,0 +1,94 @@
+{
+ "image": "mao:rc2-d073",
+ "started": "2026-11-30T13:06:19+0800",
+ "runs": [
+  {
+   "run": 1,
+   "exit": 0,
+   "seconds": 182.1,
+   "stderr_tail": ""
+  },
+  {
+   "run": 2,
+   "exit": 0,
+   "seconds": 122.4,
+   "stderr_tail": ""
+  }
+ ],
+ "state": {
+  "target_hours": 0.05,
+  "accumulated_s": 302.01002311706543,
+  "segments": 5,
+  "interruptions": [],
+  "first_start": 1796015195.7287753,
+  "last_end": 1796015519.726504,
+  "stopped_reason": "stop_file",
+  "guard_trips": [],
+  "continuous": true
+ },
+ "segments": [
+  {
+   "segment": 1,
+   "seconds": 60.7,
+   "requests_sent": 2400,
+   "5xx": 0,
+   "otlp_spans_accepted": 6000,
+   "otlp_spans_stored": 6000,
+   "completeness": 1.0,
+   "work_enqueued": 300,
+   "disk_free_gb": 1468.2
+  },
+  {
+   "segment": 2,
+   "seconds": 60.6,
+   "requests_sent": 2400,
+   "5xx": 0,
+   "otlp_spans_accepted": 6000,
+   "otlp_spans_stored": 6000,
+   "completeness": 1.0,
+   "work_enqueued": 300,
+   "disk_free_gb": 1468.2
+  },
+  {
+   "segment": 3,
+   "seconds": 59.3,
+   "requests_sent": 2345,
+   "5xx": 0,
+   "otlp_spans_accepted": 5860,
+   "otlp_spans_stored": 5860,
+   "completeness": 1.0,
+   "work_enqueued": 293,
+   "disk_free_gb": 1468.2
+  },
+  {
+   "segment": 4,
+   "seconds": 60.7,
+   "requests_sent": 2400,
+   "5xx": 0,
+   "otlp_spans_accepted": 6000,
+   "otlp_spans_stored": 6000,
+   "completeness": 1.0,
+   "work_enqueued": 300,
+   "disk_free_gb": 1468.2
+  },
+  {
+   "segment": 5,
+   "seconds": 60.7,
+   "requests_sent": 2400,
+   "5xx": 0,
+   "otlp_spans_accepted": 6000,
+   "otlp_spans_stored": 6000,
+   "completeness": 1.0,
+   "work_enqueued": 300,
+   "disk_free_gb": 1468.2
+  }
+ ],
+ "checks": {
+  "run1_completed": true,
+  "all_segments_complete": true,
+  "no_5xx": true,
+  "stop_file_honoured": true,
+  "gap_recorded_as_interruption": false
+ },
+ "pass": false
+}

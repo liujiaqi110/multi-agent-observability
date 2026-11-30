@@ -4,7 +4,8 @@ against a running stack in fixed-length segments and records every segment; noth
 * raw data: ``<out>/segments.ndjson`` (one JSON object per segment: latency percentiles per endpoint, 5xx/429/shed,
   OTLP spans accepted vs stored, work-item status, container resources, disk free) and ``<out>/state.json``
 * resume: re-running with the same ``--out`` continues the accumulated duration; any gap between the previous
-  segment's end and the new start is recorded as an INTERRUPTION -- an interrupted run is never reported as continuous
+  segment's end and the new start (> 5 s) is recorded as an INTERRUPTION and every restart as a RESUME -- a run
+  with either is never reported as continuous (D-074)
 * safe stop: create ``<out>/STOP`` (or Ctrl+C / SIGTERM) -> the current segment finishes, state is written, exit 0;
   re-running with the same ``--out`` consumes the STOP file (renamed, recorded as ``resumed_after_stop``)
 * fault exit: stops with exit 3 when a segment raises (recorded as ``segment_error``) or a guard trips: 5xx rate of a segment > --max-5xx-rate, completeness of a segment
@@ -32,6 +33,7 @@ from pathlib import Path
 import httpx
 
 ROOT = Path(__file__).resolve().parents[3]
+GAP_TOLERANCE_S = 5.0  # D-074: between back-to-back segments the gap is ~0.1 s; more than this is an interruption
 
 
 def load_loadtest():
@@ -97,8 +99,10 @@ async def main_async(a) -> int:
     sp, seg_log, stop_file = out / "state.json", out / "segments.ndjson", out / "STOP"
     st = read_state(sp, a.hours)
     now = time.time()
-    if st["last_end"] is not None and now - st["last_end"] > a.segment_minutes * 60 * 0.5 + 60:
-        st["interruptions"].append({"from": st["last_end"], "to": now, "gap_s": round(now - st["last_end"], 1)})
+    if st["last_end"] is not None:  # D-074: every restart of the runner is a resume; any load gap is an interruption
+        st.setdefault("resumes", []).append({"at": now, "gap_s": round(now - st["last_end"], 1)})
+        if now - st["last_end"] > GAP_TOLERANCE_S:
+            st["interruptions"].append({"from": st["last_end"], "to": now, "gap_s": round(now - st["last_end"], 1)})
     st["first_start"] = st["first_start"] or now
     if stop_file.exists():  # a STOP left by the previous run: re-running is an explicit resume, record it
         stop_file.rename(out / f"STOP.consumed-{int(now)}")
@@ -156,7 +160,7 @@ async def main_async(a) -> int:
         write_state(sp, st)
     st["stopped_reason"] = ("completed" if st["accumulated_s"] >= a.hours * 3600 else
                             "stop_file" if stop_file.exists() else "signal")
-    st["continuous"] = not st["interruptions"]
+    st["continuous"] = not st["interruptions"] and not st.get("resumes")  # D-074
     write_state(sp, st)
     return 0
 

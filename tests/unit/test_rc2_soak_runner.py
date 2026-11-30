@@ -94,3 +94,15 @@ def test_guards_and_faults_exit_3_with_state(tmp_path, lt, guard):
     assert run(m, tmp_path, lt) == 3
     st = state(tmp_path)
     assert guard in st["stopped_reason"] and st["guard_trips"]
+
+
+def test_d074_a_short_gap_and_any_restart_are_not_continuous(tmp_path):
+    m = _runner()
+    assert run(m, tmp_path, FakeLT()) == 0
+    st = state(tmp_path)
+    st["last_end"] -= 20  # a 20 s pause between two runs (the real-stack self-test case)
+    (tmp_path / "state.json").write_text(json.dumps(st), encoding="utf-8")
+    assert run(m, tmp_path, FakeLT(), hours=st["accumulated_s"] / 3600 + 0.3 / 3600) == 0
+    st2 = state(tmp_path)
+    assert st2["resumes"] and st2["interruptions"] and st2["interruptions"][0]["gap_s"] >= 20
+    assert st2["continuous"] is False
