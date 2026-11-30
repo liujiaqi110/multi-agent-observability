@@ -34,6 +34,11 @@ groups:
         for: 2m
         labels: {severity: page, owner: platform-oncall}
         annotations: {summary: "Prometheus cannot scrape an API pod (process down or /metrics failing)", runbook: "docs/v1.6/runbooks.md#api-errors"}
+      - alert: MaoApiTargetsMissing  # D-081: no API scrape target at all (discovery lost every pod)
+        expr: absent(up{job="mao-api"}) == 1
+        for: 2m
+        labels: {severity: page, owner: platform-oncall}
+        annotations: {summary: "Prometheus has no API scrape target (pods gone or not discoverable)", runbook: "docs/v1.6/runbooks.md#api-errors"}
       - alert: MaoDatabaseDown
         expr: mao_db_up == 0
         for: 1m

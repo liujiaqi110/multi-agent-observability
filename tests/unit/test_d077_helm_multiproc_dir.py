@@ -34,3 +34,15 @@ def test_every_multiproc_dir_is_a_mounted_volume():
             assert c.get("securityContext", {}).get("readOnlyRootFilesystem") is True
             checked += 1
     assert checked >= 3  # api, worker, migrate job
+
+
+@pytest.mark.skipif(not HELM or not Path(HELM).exists(), reason="helm not installed")
+def test_d081_metrics_service_keeps_not_ready_pods_scrapeable():
+    out = subprocess.run([HELM, "template", "t", str(ROOT / "deploy" / "helm" / "mao")], capture_output=True,
+                         text=True, check=True).stdout
+    svc = [d for d in yaml.safe_load_all(out) if d and d.get("kind") == "Service"
+           and d["metadata"]["name"] == "t-api-metrics"]
+    assert svc, "D-081: a dedicated metrics Service is required"
+    spec = svc[0]["spec"]
+    assert spec.get("publishNotReadyAddresses") is True and spec.get("clusterIP") == "None"
+    assert spec["selector"]["app.kubernetes.io/component"] == "api"

@@ -78,6 +78,23 @@ spec:
   ports:
     - {name: http, port: 80, targetPort: http}
 ---
+# D-081: scrape target for Prometheus. Headless and publishNotReadyAddresses: an API pod that fails readiness (e.g.
+# database down) must stay scrapeable -- otherwise its targets vanish exactly when MaoDatabaseDown should fire.
+# Not for client traffic (use {{ .Release.Name }}-api).
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-api-metrics
+  labels:
+    {{- include "mao.labels" . | nindent 4 }}
+    app.kubernetes.io/component: api-metrics
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: api}
+  ports:
+    - {name: metrics, port: 8000, targetPort: http}
+---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:

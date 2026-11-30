@@ -202,7 +202,7 @@ def _monitoring_manifests() -> str:
             "alerting": {"alertmanagers": [{"static_configs": [{"targets": ["alertmanager.monitoring.svc:9093"]}]}]},
             "scrape_configs": [{"job_name": "mao-api", "metrics_path": "/metrics",
                                 "authorization": {"type": "Bearer", "credentials_file": "/etc/prom-token/token"},
-                                "dns_sd_configs": [{"names": [f"{REL}-api-headless.{NS}.svc"], "type": "A",
+                                "dns_sd_configs": [{"names": [f"{REL}-api-metrics.{NS}.svc"], "type": "A",  # D-081: chart Service
                                                     "port": 8000, "refresh_interval": "15s"}]}]}
     am = {"route": {"receiver": "hook", "group_by": ["alertname"], "group_wait": "10s", "group_interval": "30s",
                     "repeat_interval": "2m"},
@@ -238,11 +238,7 @@ def _monitoring_manifests() -> str:
     items = [{"apiVersion": "v1", "kind": "ConfigMap", "metadata": {"name": "prom", "namespace": MON},
               "data": {"prometheus.yml": json.dumps(prom), "alert_rules.yml": rules}},
              {"apiVersion": "v1", "kind": "ConfigMap", "metadata": {"name": "am", "namespace": MON},
-              "data": {"alertmanager.yml": json.dumps(am)}},
-             {"apiVersion": "v1", "kind": "Service", "metadata": {"name": f"{REL}-api-headless", "namespace": NS},
-              "spec": {"clusterIP": "None", "selector": {"app.kubernetes.io/instance": REL,
-                                                         "app.kubernetes.io/component": "api"},
-                       "ports": [{"port": 8000}]}}]
+              "data": {"alertmanager.yml": json.dumps(am)}}]
     tmp = [{"name": "data", "emptyDir": {}}]
     items += dep("prometheus", PROM_IMAGE, ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/data",
                                             "--web.enable-lifecycle"], 9090,
@@ -328,7 +324,7 @@ def monitoring_alerting(k, record, wait_ready, image: str, metrics_token: str, a
     t_after, up_after = _scrape_state(k, 18)
     rules = _prom_query(k, "/api/v1/rules")
     n_rules = sum(len(g.get("rules", [])) for g in (rules.get("data") or {}).get("groups", []))
-    scrape_ok = ready and len(t_after) >= 2 and all(t[1] == "up" for t in t_after) and n_rules == 10
+    scrape_ok = ready and len(t_after) >= 2 and all(t[1] == "up" for t in t_after) and n_rules == 11
     record("prometheus_scrape", "PASS" if scrape_ok else "FAIL", components_ready=ready, rules_loaded=n_rules,
            allowance_applied=not default_ok, targets=t_after, mao_db_up=up_after,
            auth="metrics_reader bearer token from a Secret (D-078)")
