@@ -12,6 +12,6 @@ for dist in md.distributions():
     name = dist.metadata["Name"]
     if not name or name.lower() == "agent-observability":
         continue
-    seen[name.lower()] = "%s==%s" % (name, dist.version)
+    seen[name.lower()] = f"{name}=={dist.version}"
 for key in sorted(seen):
     print(seen[key])

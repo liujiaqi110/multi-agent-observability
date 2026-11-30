@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "findings": [],
+  "checks": {
+    "exact_request_overlap": [],
+    "near_duplicates_test_vs_other": [],
+    "template_overlap_with_test": {
+      "dev": [],
+      "calibration": []
+    },
+    "destination_overlap_with_test": {
+      "dev": [],
+      "calibration": []
+    },
+    "fault_keys_in_samples": {
+      "dev": [],
+      "calibration": [],
+      "test": [],
+      "stress": []
+    },
+    "attribution_import_violations": [],
+    "dataset_versions": {
+      "dev": "dev@e7789d24a1e6+c587165757ff",
+      "calibration": "calibration@5c265bda9159+e32cb1bc7c4c",
+      "test": "test@d502a240d242+3004def8b016"
+    }
+  },
+  "limitations": [
+    "The 'stress' split deliberately reuses the test world (cities/templates) and only varies fault injection points; it is excluded from overlap checks.",
+    "Shared fixed catalog and shared origin cities across splits (by design: same world).",
+    "Synthetic template-generated requests; near-duplicate check is lexical only."
+  ]
+}

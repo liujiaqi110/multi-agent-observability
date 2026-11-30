@@ -1,0 +1,44 @@
+{
+ "audit_version": "audit-v3.0",
+ "splits": [
+  "dev3",
+  "eval3"
+ ],
+ "passed": false,
+ "checks": {
+  "label_keys_in_samples": [],
+  "label_words_in_requests": [],
+  "entity_partition_overlap": {
+   "dev3~eval3": [
+    "cat-consulting",
+    "cat-hardware",
+    "cat-marketing",
+    "cat-office",
+    "cat-software",
+    "cat-training",
+    "cat-travel"
+   ]
+  },
+  "foreign_entity_mentions": [],
+  "template_overlap": {
+   "exact": [],
+   "near": [
+    [
+     "eval3",
+     "v2_all",
+     0.8,
+     "Please approve a {category} purchase of ${amount} ",
+     "Please approve a {category} purchase of ${amount} "
+    ]
+   ]
+  },
+  "task_crossover": {},
+  "generator_isolation": [],
+  "attributor_same_source_calls": [],
+  "attributor_transitive_imports": [],
+  "mechanism_overlap_dev_eval": [
+   "wrong_fact|budget|get_budget|scale_number|remaining"
+  ]
+ },
+ "note": "zero hits are meaningful only with the positive-control tests (tests/unit/test_v12_audit.py)"
+}
