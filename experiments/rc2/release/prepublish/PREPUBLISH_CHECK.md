@@ -54,3 +54,4 @@
   * 本地在干净克隆构建的镜像上验证：46 个包，与此前审核的清单完全一致，pip-audit 无已知漏洞。
   * Trivy 在 CI 上尚未执行到，结论以远端实际结果为准。
 * 本地验证时自动下载了 CI 固定版本的 Gitleaks 镜像 `zricethezav/gitleaks:v8.28.0`。
+* 推送前本地预跑 security 作业后续步骤：pnpm audit（high）无已知漏洞；Trivy config 命令传入两个目标会报错 `multiple targets cannot be specified`，CI 本来也会在这一步失败。已拆成对 `/src/deploy` 和 `/src/Dockerfile` 各调用一次，本地两次均为 exit 0（本地使用 latest 镜像加缓存的检查规则，CI 使用 0.69.1）。

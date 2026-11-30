@@ -119,7 +119,10 @@ jobs:
       - name: frontend dependencies (pnpm audit, fail on high)
         run: corepack enable && cd frontend && pnpm audit --audit-level high
       - name: configuration (Dockerfile, Helm chart) -- fail on HIGH/CRITICAL
-        run: docker run --rm -v "$PWD:/src:ro" "$TRIVY_IMAGE" config --exit-code 1 --severity HIGH,CRITICAL /src/deploy /src/Dockerfile
+        # rc.3 CI fix: trivy config accepts ONE target ("multiple targets cannot be specified") -> one call each
+        run: |
+          docker run --rm -v "$PWD:/src:ro" "$TRIVY_IMAGE" config --exit-code 1 --severity HIGH,CRITICAL /src/deploy
+          docker run --rm -v "$PWD:/src:ro" "$TRIVY_IMAGE" config --exit-code 1 --severity HIGH,CRITICAL /src/Dockerfile
 
   image:
     runs-on: ubuntu-latest
