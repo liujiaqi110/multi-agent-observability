@@ -1,0 +1,144 @@
+{
+ "archive_timeout_s": 60,
+ "phases": {
+  "base_backup": {
+   "path": "/archive/base/20261130T050330Z",
+   "seconds": 1.7,
+   "size": "5.3M"
+  },
+  "snapshot_S1": {
+   "t1": "2026-11-30 05:03:40.375156+00",
+   "snapshot": {
+    "work_items": {
+     "dr-a": 6,
+     "dr-b": 6
+    },
+    "work_hash": "9df431f77c0bee2c279c071209aef680",
+    "traces": {
+     "dr-b": 26,
+     "dr-a": 26
+    },
+    "trace_hash": "2425fe84f8bc9c6aa20a26608380b211",
+    "spans": 524,
+    "span_hash": "7b5d4c28ed2e70ce00ef38847ce523c7",
+    "evaluations": 132,
+    "eval_hash": "88379ec2ae7b4c4034d627f71ae0b944",
+    "audit": 85,
+    "audit_hash": "926ea7a95249cf967f31437bba9e49d3",
+    "markers_max": 6
+   }
+  },
+  "disaster_A_operator_error": {
+   "at": "2026-11-30T05:03:42.735385+00:00",
+   "traces_after": {
+    "dr-a": 26
+   },
+   "work_items_after": {
+    "dr-a": 6
+   }
+  },
+  "pitr_to_T1": {
+   "restore_and_replay_s": 6.0,
+   "promote_wait_s": 2.6,
+   "restored": {
+    "work_items": {
+     "dr-a": 6,
+     "dr-b": 6
+    },
+    "work_hash": "9df431f77c0bee2c279c071209aef680",
+    "traces": {
+     "dr-b": 26,
+     "dr-a": 26
+    },
+    "trace_hash": "2425fe84f8bc9c6aa20a26608380b211",
+    "spans": 524,
+    "span_hash": "7b5d4c28ed2e70ce00ef38847ce523c7",
+    "evaluations": 132,
+    "eval_hash": "88379ec2ae7b4c4034d627f71ae0b944",
+    "audit": 85,
+    "audit_hash": "926ea7a95249cf967f31437bba9e49d3",
+    "markers_max": 6
+   },
+   "equal_to_S1": {
+    "work_items": true,
+    "work_hash": true,
+    "traces": true,
+    "trace_hash": true,
+    "spans": true,
+    "span_hash": true,
+    "evaluations": true,
+    "eval_hash": true,
+    "audit": true,
+    "audit_hash": true
+   },
+   "markers_recovered_max": 6,
+   "markers_at_T1": 6,
+   "pass": true
+  },
+  "volume_identity_verified": {
+   "volume": "mao-pitr_pgdata",
+   "compose_project": "mao-pitr"
+  },
+  "disaster_B_data_loss": {
+   "killed_at": "2026-11-30T05:03:57.615825+00:00",
+   "last_marker_written": 20,
+   "last_marker_written_at": "2026-11-30 05:03:56.924388+00",
+   "pre_kill_snapshot": {
+    "work_items": {
+     "dr-a": 6
+    },
+    "work_hash": "733d3ad251a329317130eac8644e8691",
+    "traces": {
+     "dr-a": 26
+    },
+    "trace_hash": "240e96b6f5334c52d6e8c448a0cbf7a5",
+    "spans": 262,
+    "span_hash": "1284338723245efaffacfdec729e6bd2",
+    "evaluations": 66,
+    "eval_hash": "77f628fb15e7f899ba42ae5fed3bbc9d",
+    "audit": 85,
+    "audit_hash": "926ea7a95249cf967f31437bba9e49d3",
+    "markers_max": 20
+   }
+  },
+  "restore_latest": {
+   "db_restore_and_replay_s": 5.3,
+   "rto_to_api_ready_s": 19.2,
+   "last_marker_recovered": 8,
+   "last_marker_recovered_at": "2026-11-30 05:03:42.385353+00",
+   "markers_lost": 12,
+   "rpo_measured_s": 14.539035,
+   "restored_snapshot": {
+    "work_items": {
+     "dr-a": 6
+    },
+    "work_hash": "733d3ad251a329317130eac8644e8691",
+    "traces": {
+     "dr-a": 26
+    },
+    "trace_hash": "240e96b6f5334c52d6e8c448a0cbf7a5",
+    "spans": 262,
+    "span_hash": "1284338723245efaffacfdec729e6bd2",
+    "evaluations": 66,
+    "eval_hash": "77f628fb15e7f899ba42ae5fed3bbc9d",
+    "audit": 85,
+    "audit_hash": "926ea7a95249cf967f31437bba9e49d3",
+    "markers_max": 8
+   },
+   "api_whoami_admin": 200,
+   "tenant_a_traces_via_api": 26,
+   "tenant_b_traces_via_api": 0,
+   "note": "tenant B was deleted by disaster A before the data loss; the latest state correctly has no B traces"
+  }
+ },
+ "archive_settings": "archive_command=sh /usr/local/bin/mao-archive-wal %p %f archive_mode=on archive_timeout=60 wal_level=replica",
+ "verdicts": {
+  "pitr_to_point_in_time_exact": true,
+  "rpo_seconds": 14.539035,
+  "rpo_target_s": 300,
+  "rpo_pass": true,
+  "rto_seconds": 19.2,
+  "rto_target_s": 3600,
+  "rto_pass": true
+ }
+}

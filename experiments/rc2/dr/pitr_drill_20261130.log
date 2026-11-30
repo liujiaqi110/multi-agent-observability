@@ -1,0 +1,10 @@
+-> E:\AI\mao-v13\experiments\rc2\dr\pitr_drill_20261130T130418.json
+{
+ "pitr_to_point_in_time_exact": true,
+ "rpo_seconds": 14.539035,
+ "rpo_target_s": 300,
+ "rpo_pass": true,
+ "rto_seconds": 19.2,
+ "rto_target_s": 3600,
+ "rto_pass": true
+}
