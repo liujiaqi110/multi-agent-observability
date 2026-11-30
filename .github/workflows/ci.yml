@@ -111,8 +111,11 @@ jobs:
       - name: secrets in the full history and the tree (Gitleaks)
         run: |
           docker run --rm -v "$PWD:/repo:ro" -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
-            "$GITLEAKS_IMAGE" git /repo --log-opts="--all" --config /repo/.gitleaks.toml --redact --no-banner
-          docker run --rm -v "$PWD:/repo:ro" "$GITLEAKS_IMAGE" dir /repo --config /repo/.gitleaks.toml --redact --no-banner
+            "$GITLEAKS_IMAGE" git /repo --log-opts="--all" --config /repo/.gitleaks.toml --redact --no-banner \
+            --gitleaks-ignore-path /repo/.gitleaksignore
+          docker run --rm -v "$PWD:/repo:ro" "$GITLEAKS_IMAGE" dir /repo --config /repo/.gitleaks.toml --redact --no-banner \
+            --gitleaks-ignore-path /repo/.gitleaksignore
+        # .gitleaksignore: exact fingerprints of the 39 audited false positives only (rc.3); any new finding fails
       - name: frontend dependencies (pnpm audit, fail on high)
         run: corepack enable && cd frontend && pnpm audit --audit-level high
       - name: configuration (Dockerfile, Helm chart) -- fail on HIGH/CRITICAL
@@ -134,10 +137,15 @@ jobs:
           ! docker run --rm --entrypoint sh mao:ci -c 'ls -a /app | grep -E "^\.env$|\.dump$"'
       - name: production config refuses unsafe settings
         run: "! docker run --rm -e MAO_ENV=production mao:ci python -c 'from agent_observability.api.app import create_app; create_app()'"
-      - name: dependency CVEs of the exact runtime set (pip-audit on the image's pip freeze)
+      - name: dependency CVEs of the exact runtime set (pip-audit on the image's installed distributions)
+        # rc.3 CI fix: the image has no pip (D-055), and the old fallback one-liner failed on nested shell quoting
+        # (SyntaxError). The script is fed to the image's python on stdin: no quoting, no pip.
         run: |
-          docker run --rm --entrypoint python mao:ci -m pip freeze --exclude-editable > runtime.txt 2>/dev/null \
-            || docker run --rm --entrypoint sh mao:ci -c "python -c 'import importlib.metadata as m; [print(f\"{d.metadata[\\\"Name\\\"]}=={d.version}\") for d in m.distributions() if d.metadata[\"Name\"] != \"agent-observability\"]'" > runtime.txt
+          docker run --rm -i --entrypoint python mao:ci - < experiments/rc2/ci/image_freeze.py > runtime.txt
+          echo "runtime distributions: $(wc -l < runtime.txt)"
+          test "$(wc -l < runtime.txt)" -ge 20
+          grep -Eq '^fastapi==' runtime.txt && grep -Eq '^(SQLAlchemy|sqlalchemy)==' runtime.txt && grep -Eq '^psycopg==' runtime.txt
+          ! grep -Eiq '^agent-observability==' runtime.txt
           pip install pip-audit && pip-audit --progress-spinner off --no-deps -r runtime.txt
       - name: image vulnerabilities (Trivy) -- fail on HIGH/CRITICAL
         run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image --exit-code 1 --severity HIGH,CRITICAL --scanners vuln,secret mao:ci

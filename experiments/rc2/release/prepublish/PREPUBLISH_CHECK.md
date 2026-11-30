@@ -41,3 +41,16 @@
 * **脱敏**：4 个文件中的 Windows 用户名替换为 `<user>`（共 14 处）。按用户要求**不重写 Git 历史**：这些路径仍然存在于之前的提交中。它们只是本机路径，不含任何凭证。
 * 仓库**没有 LICENSE 文件**：许可证选择属于法律决定，不在本次授权范围内，没有添加。没有许可证时，公开代码默认保留全部权利。
 * **结论：没有发现阻断公开发布的真实凭证、敏感业务数据或未经授权的第三方源码。**
+
+## 7. 远端 CI 第 1 轮修复（2026-11-30，运行 46375271203，提交 b29137e）
+
+用户通过 GitHub 连接器读取的实际日志：security 与 image 两个作业失败；6 个作业通过；helm 因依赖 image 被跳过。
+* **security**：Gitleaks 扫描 87 个提交（59.08 MB），39 条发现，退出码 1。本地用完全相同的镜像 `zricethezav/gitleaks:v8.28.0`，在完整克隆上用完全相同的命令复现，数字一致。
+  * 逐条分类：34 条 ZAP 报告 URL、4 条 Pod 名、1 条代码；git 模式与目录模式各 39 条，**未知发现 0 条**；
+  * 修复：新增 `.gitleaksignore`，只包含这 78 个精确 fingerprint（git 模式 39 + 目录模式 39），CI 通过 `--gitleaks-ignore-path` 引用；
+  * 没有关闭扫描，没有按规则或路径排除，没有改退出码。任何新发现仍会使扫描失败。
+* **image**：`.github/workflows/ci.yml` 中依赖清单的备用命令因多层引号转义出现 `SyntaxError`。生产镜像没有 pip（D-055），所以第一条 `pip freeze` 必然失败。
+  * 修复：改为 `experiments/rc2/ci/image_freeze.py`，通过标准输入交给镜像里的 python 执行；新增校验：至少 20 行，包含 fastapi / SQLAlchemy / psycopg，不包含项目自身；
+  * 本地在干净克隆构建的镜像上验证：46 个包，与此前审核的清单完全一致，pip-audit 无已知漏洞。
+  * Trivy 在 CI 上尚未执行到，结论以远端实际结果为准。
+* 本地验证时自动下载了 CI 固定版本的 Gitleaks 镜像 `zricethezav/gitleaks:v8.28.0`。
