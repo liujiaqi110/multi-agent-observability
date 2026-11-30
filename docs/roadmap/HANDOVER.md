@@ -54,7 +54,20 @@
   * 本地 CI 复刻：不需要 Docker 的部分全部通过。
   * 浸泡运行器机制修复。
   * 全量 289 通过 / 2 跳过，PG 16 通过（14 项 + 新增 2 项配额释放测试）。
-* 下一步（按顺序）：
+* **用户于 2026-11-30 要求暂停**。暂停前完成：
+  * 镜像 `mao:rc2-d073`；
+  * M1 复测 3 次，与 M0 同环境交替 2 次，全部 SLO PASS，并更正了此前的性能收益结论（`docs/rc2/P2_PERF_FOLLOWUP.md` 第 5 节）；
+  * PITR 脚本加入卷身份核验和不覆盖输出（未运行）；
+  * 容器扩容对照 `container_scale.py` 只完成 1 个 worker（600 个任务，156.6 s，3.83 个/秒，`experiments/rc2/perf/scale-container-20261130.log`），2/4 未跑，运行时被主动停止。
+  * 当前 mao-perf 栈已 down -v，无后台进程。
+* 恢复时的下一步（按顺序）：
+  1. 重跑 `container_scale.py --image mao:rc2-d073 --items 600 --out experiments/rc2/perf/runs/scale-container-<新标签>.json`（1,2,4,2,1）。
+  2. P3 `pitr_drill.py`。
+  3. `migration_check.py`。
+  4. kind 与告警：需要先征得用户同意，从 Docker Hub 拉取 `kindest/node`、`prom/prometheus`、`prom/alertmanager`（本地没有）。
+  5. 浸泡自检。
+  6. P6 审核与门禁矩阵。
+* 原定下一步（已部分完成，保留供参考）：
   1. 重建镜像：`docker build --target app -t mao:rc2-d073 .`（包含 D-072/D-073）。
   2. M1 复测 ≥2 次：`perf_run.py --image mao:rc2-d073`，与 M0 冻结口径一致。
   3. 容器内 1/2/4 worker 对照。
