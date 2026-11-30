@@ -1,0 +1,67 @@
+{
+ "meta": {
+  "git_head": "9340646d8cb2a2e16b5fc092c40c01817e17ecd1",
+  "n": 400,
+  "warm": 30,
+  "payload": "experiments/v1.6/loadtest.py otlp_batch(20)"
+ },
+ "variants": {
+  "prepare_only": {
+   "n": 400,
+   "p50_ms": 0.343,
+   "p95_ms": 0.601,
+   "p99_ms": 0.877,
+   "mean_ms": 0.38,
+   "statements_per_request": 0.0
+  },
+  "async_current": {
+   "n": 400,
+   "p50_ms": 14.715,
+   "p95_ms": 21.66,
+   "p99_ms": 33.183,
+   "mean_ms": 15.82,
+   "statements_per_request": 8.0
+  },
+  "async_no_span_limit": {
+   "n": 400,
+   "p50_ms": 13.652,
+   "p95_ms": 18.296,
+   "p99_ms": 22.191,
+   "mean_ms": 14.278,
+   "statements_per_request": 7.0
+  },
+  "sync_thread_current": {
+   "n": 400,
+   "p50_ms": 14.095,
+   "p95_ms": 19.359,
+   "p99_ms": 24.878,
+   "mean_ms": 14.828,
+   "statements_per_request": 8.0
+  },
+  "sync_thread_no_limit": {
+   "n": 400,
+   "p50_ms": 13.295,
+   "p95_ms": 18.03,
+   "p99_ms": 23.671,
+   "mean_ms": 13.951,
+   "statements_per_request": 7.0
+  },
+  "roundtrip_async": {
+   "n": 400,
+   "p50_ms": 2.947,
+   "p95_ms": 3.789,
+   "p99_ms": 4.501,
+   "mean_ms": 3.05,
+   "statements_per_request": 2.0
+  },
+  "roundtrip_sync_thread": {
+   "n": 400,
+   "p50_ms": 2.64,
+   "p95_ms": 3.343,
+   "p99_ms": 4.911,
+   "mean_ms": 2.759,
+   "statements_per_request": 2.0
+  }
+ },
+ "elapsed_s": 29.5
+}

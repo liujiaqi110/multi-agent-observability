@@ -1,0 +1,106 @@
+         14186817 function calls (13820659 primitive calls) in 9.655 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1075 to 60 due to restriction <60>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+23525/23524    0.089    0.000   18.892    0.001 C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\asyncio\base_events.py:1922(_run_once)
+    35800    0.026    0.000   15.646    0.000 C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py:86(_run)
+36400/36100    0.047    0.000   15.619    0.000 {method 'run' of '_contextvars.Context' objects}
+    17180    0.016    0.000   14.971    0.001 E:\AI\multi-agent-observability\.venv\Lib\site-packages\anyio\_core\_tasks.py:322(_run_coro)
+    13580    0.015    0.000   13.948    0.001 E:\AI\multi-agent-observability\.venv\Lib\site-packages\starlette\middleware\base.py:144(coro)
+     5778    0.003    0.000   12.165    0.002 E:\AI\multi-agent-observability\.venv\Lib\site-packages\starlette\middleware\exceptions.py:47(__call__)
+11556/5778    0.030    0.000   12.160    0.002 E:\AI\multi-agent-observability\.venv\Lib\site-packages\starlette\_exception_handler.py:31(wrapped_app)
+     5778    0.004    0.000   12.060    0.002 E:\AI\multi-agent-observability\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py:15(__call__)
+     5778    0.005    0.000   12.055    0.002 E:\AI\multi-agent-observability\.venv\Lib\site-packages\starlette\routing.py:679(__call__)
+     5778    0.018    0.000    4.900    0.001 E:\AI\multi-agent-observability\.venv\Lib\site-packages\fastapi\routing.py:2908(app)
+     5778    0.013    0.000    4.844    0.001 E:\AI\multi-agent-observability\.venv\Lib\site-packages\fastapi\routing.py:1359(handle)
+     5778    0.005    0.000    4.236    0.001 E:\AI\multi-agent-observability\.venv\Lib\site-packages\starlette\routing.py:280(handle)
+     5778    0.008    0.000    4.229    0.001 E:\AI\multi-agent-observability\.venv\Lib\site-packages\fastapi\routing.py:151(app)
+     5778    0.009    0.000    4.201    0.001 E:\AI\multi-agent-observability\.venv\Lib\site-packages\fastapi\routing.py:154(app)
+     4578    0.007    0.000    4.169    0.001 E:\AI\multi-agent-observability\.venv\Lib\site-packages\fastapi\routing.py:438(app)
+     4578    0.013    0.000    4.147    0.001 E:\AI\multi-agent-observability\.venv\Lib\site-packages\fastapi\routing.py:372(run_endpoint_function)
+    23524    0.053    0.000    2.929    0.000 C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\selectors.py:319(select)
+    23524    0.015    0.000    2.863    0.000 C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\selectors.py:313(_select)
+    23524    2.847    0.000    2.847    0.000 {built-in method select.select}
+     2400    0.006    0.000    2.368    0.001 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\elements.py:695(_compile_w_cache)
+     1200    0.002    0.000    2.280    0.002 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\elements.py:325(_compiler)
+303000/7800    0.171    0.000    2.278    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:116(_compiler_dispatch)
+     1200    0.005    0.000    2.278    0.002 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:1450(__init__)
+     1200    0.004    0.000    2.273    0.002 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:894(__init__)
+     1200    0.001    0.000    2.269    0.002 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:972(process)
+      600    0.008    0.000    2.260    0.004 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:6316(visit_insert)
+      600    0.009    0.000    2.207    0.004 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\crud.py:117(_get_crud_params)
+      600    0.275    0.000    1.939    0.003 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\crud.py:1564(_extend_values_for_multiparams)
+     9688    0.011    0.000    1.848    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\util\concurrency.py:177(greenlet_spawn)
+     4878    0.019    0.000    1.838    0.000 E:\AI\mao-v13\src\agent_observability\api\app.py:994(otlp)
+    10888    0.010    0.000    1.568    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\psycopg\connection_async.py:516(wait)
+    10888    0.034    0.000    1.558    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\psycopg\waiting.py:187(wait_async)
+     9602    0.017    0.000    1.541    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\starlette\middleware\base.py:101(__call__)
+     7800    0.009    0.000    1.535    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\psycopg.py:624(_execute_async)
+     7800    0.010    0.000    1.521    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\psycopg\cursor_async.py:100(execute)
+     3600    0.005    0.000    1.430    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\ext\asyncio\engine.py:629(execute)
+     3978    0.010    0.000    1.396    0.000 E:\AI\mao-v13\src\agent_observability\telemetry\otlp.py:167(ingest_otlp_async)
+     3978    0.002    0.000    1.369    0.000 E:\AI\mao-v13\src\agent_observability\storage\dual.py:61(run_async)
+   153600    0.154    0.000    1.352    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\crud.py:520(_create_bind_param)
+     3602    0.009    0.000    1.342    0.000 E:\AI\mao-v13\src\agent_observability\api\app.py:396(security)
+     2102    0.006    0.000    1.253    0.001 E:\AI\mao-v13\src\agent_observability\security\audit.py:33(awrite)
+     4280    0.006    0.000    1.108    0.000 E:\AI\mao-v13\src\agent_observability\storage\aio.py:60(begin)
+     7800    0.010    0.000    1.104    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\psycopg\_cursor_base.py:195(_execute_gen)
+     9300    0.005    0.000    1.037    0.000 {built-in method builtins.next}
+5860/3380    0.008    0.000    1.026    0.000 C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\contextlib.py:205(__aenter__)
+   153600    0.232    0.000    1.004    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:4006(visit_bindparam)
+     4280    0.007    0.000    0.884    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\ext\asyncio\engine.py:1069(begin)
+     3600    0.004    0.000    0.874    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\psycopg\_cursor_base.py:461(_convert_query)
+     3600    0.009    0.000    0.870    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\psycopg\_queries.py:59(convert)
+     3080    0.003    0.000    0.821    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\ext\asyncio\base.py:151(__aenter__)
+      300    0.130    0.000    0.704    0.002 E:\AI\multi-agent-observability\.venv\Lib\site-packages\psycopg\_queries.py:198(_query2pg_nocache)
+   153600    0.177    0.000    0.634    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:4336(bindparam_string)
+   331200    0.396    0.000    0.605    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\coercions.py:323(expect)
+     7500    0.014    0.000    0.517    0.000 {method 'send' of 'generator' objects}
+      300    0.311    0.001    0.501    0.002 E:\AI\multi-agent-observability\.venv\Lib\site-packages\psycopg\_queries.py:376(_split_query)
+     2400    0.015    0.000    0.404    0.000 E:\AI\mao-v13\src\agent_observability\telemetry\ingest_tx.py:45(tx_ingest_batch)
+24000/4800    0.066    0.000    0.402    0.000 {method 'switch' of 'greenlet.greenlet' objects}
+     2400    0.005    0.000    0.399    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\ext\asyncio\engine.py:1420(start)
+   164700    0.088    0.000    0.395    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\coercions.py:439(expect_as_key)
+   148200    0.073    0.000    0.328    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\base.py:2217(render_bind_cast)
+
+
+         14186817 function calls (13820659 primitive calls) in 9.655 seconds
+
+   Ordered by: internal time
+   List reduced from 1075 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    23524    2.847    0.000    2.847    0.000 {built-in method select.select}
+   331200    0.396    0.000    0.605    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\coercions.py:323(expect)
+      300    0.311    0.001    0.501    0.002 E:\AI\multi-agent-observability\.venv\Lib\site-packages\psycopg\_queries.py:376(_split_query)
+      600    0.275    0.000    1.939    0.003 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\crud.py:1564(_extend_values_for_multiparams)
+   153600    0.232    0.000    1.004    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:4006(visit_bindparam)
+   153600    0.177    0.000    0.634    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:4336(bindparam_string)
+    11700    0.174    0.000    0.175    0.000 {method 'format' of 'str' objects}
+303000/7800    0.171    0.000    2.278    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:116(_compiler_dispatch)
+1717175/1716575    0.163    0.000    0.175    0.000 {built-in method builtins.isinstance}
+   153600    0.154    0.000    1.352    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\crud.py:520(_create_bind_param)
+      300    0.130    0.000    0.704    0.002 E:\AI\multi-agent-observability\.venv\Lib\site-packages\psycopg\_queries.py:198(_query2pg_nocache)
+   475800    0.111    0.000    0.111    0.000 C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\weakref.py:414(__getitem__)
+  1116000    0.106    0.000    0.106    0.000 {method 'append' of 'list' objects}
+   157800    0.090    0.000    0.130    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\elements.py:2061(__init__)
+23525/23524    0.089    0.000   18.892    0.001 C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\asyncio\base_events.py:1922(_run_once)
+   164700    0.088    0.000    0.395    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\coercions.py:439(expect_as_key)
+     3000    0.082    0.000    0.082    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\psycopg\_cursor_base.py:583(_send_query_prepared)
+   148200    0.073    0.000    0.328    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\dialects\postgresql\base.py:2217(render_bind_cast)
+   148200    0.072    0.000    0.255    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:1012(process)
+   308100    0.069    0.000    0.146    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\type_api.py:941(dialect_impl)
+24000/4800    0.066    0.000    0.402    0.000 {method 'switch' of 'greenlet.greenlet' objects}
+   160200    0.054    0.000    0.090    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\coercions.py:80(_is_literal)
+    23524    0.053    0.000    2.929    0.000 C:\Users\ZhuanZ\AppData\Local\Programs\Python\Python312\Lib\selectors.py:319(select)
+   451800    0.052    0.000    0.052    0.000 {method 'group' of 're.Match' objects}
+   517500    0.052    0.000    0.052    0.000 {built-in method builtins.hasattr}
+   153600    0.050    0.000    0.063    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:4261(_truncate_bindparam)
+    93600    0.049    0.000    0.058    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:7938(visit_VARCHAR)
+   154800    0.049    0.000    0.100    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\sqlalchemy\sql\compiler.py:1898(<genexpr>)
+36400/36100    0.047    0.000   15.619    0.000 {method 'run' of '_contextvars.Context' objects}
+     7200    0.046    0.000    0.183    0.000 E:\AI\multi-agent-observability\.venv\Lib\site-packages\psycopg\_cursor_base.py:275(_maybe_prepare_gen)
+
+

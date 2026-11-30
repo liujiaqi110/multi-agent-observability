@@ -52,6 +52,9 @@ def run_sync(engine, gen: Tx, write: bool = True) -> Any:
                 elif mode == "sp_rollback":
                     stmt.rollback()
                     send = None
+                elif mode == "many":  # executemany: compiled once and cached (rc.2 D-073)
+                    c.execute(stmt[0], stmt[1])
+                    send = None
                 else:
                     send = consume(mode, c.execute(stmt))
             except Exception as e:  # noqa: BLE001 - handed to the transaction logic
@@ -77,6 +80,9 @@ async def run_async(db, gen: Tx, write: bool = True) -> Any:
                     send = None
                 elif mode == "sp_rollback":
                     await stmt.rollback()
+                    send = None
+                elif mode == "many":  # executemany: compiled once and cached (rc.2 D-073)
+                    await c.execute(stmt[0], stmt[1])
                     send = None
                 else:
                     send = consume(mode, await c.execute(stmt))

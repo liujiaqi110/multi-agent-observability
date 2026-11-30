@@ -3,6 +3,8 @@
 Per-span outcome: ``rejected`` (trace of another tenant, span id owned by another trace, or a conflict with a row
 invisible under RLS), ``duplicate`` (re-export of an existing span) or ``inserted``.
 
+rc.2 D-073: multi-row writes use executemany ("many": one cached compiled statement, batched by SQLAlchemy's
+insertmanyvalues) -- ``insert().values([...])`` was recompiled on every request (~5 ms per OTLP batch).
 rc.2 concurrency fix: external events carry no sequence; they are numbered after each trace's current maximum.
 Two concurrent batches for the same trace could read the same maximum and collide on (trace_id, sequence), which the
 fallback path then misreported as "rejected". On PostgreSQL a transaction-scoped advisory lock per trace (taken in
@@ -108,11 +110,11 @@ def _bulk(items, cand, trace_tenant, new_trace) -> Tx:
     sp = yield ("savepoint", None)
     try:
         if new_traces:
-            yield ("none", insert(s.traces).values(new_traces))
-        yield ("none", insert(s.spans).values([r for r, _ in rows]))
+            yield ("many", (insert(s.traces), new_traces))
+        yield ("many", (insert(s.spans), [r for r, _ in rows]))
         evs = _number(rows, (yield from _maxima(rows)))
         if evs:
-            yield ("none", insert(s.events).values(evs))
+            yield ("many", (insert(s.events), evs))
         yield ("sp_commit", sp)
     except IntegrityError:
         yield ("sp_rollback", sp)
@@ -134,7 +136,7 @@ def _one(item, trace_tenant, foreign, new_trace) -> Tx:
         yield ("none", insert(s.spans).values(**row))
         ev = _number([(row, evs)], (yield from _maxima([(row, evs)])))
         if ev:
-            yield ("none", insert(s.events).values(ev))
+            yield ("many", (insert(s.events), ev))
         yield ("sp_commit", sp)
     except IntegrityError:
         yield ("sp_rollback", sp)

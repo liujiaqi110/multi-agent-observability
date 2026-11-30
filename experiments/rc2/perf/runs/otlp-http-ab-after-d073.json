@@ -1,0 +1,138 @@
+{
+ "meta": {
+  "git_head": "9340646d8cb2a2e16b5fc092c40c01817e17ecd1",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.22621-SP0",
+  "cpu_count": 32,
+  "db": "127.0.0.1:55432/mao_test",
+  "started": "2026-11-30T10:37:20+0800",
+  "n": 400,
+  "warm": 50,
+  "rounds": 2,
+  "rc1_src": "git archive bce6473 src"
+ },
+ "rounds": [
+  {
+   "rc1": {
+    "n": 400,
+    "p50_ms": 15.012,
+    "p95_ms": 18.321,
+    "p99_ms": 19.991,
+    "mean_ms": 15.025,
+    "codes": {
+     "200": 450
+    },
+    "server_hist": [
+     "mao_http_request_duration_seconds_count{method=\"POST\",route=\"/v1/traces\"} 450.0",
+     "mao_http_request_duration_seconds_sum{method=\"POST\",route=\"/v1/traces\"} 6.3589879000574"
+    ]
+   },
+   "head": {
+    "n": 400,
+    "p50_ms": 16.705,
+    "p95_ms": 20.932,
+    "p99_ms": 24.453,
+    "mean_ms": 17.089,
+    "codes": {
+     "200": 450
+    },
+    "server_hist": [
+     "mao_http_request_duration_seconds_count{method=\"POST\",route=\"/v1/traces\"} 450.0",
+     "mao_http_request_duration_seconds_sum{method=\"POST\",route=\"/v1/traces\"} 7.227584500033117"
+    ]
+   },
+   "head_nolimit": {
+    "n": 400,
+    "p50_ms": 15.661,
+    "p95_ms": 19.396,
+    "p99_ms": 22.745,
+    "mean_ms": 15.969,
+    "codes": {
+     "200": 450
+    },
+    "server_hist": [
+     "mao_http_request_duration_seconds_count{method=\"POST\",route=\"/v1/traces\"} 450.0",
+     "mao_http_request_duration_seconds_sum{method=\"POST\",route=\"/v1/traces\"} 6.82099940005719"
+    ]
+   },
+   "head_noinfl": {
+    "n": 400,
+    "p50_ms": 16.942,
+    "p95_ms": 21.457,
+    "p99_ms": 25.415,
+    "mean_ms": 17.195,
+    "codes": {
+     "200": 450
+    },
+    "server_hist": [
+     "mao_http_request_duration_seconds_count{method=\"POST\",route=\"/v1/traces\"} 450.0",
+     "mao_http_request_duration_seconds_sum{method=\"POST\",route=\"/v1/traces\"} 7.288679400080582"
+    ]
+   }
+  },
+  {
+   "head_noinfl": {
+    "n": 400,
+    "p50_ms": 16.893,
+    "p95_ms": 21.891,
+    "p99_ms": 26.465,
+    "mean_ms": 17.188,
+    "codes": {
+     "200": 450
+    },
+    "server_hist": [
+     "mao_http_request_duration_seconds_count{method=\"POST\",route=\"/v1/traces\"} 450.0",
+     "mao_http_request_duration_seconds_sum{method=\"POST\",route=\"/v1/traces\"} 7.232700599866803"
+    ]
+   },
+   "head_nolimit": {
+    "n": 400,
+    "p50_ms": 16.409,
+    "p95_ms": 20.219,
+    "p99_ms": 25.209,
+    "mean_ms": 16.442,
+    "codes": {
+     "200": 450
+    },
+    "server_hist": [
+     "mao_http_request_duration_seconds_count{method=\"POST\",route=\"/v1/traces\"} 450.0",
+     "mao_http_request_duration_seconds_sum{method=\"POST\",route=\"/v1/traces\"} 6.9277679998849635"
+    ]
+   },
+   "head": {
+    "n": 400,
+    "p50_ms": 16.859,
+    "p95_ms": 21.128,
+    "p99_ms": 23.506,
+    "mean_ms": 17.089,
+    "codes": {
+     "200": 450
+    },
+    "server_hist": [
+     "mao_http_request_duration_seconds_count{method=\"POST\",route=\"/v1/traces\"} 450.0",
+     "mao_http_request_duration_seconds_sum{method=\"POST\",route=\"/v1/traces\"} 7.205653899960453"
+    ]
+   },
+   "rc1": {
+    "n": 400,
+    "p50_ms": 15.077,
+    "p95_ms": 18.285,
+    "p99_ms": 21.533,
+    "mean_ms": 15.215,
+    "codes": {
+     "200": 450
+    },
+    "server_hist": [
+     "mao_http_request_duration_seconds_count{method=\"POST\",route=\"/v1/traces\"} 450.0",
+     "mao_http_request_duration_seconds_sum{method=\"POST\",route=\"/v1/traces\"} 6.382634099936695"
+    ]
+   }
+  }
+ ],
+ "p50_median_over_rounds": {
+  "rc1": 15.0445,
+  "head": 16.782,
+  "head_nolimit": 16.035,
+  "head_noinfl": 16.9175
+ }
+}

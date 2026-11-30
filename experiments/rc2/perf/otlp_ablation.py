@@ -38,6 +38,9 @@ sys.path.insert(0, str(ROOT / "experiments" / "rc2" / "async" / "p1"))
 
 
 def _loadtest():
+    # only otlp_batch() is used; the module reads these at import time (no request is sent to them)
+    os.environ.setdefault("MAO_LOAD_URL", "http://127.0.0.1:9")
+    os.environ.setdefault("MAO_LOAD_TOKEN", "unused")
     spec = importlib.util.spec_from_file_location("lt16", ROOT / "experiments" / "v1.6" / "loadtest.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)  # type: ignore[union-attr]
