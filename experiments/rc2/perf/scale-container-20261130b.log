@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "E:\AI\mao-v13\experiments\rc2\perf\container_scale.py", line 160, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "E:\AI\mao-v13\experiments\rc2\perf\container_scale.py", line 147, in main
+    r = run_size(a.image, n, a.items)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\AI\mao-v13\experiments\rc2\perf\container_scale.py", line 72, in run_size
+    PR.sh(PR.COMPOSE + ["up", "-d", "--no-build", "--scale", f"worker={workers}"], env=env)
+  File "E:\AI\mao-v13\experiments\rc2\perf\perf_run.py", line 49, in sh
+    raise RuntimeError(f"{args[:6]} -> {r.returncode}: {r.stderr[-1500:]}")
+RuntimeError: ['docker', 'compose', '-f', 'E:\\AI\\mao-v13\\docker-compose.prod.yml', '-f', 'E:\\AI\\mao-v13\\experiments\\rc2\\perf\\compose.perf.yml'] -> 1:  Network mao-perf_default Creating 
+ Network mao-perf_default Error Error response from daemon: failed to update bridge store for object type *bridge.networkConfiguration: write /var/lib/docker/network/files/local-kv.db: read-only file system
+failed to create network mao-perf_default: Error response from daemon: failed to update bridge store for object type *bridge.networkConfiguration: write /var/lib/docker/network/files/local-kv.db: read-only file system
+
