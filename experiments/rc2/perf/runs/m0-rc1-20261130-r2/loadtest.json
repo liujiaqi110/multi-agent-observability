@@ -1,0 +1,1263 @@
+{
+ "mode": "phases",
+ "wall_s": 409.499018907547,
+ "drain_after_load_s": 0.14765000343322754,
+ "phases": {
+  "warmup": {
+   "get_work": {
+    "n": 150,
+    "p50_ms": 12.34959999419516,
+    "p95_ms": 17.709899999317713,
+    "p99_ms": 21.949900001345668,
+    "mean_ms": 12.455625333435213,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 1,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 150
+   },
+   "enqueue_work": {
+    "n": 75,
+    "p50_ms": 16.241199999058153,
+    "p95_ms": 23.48340000025928,
+    "p99_ms": 27.6670999955968,
+    "mean_ms": 16.858026666450314,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 75
+   },
+   "list_traces": {
+    "n": 300,
+    "p50_ms": 9.814100005314685,
+    "p95_ms": 14.397799997823313,
+    "p99_ms": 27.147000000695698,
+    "mean_ms": 10.586108666684595,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 300
+   },
+   "otlp_batch": {
+    "n": 75,
+    "p50_ms": 21.741800002928358,
+    "p95_ms": 29.651100005139597,
+    "p99_ms": 33.29509999457514,
+    "mean_ms": 22.305387999416173,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 75
+   },
+   "_wall_s": 29.90758790000109
+  },
+  "step_25": {
+   "list_traces": {
+    "n": 300,
+    "p50_ms": 10.030099998402875,
+    "p95_ms": 14.40569999977015,
+    "p99_ms": 19.72329999989597,
+    "mean_ms": 10.599576333697769,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 300
+   },
+   "enqueue_work": {
+    "n": 75,
+    "p50_ms": 17.334800002572592,
+    "p95_ms": 23.680600002990104,
+    "p99_ms": 39.31710000324529,
+    "mean_ms": 17.897340000005595,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 75
+   },
+   "get_work": {
+    "n": 150,
+    "p50_ms": 12.218600000778679,
+    "p95_ms": 18.582599994260818,
+    "p99_ms": 24.971999999252148,
+    "mean_ms": 12.73329533287324,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 150
+   },
+   "otlp_batch": {
+    "n": 75,
+    "p50_ms": 21.563599999353755,
+    "p95_ms": 27.31089999724645,
+    "p99_ms": 41.74319999583531,
+    "mean_ms": 22.09266666613985,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 75
+   },
+   "_wall_s": 59.81279100000393
+  },
+  "step_50": {
+   "list_traces": {
+    "n": 600,
+    "p50_ms": 9.85450000007404,
+    "p95_ms": 14.780299999983981,
+    "p99_ms": 19.862299996020738,
+    "mean_ms": 10.499860499949136,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 600
+   },
+   "get_work": {
+    "n": 300,
+    "p50_ms": 12.399000006553251,
+    "p95_ms": 17.873400000098627,
+    "p99_ms": 23.88480000081472,
+    "mean_ms": 12.430228999752824,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 300
+   },
+   "enqueue_work": {
+    "n": 150,
+    "p50_ms": 16.59990000189282,
+    "p95_ms": 24.430400000710506,
+    "p99_ms": 34.86090000660624,
+    "mean_ms": 17.202832666080212,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 150
+   },
+   "otlp_batch": {
+    "n": 150,
+    "p50_ms": 21.7558000003919,
+    "p95_ms": 30.867100002069492,
+    "p99_ms": 37.413999998534564,
+    "mean_ms": 22.389264666853705,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 150
+   },
+   "_wall_s": 59.907631399997626
+  },
+  "step_100": {
+   "list_traces": {
+    "n": 2400,
+    "p50_ms": 10.330600001907442,
+    "p95_ms": 16.337100001692306,
+    "p99_ms": 21.56950000062352,
+    "mean_ms": 11.041639708228104,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 2400
+   },
+   "get_work": {
+    "n": 1200,
+    "p50_ms": 12.27209999342449,
+    "p95_ms": 19.252799997047987,
+    "p99_ms": 27.108599999337457,
+    "mean_ms": 12.744323249996038,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 1200
+   },
+   "enqueue_work": {
+    "n": 600,
+    "p50_ms": 16.746299996157177,
+    "p95_ms": 24.416699998255353,
+    "p99_ms": 36.76550000091083,
+    "mean_ms": 17.66025083337202,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 600
+   },
+   "otlp_batch": {
+    "n": 600,
+    "p50_ms": 22.44980000250507,
+    "p95_ms": 32.36750000360189,
+    "p99_ms": 46.697099998709746,
+    "mean_ms": 23.551989500095566,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 600
+   },
+   "_wall_s": 119.96990759999608
+  },
+  "step_150": {
+   "list_traces": {
+    "n": 1800,
+    "p50_ms": 11.178100001416169,
+    "p95_ms": 18.62740000069607,
+    "p99_ms": 24.60090000386117,
+    "mean_ms": 12.151555277814623,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 1800
+   },
+   "enqueue_work": {
+    "n": 450,
+    "p50_ms": 17.30439999664668,
+    "p95_ms": 25.855300002149306,
+    "p99_ms": 33.77520000503864,
+    "mean_ms": 18.177104888681143,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 450
+   },
+   "get_work": {
+    "n": 900,
+    "p50_ms": 11.777100000472274,
+    "p95_ms": 18.913699997938238,
+    "p99_ms": 25.499600000330247,
+    "mean_ms": 12.406078666891618,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 900
+   },
+   "otlp_batch": {
+    "n": 450,
+    "p50_ms": 22.9271999996854,
+    "p95_ms": 33.40720000414876,
+    "p99_ms": 38.51120000035735,
+    "mean_ms": 23.944464666549013,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 450
+   },
+   "_wall_s": 59.9699111000009
+  },
+  "burst_300": {
+   "list_traces": {
+    "n": 1200,
+    "p50_ms": 15.198599998257123,
+    "p95_ms": 26.581200007058214,
+    "p99_ms": 32.935299997916445,
+    "mean_ms": 16.447679749944655,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 1200
+   },
+   "get_work": {
+    "n": 600,
+    "p50_ms": 13.472700004058424,
+    "p95_ms": 24.065199999313336,
+    "p99_ms": 39.274200004001614,
+    "mean_ms": 14.526464000058088,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 600
+   },
+   "enqueue_work": {
+    "n": 300,
+    "p50_ms": 19.821400004730094,
+    "p95_ms": 27.814900000521448,
+    "p99_ms": 49.6387999955914,
+    "mean_ms": 20.782537000389617,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 300
+   },
+   "otlp_batch": {
+    "n": 300,
+    "p50_ms": 26.22680000058608,
+    "p95_ms": 37.17340000002878,
+    "p99_ms": 64.20159999834141,
+    "mean_ms": 26.813820666551084,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 300
+   },
+   "_wall_s": 20.016814499998873
+  },
+  "recovery_50": {
+   "enqueue_work": {
+    "n": 150,
+    "p50_ms": 17.76840000093216,
+    "p95_ms": 24.619599993457086,
+    "p99_ms": 28.564600004756358,
+    "mean_ms": 18.420743999740807,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 150
+   },
+   "list_traces": {
+    "n": 600,
+    "p50_ms": 11.720100003003608,
+    "p95_ms": 18.481300001440104,
+    "p99_ms": 22.415499995986465,
+    "mean_ms": 12.625145499963159,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 600
+   },
+   "get_work": {
+    "n": 300,
+    "p50_ms": 13.136000001395587,
+    "p95_ms": 20.48070000455482,
+    "p99_ms": 27.368299997760914,
+    "mean_ms": 13.488951333395866,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 300
+   },
+   "otlp_batch": {
+    "n": 150,
+    "p50_ms": 23.35279999533668,
+    "p95_ms": 31.546199999866076,
+    "p99_ms": 34.779000001435634,
+    "mean_ms": 23.807110666675726,
+    "5xx": 0,
+    "429": 0,
+    "other_4xx": 0,
+    "client_errors": 0,
+    "shed": 0,
+    "sent": 150
+   },
+   "_wall_s": 59.9139118000021
+  }
+ },
+ "otlp": {
+  "requests_ok": 1800,
+  "spans_accepted": 36000,
+  "spans_stored": 36000,
+  "completeness": 1.0
+ },
+ "work": {
+  "enqueued": 1800,
+  "final_status": {
+   "succeeded": 1800
+  },
+  "completed_fraction": 1.0
+ },
+ "resources": [
+  {
+   "t": 1796008604.7294686,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 14.81,
+   "mem": "314.9MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008604.7294686,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 17.59,
+   "mem": "51.04MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008604.7294686,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 0.32,
+   "mem": "49.29MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008604.7294686,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 22.96,
+   "mem": "73.98MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008617.0204,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 15.04,
+   "mem": "314.8MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008617.0204,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 6.93,
+   "mem": "50.04MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008617.0204,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 6.13,
+   "mem": "50.3MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008617.0204,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 21.24,
+   "mem": "80.6MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008629.0386791,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 34.36,
+   "mem": "314.6MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008629.0386791,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 7.29,
+   "mem": "50.45MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008629.0386791,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 11.2,
+   "mem": "50MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008629.0386791,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 22.63,
+   "mem": "83.66MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008641.138898,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 6.25,
+   "mem": "315.5MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008641.138898,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 6.06,
+   "mem": "50.54MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008641.138898,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 5.93,
+   "mem": "49.76MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008641.138898,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 15.9,
+   "mem": "88.43MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008653.4279478,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 6.42,
+   "mem": "314.7MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008653.4279478,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 6.3,
+   "mem": "50.25MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008653.4279478,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 0.58,
+   "mem": "50.1MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008653.4279478,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 11.24,
+   "mem": "89.6MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008665.7075317,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 8.82,
+   "mem": "314.8MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008665.7075317,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 0.37,
+   "mem": "49.88MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008665.7075317,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 1.17,
+   "mem": "49.72MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008665.7075317,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 12.21,
+   "mem": "90.41MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008678.0393603,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 7.18,
+   "mem": "315.1MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008678.0393603,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 0.91,
+   "mem": "50.55MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008678.0393603,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 5.75,
+   "mem": "50.23MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008678.0393603,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 12.94,
+   "mem": "92.86MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008690.1306305,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 24.38,
+   "mem": "314.6MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008690.1306305,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 5.93,
+   "mem": "49.53MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008690.1306305,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 6.02,
+   "mem": "49.94MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008690.1306305,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 15.61,
+   "mem": "93.18MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008702.398561,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 13.62,
+   "mem": "314.8MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008702.398561,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 6.29,
+   "mem": "50.3MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008702.398561,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 8.29,
+   "mem": "50.23MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008702.398561,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 18.77,
+   "mem": "96.59MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008714.6850636,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 15.36,
+   "mem": "315.3MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008714.6850636,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 6.24,
+   "mem": "50.44MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008714.6850636,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 6.68,
+   "mem": "50.09MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008714.6850636,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 20.03,
+   "mem": "101MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008726.9876168,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 12.06,
+   "mem": "315.6MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008726.9876168,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 6.97,
+   "mem": "50.02MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008726.9876168,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 6.18,
+   "mem": "50.41MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008726.9876168,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 23.39,
+   "mem": "99.58MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008739.1915114,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 13.76,
+   "mem": "315.7MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008739.1915114,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 6.26,
+   "mem": "50.04MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008739.1915114,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 5.82,
+   "mem": "50.3MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008739.1915114,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 17.84,
+   "mem": "103.8MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008751.2235503,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 33.7,
+   "mem": "314.3MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008751.2235503,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 7.45,
+   "mem": "50.09MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008751.2235503,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 6.96,
+   "mem": "49.96MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008751.2235503,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 20.2,
+   "mem": "105.8MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008763.5102274,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 26.88,
+   "mem": "314.7MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008763.5102274,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 18.49,
+   "mem": "50.29MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008763.5102274,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 19.13,
+   "mem": "50.87MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008763.5102274,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 39.34,
+   "mem": "115.1MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008775.8020394,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 28.65,
+   "mem": "315.9MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008775.8020394,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 12.66,
+   "mem": "50.86MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008775.8020394,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 14.17,
+   "mem": "50.85MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008775.8020394,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 30.41,
+   "mem": "120.1MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008788.1648738,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 27.27,
+   "mem": "316.1MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008788.1648738,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 24.31,
+   "mem": "50.52MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008788.1648738,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 7.08,
+   "mem": "50.75MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008788.1648738,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 35.45,
+   "mem": "129MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008800.2372425,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 25.74,
+   "mem": "316.9MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008800.2372425,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 9.26,
+   "mem": "51.12MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008800.2372425,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 24.02,
+   "mem": "50.47MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008800.2372425,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 36.18,
+   "mem": "134.1MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008812.5362735,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 27.25,
+   "mem": "315.4MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008812.5362735,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 14.35,
+   "mem": "50.25MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008812.5362735,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 24.35,
+   "mem": "50.77MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008812.5362735,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 43.52,
+   "mem": "139MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008824.8298032,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 25.54,
+   "mem": "316.6MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008824.8298032,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 11.09,
+   "mem": "50.48MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008824.8298032,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 12.45,
+   "mem": "50.56MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008824.8298032,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 34.14,
+   "mem": "145.3MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008837.1410902,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 26.31,
+   "mem": "317.3MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008837.1410902,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 12.52,
+   "mem": "50.82MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008837.1410902,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 21.32,
+   "mem": "50.89MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008837.1410902,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 40.08,
+   "mem": "149.5MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008849.2393801,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 27.21,
+   "mem": "316.8MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008849.2393801,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 18.46,
+   "mem": "50.37MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008849.2393801,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 12.19,
+   "mem": "50.87MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008849.2393801,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 39.88,
+   "mem": "155.5MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008861.3666523,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 28.76,
+   "mem": "317.3MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008861.3666523,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 18.22,
+   "mem": "50.7MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008861.3666523,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 12.26,
+   "mem": "50.59MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008861.3666523,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 37.09,
+   "mem": "160.7MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008873.6532054,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 42.29,
+   "mem": "316.8MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008873.6532054,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 27.3,
+   "mem": "51.16MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008873.6532054,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 25.05,
+   "mem": "50.77MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008873.6532054,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 54.07,
+   "mem": "169.9MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008885.9409935,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 42.21,
+   "mem": "317.7MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008885.9409935,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 24.98,
+   "mem": "52.11MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008885.9409935,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 24.01,
+   "mem": "50.97MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008885.9409935,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 56.58,
+   "mem": "177MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008898.29171,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 45.12,
+   "mem": "316.9MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008898.29171,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 28.29,
+   "mem": "51.58MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008898.29171,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 28.53,
+   "mem": "50.55MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008898.29171,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 61.96,
+   "mem": "184.2MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008910.3893702,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 42.17,
+   "mem": "317.9MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008910.3893702,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 25.5,
+   "mem": "51.33MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008910.3893702,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 24.68,
+   "mem": "51.18MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008910.3893702,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 61.59,
+   "mem": "193.3MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008922.6926992,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 41.88,
+   "mem": "317MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008922.6926992,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 24.58,
+   "mem": "51.06MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008922.6926992,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 25.12,
+   "mem": "52MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008922.6926992,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 64.62,
+   "mem": "213.1MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008934.9962916,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 91.17,
+   "mem": "317.8MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008934.9962916,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 28.42,
+   "mem": "52.04MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008934.9962916,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 25.99,
+   "mem": "51.8MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008934.9962916,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 87.63,
+   "mem": "212.2MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008947.3095634,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 117.33,
+   "mem": "318.4MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008947.3095634,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 29.2,
+   "mem": "51.34MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008947.3095634,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 27.84,
+   "mem": "51.33MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008947.3095634,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 85.01,
+   "mem": "220.6MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008959.37277,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 15.3,
+   "mem": "318.2MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008959.37277,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 25.2,
+   "mem": "51.83MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008959.37277,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 24.37,
+   "mem": "51.07MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008959.37277,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 47.4,
+   "mem": "224.5MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008971.5155492,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 16.06,
+   "mem": "317.9MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008971.5155492,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 22.86,
+   "mem": "51.95MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008971.5155492,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 22.55,
+   "mem": "50.79MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008971.5155492,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 42.18,
+   "mem": "224.4MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008983.81047,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 14.21,
+   "mem": "317.9MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008983.81047,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 24.38,
+   "mem": "52.2MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008983.81047,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 24.98,
+   "mem": "51.39MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008983.81047,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 106.82,
+   "mem": "227.6MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008996.0952861,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 13.26,
+   "mem": "318.2MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008996.0952861,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 5.64,
+   "mem": "51.06MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008996.0952861,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 7.11,
+   "mem": "50.89MiB / 15.21GiB"
+  },
+  {
+   "t": 1796008996.0952861,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 25.03,
+   "mem": "227.6MiB / 15.21GiB"
+  },
+  {
+   "t": 1796009008.429663,
+   "container": "mao-perf-api-1",
+   "cpu_pct": 24.89,
+   "mem": "318.9MiB / 15.21GiB"
+  },
+  {
+   "t": 1796009008.429663,
+   "container": "mao-perf-worker-1",
+   "cpu_pct": 10.59,
+   "mem": "52.2MiB / 15.21GiB"
+  },
+  {
+   "t": 1796009008.429663,
+   "container": "mao-perf-worker-2",
+   "cpu_pct": 6.63,
+   "mem": "50.62MiB / 15.21GiB"
+  },
+  {
+   "t": 1796009008.429663,
+   "container": "mao-perf-db-1",
+   "cpu_pct": 23.7,
+   "mem": "227.1MiB / 15.21GiB"
+  }
+ ],
+ "slo_config_sha256": "c489d75ba18bbcbf98bc231ea35c897ec8474abb5381dc57f9e4a3c920fce5f6",
+ "verdicts": {
+  "control_plane_p95_ms": {
+   "values": {
+    "list_traces": 16.337100001692306,
+    "get_work": 19.252799997047987,
+    "enqueue_work": 24.416699998255353
+   },
+   "target": 200,
+   "status": "PASS"
+  },
+  "control_plane_5xx_rate": {
+   "value": 0.0,
+   "target": 0.001,
+   "status": "PASS"
+  },
+  "otlp_p95_ms": {
+   "value": 32.36750000360189,
+   "target": 500,
+   "status": "PASS"
+  },
+  "trace_completeness": {
+   "otlp": 1.0,
+   "work_completed": 1.0,
+   "target": 0.999,
+   "status": "PASS"
+  },
+  "overload_no_crash": {
+   "5xx_or_client_error_rate": 0.0,
+   "status": "PASS"
+  },
+  "recovery_p95_ms": {
+   "values": [
+    18.481300001440104,
+    20.48070000455482,
+    24.619599993457086
+   ],
+   "status": "PASS"
+  }
+ }
+}

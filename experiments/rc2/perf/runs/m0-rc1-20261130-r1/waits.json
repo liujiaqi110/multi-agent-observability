@@ -1,0 +1,432 @@
+{
+ "samples": 310,
+ "active_backend_seconds_by_wait": [
+  [
+   "IO:WALSync|active",
+   99
+  ],
+  [
+   "Client:ClientRead|idle in transaction",
+   89
+  ],
+  [
+   "CPU/none:-|active",
+   54
+  ],
+  [
+   "LWLock:WALWrite|active",
+   18
+  ],
+  [
+   "CPU/none:-|idle in transaction",
+   14
+  ],
+  [
+   "Client:ClientRead|active",
+   10
+  ]
+ ],
+ "max_lock_waiters": 0,
+ "series": [
+  {
+   "t": 1796007742.6946826,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007749.3011596,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007755.8928611,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007762.5375552,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007769.1781492,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007775.7598188,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007782.3720016,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007789.0318391,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007795.6579967,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007802.2700148,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007808.869445,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007815.547515,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007822.1911886,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007828.760611,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007835.4039788,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007841.9760077,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007848.5557685,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007855.2162037,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007861.8169496,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007868.4504771,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007875.0246203,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007881.7440646,
+   "active": {
+    "Client:ClientRead|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007888.3591282,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007894.9632192,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007901.5956197,
+   "active": {
+    "CPU/none:-|idle in transaction": 1,
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007908.3037076,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007914.9528706,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007921.5489025,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007928.2420225,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007934.8340638,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007941.519185,
+   "active": {
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007948.114033,
+   "active": {
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007954.7663693,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007961.4695232,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007968.1472056,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007974.7700198,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007981.3998232,
+   "active": {
+    "IO:WALSync|active": 1,
+    "CPU/none:-|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007988.0898612,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1,
+    "Client:ClientRead|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796007994.7276695,
+   "active": {
+    "IO:WALSync|active": 1,
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008001.4039698,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008008.1816642,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008014.855401,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008021.4977129,
+   "active": {
+    "Client:ClientRead|idle in transaction": 2,
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008028.2556188,
+   "active": {
+    "LWLock:WALWrite|active": 1,
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008034.9604404,
+   "active": {
+    "LWLock:WALWrite|active": 1,
+    "IO:WALSync|active": 1,
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008041.6873462,
+   "active": {
+    "Client:ClientRead|idle in transaction": 1,
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008048.4769907,
+   "active": {
+    "CPU/none:-|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008055.1670203,
+   "active": {
+    "CPU/none:-|active": 1,
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008061.9566112,
+   "active": {
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008068.6512897,
+   "active": {
+    "CPU/none:-|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008075.4522138,
+   "active": {
+    "IO:WALSync|active": 1,
+    "Client:ClientRead|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008082.2768278,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008089.097526,
+   "active": {
+    "LWLock:WALWrite|active": 1,
+    "Client:ClientRead|idle in transaction": 1,
+    "IO:WALSync|active": 1,
+    "CPU/none:-|active": 2
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008095.8381429,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008102.4971278,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008109.1591847,
+   "active": {
+    "CPU/none:-|active": 1,
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008115.8064723,
+   "active": {
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008122.552644,
+   "active": {
+    "CPU/none:-|active": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008129.2455828,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008135.9113503,
+   "active": {},
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008142.5439641,
+   "active": {
+    "IO:WALSync|active": 1,
+    "Client:ClientRead|idle in transaction": 1
+   },
+   "lock_waiters": 0
+  },
+  {
+   "t": 1796008149.1714382,
+   "active": {
+    "IO:WALSync|active": 1
+   },
+   "lock_waiters": 0
+  }
+ ]
+}

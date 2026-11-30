@@ -1,0 +1,57 @@
+E:\AI\mao-v13\experiments\v1.6\logs\load_phases_20261130T112333.json
+{
+ "verdicts": {
+  "control_plane_p95_ms": {
+   "values": {
+    "list_traces": 16.337100001692306,
+    "get_work": 19.252799997047987,
+    "enqueue_work": 24.416699998255353
+   },
+   "target": 200,
+   "status": "PASS"
+  },
+  "control_plane_5xx_rate": {
+   "value": 0.0,
+   "target": 0.001,
+   "status": "PASS"
+  },
+  "otlp_p95_ms": {
+   "value": 32.36750000360189,
+   "target": 500,
+   "status": "PASS"
+  },
+  "trace_completeness": {
+   "otlp": 1.0,
+   "work_completed": 1.0,
+   "target": 0.999,
+   "status": "PASS"
+  },
+  "overload_no_crash": {
+   "5xx_or_client_error_rate": 0.0,
+   "status": "PASS"
+  },
+  "recovery_p95_ms": {
+   "values": [
+    18.481300001440104,
+    20.48070000455482,
+    24.619599993457086
+   ],
+   "status": "PASS"
+  }
+ },
+ "otlp": {
+  "requests_ok": 1800,
+  "spans_accepted": 36000,
+  "spans_stored": 36000,
+  "completeness": 1.0
+ },
+ "work": {
+  "enqueued": 1800,
+  "final_status": {
+   "succeeded": 1800
+  },
+  "completed_fraction": 1.0
+ },
+ "wall_s": 409.499018907547,
+ "drain_after_load_s": 0.14765000343322754
+}

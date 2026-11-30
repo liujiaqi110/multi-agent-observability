@@ -1,0 +1,27 @@
+{
+ "image": "mao:rc2-d073",
+ "image_id": "sha256:f1095456ea04ea419dae3d8940b75394d0ebfdf08534ef201e337f6f1d753985",
+ "git_head": "4eeb9827e6406c636652e8a20569983f039f1d9f",
+ "extra_env": [
+  "MAO_PG_ARCHIVE=0"
+ ],
+ "started": "2026-11-30T11:09:18+0800",
+ "project": "mao-perf",
+ "keep_data": false,
+ "workers": "compose default (2)",
+ "ready_after_s": 11.7,
+ "counts_before": {
+  "traces": 0,
+  "spans": 0,
+  "events": 0,
+  "work_items": 0
+ },
+ "counts": {
+  "traces": 3601,
+  "spans": 84627,
+  "events": 84647,
+  "work_items": 1801
+ },
+ "work_status": "{ \"succeeded\" : 1801 }",
+ "finished": "2026-11-30T11:16:26+0800"
+}

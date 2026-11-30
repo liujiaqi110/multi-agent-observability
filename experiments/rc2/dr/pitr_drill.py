@@ -11,7 +11,7 @@ Phases (all times UTC, all numbers measured, nothing assumed):
   7. DISASTER B (host data loss): the primary's container and data volume are destroyed while markers are written
   8. restore "latest" into a NEW container -> RPO = last marker written - last marker recovered; RTO = restore start
      -> API ready against the restored database
-Writes experiments/rc2/dr/pitr_drill.json.
+Writes a NEW file experiments/rc2/dr/pitr_drill_<UTC time>.json (D-064).
 
     PYTHONPATH=src python experiments/rc2/dr/pitr_drill.py
 """
@@ -245,6 +245,14 @@ def main() -> int:
     markers.th.join(5)
     last_written, last_written_at = markers.n, markers.last_ok
     sh(COMPOSE + ["rm", "-f", "-s", "db"], check=False)
+    # AGENTS.md P3: verify the volume's identity (compose project label) before destroying it; PITR to T1 from
+    # the base backup + archive was proven in phase 6 above, so the backup is known to be restorable
+    label = sh(["docker", "volume", "inspect", "-f", '{{ index .Labels "com.docker.compose.project" }}',
+                f"{P}_pgdata"]).stdout.strip()
+    if label != P or not REP["phases"].get("pitr_to_T1", {}).get("pass"):
+        raise SystemExit(f"refusing to destroy {P}_pgdata: project label {label!r}, PITR A pass="
+                         f"{REP['phases'].get('pitr_to_T1', {}).get('pass')}")
+    REP["phases"]["volume_identity_verified"] = {"volume": f"{P}_pgdata", "compose_project": label}
     sh(["docker", "volume", "rm", "-f", f"{P}_pgdata"])
     REP["phases"]["disaster_B_data_loss"] = {"killed_at": kill_at, "last_marker_written": last_written,
                                              "last_marker_written_at": last_written_at, "pre_kill_snapshot": pre}
@@ -287,7 +295,11 @@ def main() -> int:
         "rpo_seconds": lost_s, "rpo_target_s": 300, "rpo_pass": lost_s is not None and lost_s <= 300,
         "rto_seconds": round(rto, 1), "rto_target_s": 3600, "rto_pass": rto <= 3600 and api_ok == 200,
     }
-    (OUT / "pitr_drill.json").write_text(json.dumps(REP, indent=1, default=str), encoding="utf-8")
+    dest = OUT / os.environ.get("MAO_PITR_OUT", f"pitr_drill_{time.strftime('%Y%m%dT%H%M%S')}.json")
+    if dest.exists():  # D-064
+        dest = dest.with_name(dest.stem + f"_{os.getpid()}.json")
+    dest.write_text(json.dumps(REP, indent=1, default=str), encoding="utf-8")
+    print("->", dest)
     print(json.dumps(REP["verdicts"], indent=1))
     for x in ("mao-pitr-api-restored", "mao-pitr-restore-b"):
         sh(["docker", "rm", "-f", x], check=False)

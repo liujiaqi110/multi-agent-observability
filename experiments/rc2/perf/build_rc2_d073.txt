@@ -1,0 +1,302 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.14kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-alpine
+#2 ...
+
+#3 [internal] load metadata for docker.io/library/node:22-alpine
+#3 DONE 0.6s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-alpine
+#2 DONE 3.3s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 242B done
+#4 DONE 0.0s
+
+#5 [web 1/7] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#5 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a 0.0s done
+#5 DONE 0.0s
+
+#6 [app  1/11] FROM docker.io/library/python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+#6 resolve docker.io/library/python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 252.33kB 0.0s done
+#7 DONE 0.0s
+
+#8 [app  2/11] WORKDIR /app
+#8 CACHED
+
+#9 [app  3/11] RUN apk upgrade --no-cache && pip install --upgrade "pip>=26.2" "setuptools>=78.1.1"
+#9 CACHED
+
+#10 [web 2/7] WORKDIR /web
+#10 CACHED
+
+#11 [web 4/7] COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
+#11 CACHED
+
+#12 [web 3/7] RUN corepack enable
+#12 CACHED
+
+#13 [web 6/7] COPY frontend/ ./
+#13 CACHED
+
+#14 [web 5/7] RUN pnpm install --frozen-lockfile
+#14 CACHED
+
+#15 [web 7/7] RUN pnpm run build
+#15 CACHED
+
+#16 [app  4/11] COPY pyproject.toml README.md ./
+#16 CACHED
+
+#17 [app  5/11] COPY src ./src
+#17 DONE 0.1s
+
+#18 [app  6/11] RUN pip install -e . && python -m pip uninstall -y pip
+#18 1.715 Obtaining file:///app
+#18 1.720   Installing build dependencies: started
+#18 3.540   Installing build dependencies: finished with status 'done'
+#18 3.541   Checking if build backend supports build_editable: started
+#18 4.224   Checking if build backend supports build_editable: finished with status 'done'
+#18 4.226   Getting requirements to build editable: started
+#18 5.027   Getting requirements to build editable: finished with status 'done'
+#18 5.029   /tmp/pip-build-env-8bq_ndsv/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+#18 5.029   !!
+#18 5.029   
+#18 5.029           ********************************************************************************
+#18 5.029           Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+#18 5.029   
+#18 5.029           By 2027-Feb-18, you need to update your project and remove deprecated calls
+#18 5.029           or your builds will no longer be supported.
+#18 5.029   
+#18 5.029           See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+#18 5.029           ********************************************************************************
+#18 5.029   
+#18 5.029   !!
+#18 5.029     corresp(dist, value, root_dir)
+#18 5.031   Preparing editable metadata (pyproject.toml): started
+#18 5.870   Preparing editable metadata (pyproject.toml): finished with status 'done'
+#18 5.871   /tmp/pip-build-env-8bq_ndsv/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+#18 5.871   !!
+#18 5.871   
+#18 5.871           ********************************************************************************
+#18 5.871           Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+#18 5.871   
+#18 5.871           By 2027-Feb-18, you need to update your project and remove deprecated calls
+#18 5.871           or your builds will no longer be supported.
+#18 5.871   
+#18 5.871           See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+#18 5.871           ********************************************************************************
+#18 5.871   
+#18 5.871   !!
+#18 5.871     corresp(dist, value, root_dir)
+#18 6.111 Collecting fastapi>=0.115 (from agent-observability==1.4.0)
+#18 6.275   Downloading fastapi-0.165.0-py3-none-any.whl.metadata (27 kB)
+#18 6.351 Collecting uvicorn>=0.30 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 6.402   Downloading uvicorn-0.55.0-py3-none-any.whl.metadata (6.8 kB)
+#18 6.635 Collecting pydantic>=2.7 (from agent-observability==1.4.0)
+#18 6.684   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#18 7.210 Collecting sqlalchemy>=2.0 (from sqlalchemy[asyncio]>=2.0->agent-observability==1.4.0)
+#18 7.289   Downloading sqlalchemy-2.1.9-cp312-cp312-musllinux_1_2_x86_64.whl.metadata (9.7 kB)
+#18 7.348 Collecting aiosqlite>=0.20 (from agent-observability==1.4.0)
+#18 7.393   Downloading aiosqlite-0.22.1-py3-none-any.whl.metadata (4.3 kB)
+#18 7.483 Collecting psycopg>=3.2 (from psycopg[binary]>=3.2->agent-observability==1.4.0)
+#18 7.552   Downloading psycopg-3.3.9-py3-none-any.whl.metadata (4.4 kB)
+#18 7.626 Collecting opentelemetry-sdk>=1.30 (from agent-observability==1.4.0)
+#18 7.680   Downloading opentelemetry_sdk-1.45.2-py3-none-any.whl.metadata (1.6 kB)
+#18 7.756 Collecting opentelemetry-exporter-otlp-proto-http>=1.30 (from agent-observability==1.4.0)
+#18 7.809   Downloading opentelemetry_exporter_otlp_proto_http-1.45.2-py3-none-any.whl.metadata (3.0 kB)
+#18 7.916 Collecting opentelemetry-proto>=1.30 (from agent-observability==1.4.0)
+#18 7.971   Downloading opentelemetry_proto-1.45.2-py3-none-any.whl.metadata (2.3 kB)
+#18 8.031 Collecting httpx>=0.27 (from agent-observability==1.4.0)
+#18 8.086   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+#18 8.169 Collecting pyyaml>=6 (from agent-observability==1.4.0)
+#18 8.218   Downloading pyyaml-6.0.4-cp312-cp312-musllinux_1_2_x86_64.whl.metadata (2.3 kB)
+#18 8.292 Collecting pyjwt>=2.9 (from pyjwt[crypto]>=2.9->agent-observability==1.4.0)
+#18 8.349   Downloading pyjwt-2.15.1-py3-none-any.whl.metadata (3.5 kB)
+#18 8.412 Collecting prometheus-client>=0.20 (from agent-observability==1.4.0)
+#18 8.465   Downloading prometheus_client-0.26.0-py3-none-any.whl.metadata (2.1 kB)
+#18 8.545 Collecting starlette>=1.6.0 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 8.608   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+#18 8.697 Collecting anyio>=4.1.0 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 8.753   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#18 8.815 Collecting typing-extensions>=4.8.0 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 8.866   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#18 8.934 Collecting typing-inspection>=0.4.2 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 8.981   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#18 9.091 Collecting annotated-doc>=0.0.2 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 9.138   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#18 9.198 Collecting opentelemetry-api>=1.44.0 (from fastapi>=0.115->agent-observability==1.4.0)
+#18 9.252   Downloading opentelemetry_api-1.45.2-py3-none-any.whl.metadata (1.4 kB)
+#18 9.317 Collecting idna>=2.8 (from anyio>=4.1.0->fastapi>=0.115->agent-observability==1.4.0)
+#18 9.367   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+#18 9.427 Collecting certifi (from httpx>=0.27->agent-observability==1.4.0)
+#18 9.488   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#18 9.544 Collecting httpcore==1.* (from httpx>=0.27->agent-observability==1.4.0)
+#18 9.608   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#18 9.675 Collecting h11>=0.16 (from httpcore==1.*->httpx>=0.27->agent-observability==1.4.0)
+#18 9.726   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#18 9.800 Collecting googleapis-common-protos~=1.52 (from opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 9.847   Downloading googleapis_common_protos-1.76.0-py3-none-any.whl.metadata (8.5 kB)
+#18 9.897 Collecting opentelemetry-exporter-http-transport==0.66b2 (from opentelemetry-exporter-http-transport[requests]==0.66b2->opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 9.952   Downloading opentelemetry_exporter_http_transport-0.66b2-py3-none-any.whl.metadata (2.3 kB)
+#18 10.02 Collecting opentelemetry-exporter-otlp-common==0.66b2 (from opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 10.07   Downloading opentelemetry_exporter_otlp_common-0.66b2-py3-none-any.whl.metadata (1.9 kB)
+#18 10.13 Collecting opentelemetry-exporter-otlp-proto-common==1.45.2 (from opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 10.19   Downloading opentelemetry_exporter_otlp_proto_common-1.45.2-py3-none-any.whl.metadata (1.8 kB)
+#18 10.26 Collecting requests~=2.7 (from opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 10.33   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+#18 10.54 Collecting protobuf<8.0,>=5.0 (from opentelemetry-proto>=1.30->agent-observability==1.4.0)
+#18 10.60   Downloading protobuf-7.36.2-py3-none-any.whl.metadata (595 bytes)
+#18 10.67 Collecting opentelemetry-semantic-conventions==0.66b2 (from opentelemetry-sdk>=1.30->agent-observability==1.4.0)
+#18 10.74   Downloading opentelemetry_semantic_conventions-0.66b2-py3-none-any.whl.metadata (2.4 kB)
+#18 10.96 Collecting charset_normalizer<4,>=2 (from requests~=2.7->opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 11.03   Downloading charset_normalizer-3.5.3-cp312-cp312-musllinux_1_2_x86_64.whl.metadata (43 kB)
+#18 11.14 Collecting urllib3<3,>=1.26 (from requests~=2.7->opentelemetry-exporter-otlp-proto-http>=1.30->agent-observability==1.4.0)
+#18 11.20   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+#18 11.48 Collecting psycopg-binary==3.3.9 (from psycopg[binary]>=3.2->agent-observability==1.4.0)
+#18 11.57   Downloading psycopg_binary-3.3.9-cp312-cp312-musllinux_1_2_x86_64.whl.metadata (2.7 kB)
+#18 11.62 Collecting annotated-types>=0.6.0 (from pydantic>=2.7->agent-observability==1.4.0)
+#18 11.67   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#18 12.53 Collecting pydantic-core==2.50.5 (from pydantic>=2.7->agent-observability==1.4.0)
+#18 12.61   Downloading pydantic_core-2.50.5-cp312-cp312-musllinux_1_1_x86_64.whl.metadata (6.6 kB)
+#18 12.85 Collecting cryptography>=3.4.0 (from pyjwt[crypto]>=2.9->agent-observability==1.4.0)
+#18 12.93   Downloading cryptography-50.0.2-cp311-abi3-musllinux_1_2_x86_64.whl.metadata (4.4 kB)
+#18 13.12 Collecting cffi>=2.0.0 (from cryptography>=3.4.0->pyjwt[crypto]>=2.9->agent-observability==1.4.0)
+#18 13.18   Downloading cffi-2.1.1-cp312-cp312-musllinux_1_2_x86_64.whl.metadata (2.5 kB)
+#18 13.24 Collecting pycparser (from cffi>=2.0.0->cryptography>=3.4.0->pyjwt[crypto]>=2.9->agent-observability==1.4.0)
+#18 13.29   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+#18 13.48 Collecting greenlet>=1 (from sqlalchemy[asyncio]>=2.0->agent-observability==1.4.0)
+#18 13.53   Downloading greenlet-3.5.6-cp312-cp312-musllinux_1_2_x86_64.whl.metadata (3.8 kB)
+#18 13.58 Collecting click>=7.0 (from uvicorn>=0.30->uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 13.62   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#18 13.71 Collecting httptools>=0.8.0 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 13.77   Downloading httptools-0.9.0-cp312-cp312-musllinux_1_2_x86_64.whl.metadata (3.5 kB)
+#18 13.83 Collecting python-dotenv>=0.13 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 13.89   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#18 13.99 Collecting uvloop>=0.15.1 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 14.03   Downloading uvloop-0.23.0-cp312-cp312-musllinux_1_2_x86_64.whl.metadata (5.1 kB)
+#18 14.15 Collecting watchfiles>=0.20 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 14.21   Downloading watchfiles-1.3.0-cp310-abi3-musllinux_1_1_x86_64.whl.metadata (4.9 kB)
+#18 14.40 Collecting websockets>=13.0 (from uvicorn[standard]>=0.30->agent-observability==1.4.0)
+#18 14.45   Downloading websockets-17.4-cp312-cp312-musllinux_1_2_x86_64.whl.metadata (6.3 kB)
+#18 14.50 Downloading aiosqlite-0.22.1-py3-none-any.whl (17 kB)
+#18 14.56 Downloading fastapi-0.165.0-py3-none-any.whl (159 kB)
+#18 14.65 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#18 14.70 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#18 14.78 Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+#18 14.84 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#18 14.93 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#18 14.98 Downloading idna-3.20-py3-none-any.whl (69 kB)
+#18 15.04 Downloading opentelemetry_api-1.45.2-py3-none-any.whl (60 kB)
+#18 15.10 Downloading opentelemetry_exporter_otlp_proto_http-1.45.2-py3-none-any.whl (22 kB)
+#18 15.15 Downloading opentelemetry_exporter_http_transport-0.66b2-py3-none-any.whl (12 kB)
+#18 15.22 Downloading opentelemetry_exporter_otlp_common-0.66b2-py3-none-any.whl (12 kB)
+#18 15.28 Downloading opentelemetry_exporter_otlp_proto_common-1.45.2-py3-none-any.whl (15 kB)
+#18 15.32 Downloading opentelemetry_proto-1.45.2-py3-none-any.whl (72 kB)
+#18 15.39 Downloading googleapis_common_protos-1.76.0-py3-none-any.whl (307 kB)
+#18 15.55 Downloading opentelemetry_sdk-1.45.2-py3-none-any.whl (141 kB)
+#18 15.64 Downloading opentelemetry_semantic_conventions-0.66b2-py3-none-any.whl (206 kB)
+#18 15.74 Downloading protobuf-7.36.2-py3-none-any.whl (179 kB)
+#18 15.81 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+#18 15.91 Downloading charset_normalizer-3.5.3-cp312-cp312-musllinux_1_2_x86_64.whl (259 kB)
+#18 16.01 Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+#18 16.10 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#18 16.20 Downloading prometheus_client-0.26.0-py3-none-any.whl (64 kB)
+#18 16.29 Downloading psycopg-3.3.9-py3-none-any.whl (219 kB)
+#18 16.39 Downloading psycopg_binary-3.3.9-cp312-cp312-musllinux_1_2_x86_64.whl (3.6 MB)
+#18 17.21    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.6/3.6 MB 4.5 MB/s  0:00:00
+#18 17.25 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#18 17.37 Downloading pydantic_core-2.50.5-cp312-cp312-musllinux_1_1_x86_64.whl (2.5 MB)
+#18 17.76    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 6.3 MB/s  0:00:00
+#18 17.81 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#18 17.86 Downloading pyjwt-2.15.1-py3-none-any.whl (33 kB)
+#18 17.93 Downloading cryptography-50.0.2-cp311-abi3-musllinux_1_2_x86_64.whl (5.0 MB)
+#18 18.50    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.0/5.0 MB 8.8 MB/s  0:00:00
+#18 18.56 Downloading cffi-2.1.1-cp312-cp312-musllinux_1_2_x86_64.whl (223 kB)
+#18 18.64 Downloading pyyaml-6.0.4-cp312-cp312-musllinux_1_2_x86_64.whl (825 kB)
+#18 18.73    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 825.4/825.4 kB 12.1 MB/s  0:00:00
+#18 18.79 Downloading sqlalchemy-2.1.9-cp312-cp312-musllinux_1_2_x86_64.whl (4.7 MB)
+#18 19.35    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.7/4.7 MB 9.1 MB/s  0:00:00
+#18 19.41 Downloading greenlet-3.5.6-cp312-cp312-musllinux_1_2_x86_64.whl (1.6 MB)
+#18 19.61    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.6/1.6 MB 9.0 MB/s  0:00:00
+#18 19.70 Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+#18 19.75 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#18 19.81 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#18 19.86 Downloading uvicorn-0.55.0-py3-none-any.whl (87 kB)
+#18 19.98 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#18 20.06 Downloading httptools-0.9.0-cp312-cp312-musllinux_1_2_x86_64.whl (536 kB)
+#18 20.10    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.1/536.1 kB 17.4 MB/s  0:00:00
+#18 20.16 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#18 20.22 Downloading uvloop-0.23.0-cp312-cp312-musllinux_1_2_x86_64.whl (4.4 MB)
+#18 20.67    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 9.9 MB/s  0:00:00
+#18 20.75 Downloading watchfiles-1.3.0-cp310-abi3-musllinux_1_1_x86_64.whl (661 kB)
+#18 20.84    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 661.7/661.7 kB 11.1 MB/s  0:00:00
+#18 20.89 Downloading websockets-17.4-cp312-cp312-musllinux_1_2_x86_64.whl (226 kB)
+#18 20.97 Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+#18 21.15 Building wheels for collected packages: agent-observability
+#18 21.16   Building editable for agent-observability (pyproject.toml): started
+#18 22.01   Building editable for agent-observability (pyproject.toml): finished with status 'done'
+#18 22.01   /tmp/pip-build-env-8bq_ndsv/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+#18 22.01   !!
+#18 22.01   
+#18 22.01           ********************************************************************************
+#18 22.01           Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+#18 22.01   
+#18 22.01           By 2027-Feb-18, you need to update your project and remove deprecated calls
+#18 22.01           or your builds will no longer be supported.
+#18 22.01   
+#18 22.01           See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+#18 22.01           ********************************************************************************
+#18 22.01   
+#18 22.01   !!
+#18 22.01     corresp(dist, value, root_dir)
+#18 22.01   Created wheel for agent-observability: filename=agent_observability-1.4.0-0.editable-py3-none-any.whl size=1973 sha256=d37b8d585dfa95fcbaa81492f6f815ebf3afd03c1335c4b4742f02e7d61adb15
+#18 22.01   Stored in directory: /tmp/pip-ephem-wheel-cache-ab86u6c4/wheels/54/1b/b7/aa63e25c8f14f4f2ae7b04e6097bdecb770e455c5c1ee0a600
+#18 22.01 Successfully built agent-observability
+#18 22.12 Installing collected packages: websockets, uvloop, urllib3, typing-extensions, pyyaml, python-dotenv, pyjwt, pycparser, psycopg-binary, protobuf, prometheus-client, idna, httptools, h11, greenlet, click, charset_normalizer, certifi, annotated-types, annotated-doc, aiosqlite, uvicorn, typing-inspection, sqlalchemy, requests, pydantic-core, psycopg, opentelemetry-proto, opentelemetry-api, httpcore, googleapis-common-protos, cffi, anyio, watchfiles, starlette, pydantic, opentelemetry-semantic-conventions, opentelemetry-exporter-otlp-proto-common, opentelemetry-exporter-http-transport, httpx, cryptography, opentelemetry-sdk, fastapi, opentelemetry-exporter-otlp-common, opentelemetry-exporter-otlp-proto-http, agent-observability
+#18 26.60 
+#18 26.60 Successfully installed agent-observability-1.4.0 aiosqlite-0.22.1 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.3 click-8.5.1 cryptography-50.0.2 fastapi-0.165.0 googleapis-common-protos-1.76.0 greenlet-3.5.6 h11-0.16.0 httpcore-1.0.9 httptools-0.9.0 httpx-0.29.0 idna-3.20 opentelemetry-api-1.45.2 opentelemetry-exporter-http-transport-0.66b2 opentelemetry-exporter-otlp-common-0.66b2 opentelemetry-exporter-otlp-proto-common-1.45.2 opentelemetry-exporter-otlp-proto-http-1.45.2 opentelemetry-proto-1.45.2 opentelemetry-sdk-1.45.2 opentelemetry-semantic-conventions-0.66b2 prometheus-client-0.26.0 protobuf-7.36.2 psycopg-3.3.9 psycopg-binary-3.3.9 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pyjwt-2.15.1 python-dotenv-1.2.4 pyyaml-6.0.4 requests-2.34.2 sqlalchemy-2.1.9 starlette-1.10.0 typing-extensions-4.16.0 typing-inspection-0.4.5 urllib3-2.8.0 uvicorn-0.55.0 uvloop-0.23.0 watchfiles-1.3.0 websockets-17.4
+#18 26.60 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#18 27.47 Found existing installation: pip 26.3
+#18 27.52 Uninstalling pip-26.3:
+#18 28.10   Successfully uninstalled pip-26.3
+#18 28.12 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#18 DONE 28.6s
+
+#19 [app  7/11] COPY datasets ./datasets
+#19 DONE 0.1s
+
+#20 [app  8/11] COPY experiments/gates.yaml ./experiments/gates.yaml
+#20 DONE 0.1s
+
+#21 [app  9/11] COPY configs ./configs
+#21 DONE 0.1s
+
+#22 [app 10/11] COPY --from=web /web/dist ./frontend/dist
+#22 DONE 0.1s
+
+#23 [app 11/11] RUN addgroup -g 10001 mao && adduser -D -u 10001 -G mao mao && mkdir -p /app/data /app/experiments/runs && chown -R mao /app
+#23 DONE 0.8s
+
+#24 exporting to image
+#24 exporting layers
+#24 exporting layers 3.1s done
+#24 exporting manifest sha256:c9ebfd92140812175b85fb33379297e8d60181b6157389c4d8078bb1a5322be5 0.0s done
+#24 exporting config sha256:e697f6d53f77145eebd97be94a44603b2386491a59d814659df4991b34d52aee 0.0s done
+#24 exporting attestation manifest sha256:3eada166200c0a6c60ec0eb3fe112f8dae00cebd0d43f7681669f890b142f48b 0.0s done
+#24 exporting manifest list sha256:f1095456ea04ea419dae3d8940b75394d0ebfdf08534ef201e337f6f1d753985
+#24 exporting manifest list sha256:f1095456ea04ea419dae3d8940b75394d0ebfdf08534ef201e337f6f1d753985 0.0s done
+#24 naming to docker.io/library/mao:rc2-d073 done
+#24 unpacking to docker.io/library/mao:rc2-d073
+#24 unpacking to docker.io/library/mao:rc2-d073 1.3s done
+#24 DONE 4.6s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/qdxwwbl2qqv0l3l1yt0xa0w1n

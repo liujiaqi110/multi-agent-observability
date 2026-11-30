@@ -97,6 +97,8 @@ def main() -> int:
     ap.add_argument("--image", required=True)
     ap.add_argument("--label", required=True)
     ap.add_argument("--extra-env", action="append", default=[], help="KEY=VALUE passed to compose (e.g. pool sizes)")
+    ap.add_argument("--workers", type=int, default=0,
+                    help="worker containers (docker compose --scale worker=N); 0 = compose default (2)")
     ap.add_argument("--soak-minutes", type=float, default=0)
     ap.add_argument("--pyspy", action="store_true", help="sample worker + api with py-spy during step_100")
     ap.add_argument("--project", default="mao-perf", help="compose project (default: isolated mao-perf)")
@@ -106,8 +108,8 @@ def main() -> int:
     ap.add_argument("--app-password-file")
     args = ap.parse_args()
     out = ROOT / "experiments/rc2/perf/runs" / args.label
-    if out.exists():
-        shutil.rmtree(out)
+    if out.exists():  # D-064: never delete or overwrite earlier evidence
+        raise SystemExit(f"{out} exists; pick a new --label")
     out.mkdir(parents=True)
     set_project(args.project)
     if args.keep_data:
@@ -122,10 +124,10 @@ def main() -> int:
     meta = {"image": args.image, "image_id": sh(["docker", "image", "inspect", "-f", "{{.Id}}", args.image]).stdout.strip(),
             "git_head": sh(["git", "-C", str(ROOT), "rev-parse", "HEAD"]).stdout.strip(),
             "extra_env": args.extra_env, "started": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-            "project": args.project, "keep_data": args.keep_data}
+            "project": args.project, "keep_data": args.keep_data, "workers": args.workers or "compose default (2)"}
     sh(COMPOSE + (["down"] if args.keep_data else ["down", "-v"]), env=env, check=False)
     t0 = time.time()
-    sh(COMPOSE + ["up", "-d", "--no-build"], env=env)
+    sh(COMPOSE + ["up", "-d", "--no-build"] + (["--scale", f"worker={args.workers}"] if args.workers else []), env=env)
     url = f"http://127.0.0.1:{PORT}"
     for _ in range(180):
         try:
