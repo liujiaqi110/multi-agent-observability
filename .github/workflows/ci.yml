@@ -167,7 +167,10 @@ jobs:
       - uses: azure/setup-helm@v4
         with: {version: v3.18.4}
       - run: helm lint deploy/helm/mao && helm template t deploy/helm/mao > /dev/null
-      - name: install on a throw-away kind cluster (PostgreSQL in-cluster, rolling update, worker drain, rollback)
-        run: |
-          curl -sSLo kind https://kind.sigs.k8s.io/dl/v0.29.0/kind-linux-amd64 && chmod +x kind && sudo mv kind /usr/local/bin/
-          python3 experiments/rc2/k8s/kind_verify.py
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: rendered chart invariants (D-077 /tmp/prom mount, D-081 metrics Service)
+        run: pip install -e ".[dev]" && MAO_HELM="$(command -v helm)" python -m pytest -q tests/unit/test_d077_helm_multiproc_dir.py
+      # rc.3: the kind deployment is NOT run in CI. The step never worked (kind_verify.py requires --out and a
+      # locally built image), and the release owner ruled out further Kubernetes verification for rc.3. Kubernetes
+      # evidence = local kind runs r5 + r7 (docs/rc2/KUBERNETES_REPORT.md).

@@ -55,3 +55,4 @@
   * Trivy 在 CI 上尚未执行到，结论以远端实际结果为准。
 * 本地验证时自动下载了 CI 固定版本的 Gitleaks 镜像 `zricethezav/gitleaks:v8.28.0`。
 * 推送前本地预跑 security 作业后续步骤：pnpm audit（high）无已知漏洞；Trivy config 命令传入两个目标会报错 `multiple targets cannot be specified`，CI 本来也会在这一步失败。已拆成对 `/src/deploy` 和 `/src/Dockerfile` 各调用一次，本地两次均为 exit 0（本地使用 latest 镜像加缓存的检查规则，CI 使用 0.69.1）。
+* helm 作业（第 1 次运行因依赖 image 被跳过）：其中的 kind 部署步骤本身无法运行（`kind_verify.py` 缺少必填参数 `--out`，CI 机器上也没有本地构建的镜像），并且用户已禁止进一步的 Kubernetes 验证。因此收窄为 `helm lint` + `helm template` + 渲染不变量测试（D-077 / D-081），Kubernetes 实测证据以本地 kind r5/r7 为准（`docs/rc2/KUBERNETES_REPORT.md`）。
