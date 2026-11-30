@@ -1,10 +1,10 @@
-# 交接文档（rc.2 进行中，2026-11-30，P1 完成后更新）
+# 交接文档（rc.2 进行中，2026-11-30 第二次会话后更新）
 
 ## 1. 断点
 | 项 | 值 |
 |---|---|
 | 工作目录 | `E:\AI\mao-v13`（git worktree），分支 `feature/v2.0-production-release` |
-| 最新提交 | 见 `git log -1`（P1：11 项异步并发专项验证 + D-065–D-070 修复 + M1）；P0 = `8e9726a`；rc.1 标签 `v2.0-rc.1` = `bce6473` 未移动 |
+| 最新提交 | 见 `git log -1`（本次会话：47207e2 D-071、a30a1ec 脚本与本地 CI、6d4b6e7 D-072；P1 = `46a6523`）；P0 = `8e9726a`；rc.1 标签 `v2.0-rc.1` = `bce6473` 未移动 |
 | 工作区 | 仅 `AGENTS.md` 为用户未提交修改（V3，保留不动，不要提交）；其余已提交 |
 | 远端 | 从未推送，任何分支/标签都未推送 |
 | Python 环境 | `E:\AI\multi-agent-observability\.venv`，在 worktree 中运行时需 `PYTHONPATH=src` |
@@ -43,6 +43,27 @@
   * D-062：时间戳相同时重试顺序随机
   * D-063：中断的变异运行截空了 gateway 文件（已用 git 恢复，脚本加锁、原子写、恢复校验）
   * D-064：PG 套件每次运行都会覆盖已提交的 v1.3 演练证据 `experiments/v1.3/logs/pg_*.json`（测试类缺陷）。已用 git 恢复原文件；测试改为默认写到系统临时目录，需要记录时设置 `MAO_PG_DRILL_LOG_DIR`
+
+## 5.0 本次会话（2026-11-30 第二次）新增状态 —— 先读这一节
+* **外部阻塞**：Docker Desktop 无法启动。VM 日志显示 02:08 UTC 数据盘 `sdd` 出现 EXT4 I/O 错误，文件系统变为只读，随后 dockerd 退出。该盘同时存放 Dify/FastGPT 等服务的数据，修复或重启由用户决定，本会话未做任何操作。`mao-pg-test` 等全部容器当前不可用。
+* 已完成：
+  * D-071：`experiments/mutation_guard.py` 改为字节级读写、UTF-8 解码、证据只写新文件，P0/R3/rc2 三个变异脚本共用；不设 `PYTHONUTF8` 时复测通过：P0 6/6、R3 7/7。
+  * D-072：`providers/limits.py` 中全局槽位在取消时丢弃连接，释放失败时不抛出；单元回归 4 个。
+  * 本地 CI（Windows 复刻，非 ubuntu）：`experiments/rc2/ci/local_ci.py` 在 `local-20261130` 下全部 PASS。
+  * 浸泡运行器：STOP 续跑、段异常故障退出，机制测试 `tests/unit/test_rc2_soak_runner.py`。
+  * 全量非 PG 测试：289 通过 / 2 跳过。
+* 已写、未运行（Docker 恢复后按顺序执行）：
+  1. `experiments/rc2/perf/otlp_ablation.py --out experiments/rc2/perf/runs/otlp-ablation-<label>.json`：OTLP P50 归因（F1/F2/F3）。
+  2. `run.ps1 p1_overload_mp.py`：第 10 项，多进程压测端复测。
+  3. PG 套件，包括 `test_rc2_model_quota_pg.py`；随后在 `p1_workers.py model_quota` 中补充“取消”和“数据库断连”两种释放实验。
+  4. M1 重复运行 ≥2 次，以及容器内 1/2/4 worker 对照。
+  5. P3 `experiments/rc2/dr/pitr_drill.py`。
+  6. `experiments/rc2/ci/migration_check.py`，只对隔离实例运行。
+  7. `experiments/rc2/k8s/kind_verify.py --image mao:rc2-async --out experiments/rc2/k8s/runs/<label>.json`：独立集群 `mao-kindv`，结束后自动删除。
+  8. 告警：Prometheus + Alertmanager + 本地 webhook。
+  9. 浸泡自检：`--hours 0.05 --segment-minutes 1`。
+  10. P6 审核与门禁矩阵。
+* OTLP 回退的现有分析：`docs/rc2/P2_PERF_FOLLOWUP.md`。P1 报告中“advisory 锁”的推测已更正为不成立。
 
 ## 5. 未完成（按优先级）
 | # | 事项 | 验收标准 |

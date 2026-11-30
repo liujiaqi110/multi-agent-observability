@@ -1,6 +1,6 @@
 # STATUS (live breakpoint)
 
-Last update: 2026-11-30 (+08:00). **交接断点：见 `docs/roadmap/HANDOVER.md`。** rc.2 进行中（最新提交见 HANDOVER），rc.1 = bce6473 未移动。P0 已完成；**P1 11 项异步并发专项验证已完成**（`docs/rc2/ASYNC_CONCURRENCY_REPORT.md`，第 10 项延迟归因 INCONCLUSIVE），修复 D-065–D-070；P2 M1 已完成 1 次（全部 SLO PASS）。下一步：P2 补充（重复运行、容器内扩容）→ P3 PITR 演练 → P4 → P5 → P6。
+Last update: 2026-11-30 (+08:00)，第二次会话。**交接断点：见 `docs/roadmap/HANDOVER.md` 第 1、5、6 节。** rc.1 = bce6473 未移动，rc.2 标签未创建。本次完成：D-071 修复（变异脚本，P0 6/6、R3 7/7 复测）；D-072 修复（全局模型槽位泄漏、释放失败丢弃响应；代码审查发现，单元回归）；本地 CI 复刻中不需要 Docker 的作业全部通过（`experiments/rc2/ci/local-20261130/`）；浸泡运行器机制修复与测试；kind_verify、多进程过载复测、OTLP 消融脚本已写好。**外部阻塞：Docker Desktop 数据盘 I/O 错误后无法启动**（详见 `docs/rc2/P2_PERF_FOLLOWUP.md` 第 4 节），所有需要 PostgreSQL/Docker 的实验 NOT RUN。
 
 | Version | Branch / tag | Gate | Report |
 |---|---|---|---|
