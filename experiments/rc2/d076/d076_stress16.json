@@ -1,0 +1,289 @@
+{
+ "stress_processes": 16,
+ "cpu_count": 32,
+ "rounds": 3,
+ "elapsed_s": 2.3,
+ "summary": {
+  "runs": 30,
+  "verdicts": {
+   "no_fault": 30
+  },
+  "runs_with_error_spans": 0,
+  "error_types": {},
+  "fault_runs_with_errors": 0,
+  "fault_runs_without_errors": 0,
+  "max_tool_ms": 45.4
+ },
+ "runs": [
+  {
+   "round": 0,
+   "sample": "dev-001",
+   "verdict": "no_fault",
+   "outcome": "plan",
+   "error_spans": {},
+   "max_tool_ms": 45.4,
+   "top_signals": []
+  },
+  {
+   "round": 0,
+   "sample": "dev-002",
+   "verdict": "no_fault",
+   "outcome": "plan",
+   "error_spans": {},
+   "max_tool_ms": 25.7,
+   "top_signals": []
+  },
+  {
+   "round": 0,
+   "sample": "dev-003",
+   "verdict": "no_fault",
+   "outcome": "plan",
+   "error_spans": {},
+   "max_tool_ms": 30.8,
+   "top_signals": []
+  },
+  {
+   "round": 0,
+   "sample": "dev-004",
+   "verdict": "no_fault",
+   "outcome": "plan",
+   "error_spans": {},
+   "max_tool_ms": 28.3,
+   "top_signals": []
+  },
+  {
+   "round": 0,
+   "sample": "dev-005",
+   "verdict": "no_fault",
+   "outcome": "plan",
+   "error_spans": {},
+   "max_tool_ms": 29.4,
+   "top_signals": []
+  },
+  {
+   "round": 0,
+   "sample": "dev-006",
+   "verdict": "no_fault",
+   "outcome": "budget_conflict",
+   "error_spans": {},
+   "max_tool_ms": 1.0,
+   "top_signals": []
+  },
+  {
+   "round": 0,
+   "sample": "dev-007",
+   "verdict": "no_fault",
+   "outcome": "budget_conflict",
+   "error_spans": {},
+   "max_tool_ms": 2.5,
+   "top_signals": []
+  },
+  {
+   "round": 0,
+   "sample": "dev-008",
+   "verdict": "no_fault",
+   "outcome": "clarification",
+   "error_spans": {},
+   "max_tool_ms": null,
+   "top_signals": []
+  },
+  {
+   "round": 0,
+   "sample": "dev-009",
+   "verdict": "no_fault",
+   "outcome": "clarification",
+   "error_spans": {},
+   "max_tool_ms": null,
+   "top_signals": []
+  },
+  {
+   "round": 0,
+   "sample": "dev-010",
+   "verdict": "no_fault",
+   "outcome": "no_feasible_plan",
+   "error_spans": {},
+   "max_tool_ms": 1.0,
+   "top_signals": []
+  },
+  {
+   "round": 1,
+   "sample": "dev-001",
+   "verdict": "no_fault",
+   "outcome": "plan",
+   "error_spans": {},
+   "max_tool_ms": 7.5,
+   "top_signals": []
+  },
+  {
+   "round": 1,
+   "sample": "dev-002",
+   "verdict": "no_fault",
+   "outcome": "plan",
+   "error_spans": {},
+   "max_tool_ms": 7.5,
+   "top_signals": []
+  },
+  {
+   "round": 1,
+   "sample": "dev-003",
+   "verdict": "no_fault",
+   "outcome": "plan",
+   "error_spans": {},
+   "max_tool_ms": 8.6,
+   "top_signals": []
+  },
+  {
+   "round": 1,
+   "sample": "dev-004",
+   "verdict": "no_fault",
+   "outcome": "plan",
+   "error_spans": {},
+   "max_tool_ms": 9.9,
+   "top_signals": []
+  },
+  {
+   "round": 1,
+   "sample": "dev-005",
+   "verdict": "no_fault",
+   "outcome": "plan",
+   "error_spans": {},
+   "max_tool_ms": 11.5,
+   "top_signals": []
+  },
+  {
+   "round": 1,
+   "sample": "dev-006",
+   "verdict": "no_fault",
+   "outcome": "budget_conflict",
+   "error_spans": {},
+   "max_tool_ms": 2.0,
+   "top_signals": []
+  },
+  {
+   "round": 1,
+   "sample": "dev-007",
+   "verdict": "no_fault",
+   "outcome": "budget_conflict",
+   "error_spans": {},
+   "max_tool_ms": 1.0,
+   "top_signals": []
+  },
+  {
+   "round": 1,
+   "sample": "dev-008",
+   "verdict": "no_fault",
+   "outcome": "clarification",
+   "error_spans": {},
+   "max_tool_ms": null,
+   "top_signals": []
+  },
+  {
+   "round": 1,
+   "sample": "dev-009",
+   "verdict": "no_fault",
+   "outcome": "clarification",
+   "error_spans": {},
+   "max_tool_ms": null,
+   "top_signals": []
+  },
+  {
+   "round": 1,
+   "sample": "dev-010",
+   "verdict": "no_fault",
+   "outcome": "no_feasible_plan",
+   "error_spans": {},
+   "max_tool_ms": 1.1,
+   "top_signals": []
+  },
+  {
+   "round": 2,
+   "sample": "dev-001",
+   "verdict": "no_fault",
+   "outcome": "plan",
+   "error_spans": {},
+   "max_tool_ms": 11.3,
+   "top_signals": []
+  },
+  {
+   "round": 2,
+   "sample": "dev-002",
+   "verdict": "no_fault",
+   "outcome": "plan",
+   "error_spans": {},
+   "max_tool_ms": 10.0,
+   "top_signals": []
+  },
+  {
+   "round": 2,
+   "sample": "dev-003",
+   "verdict": "no_fault",
+   "outcome": "plan",
+   "error_spans": {},
+   "max_tool_ms": 12.8,
+   "top_signals": []
+  },
+  {
+   "round": 2,
+   "sample": "dev-004",
+   "verdict": "no_fault",
+   "outcome": "plan",
+   "error_spans": {},
+   "max_tool_ms": 7.6,
+   "top_signals": []
+  },
+  {
+   "round": 2,
+   "sample": "dev-005",
+   "verdict": "no_fault",
+   "outcome": "plan",
+   "error_spans": {},
+   "max_tool_ms": 8.1,
+   "top_signals": []
+  },
+  {
+   "round": 2,
+   "sample": "dev-006",
+   "verdict": "no_fault",
+   "outcome": "budget_conflict",
+   "error_spans": {},
+   "max_tool_ms": 2.0,
+   "top_signals": []
+  },
+  {
+   "round": 2,
+   "sample": "dev-007",
+   "verdict": "no_fault",
+   "outcome": "budget_conflict",
+   "error_spans": {},
+   "max_tool_ms": 1.6,
+   "top_signals": []
+  },
+  {
+   "round": 2,
+   "sample": "dev-008",
+   "verdict": "no_fault",
+   "outcome": "clarification",
+   "error_spans": {},
+   "max_tool_ms": null,
+   "top_signals": []
+  },
+  {
+   "round": 2,
+   "sample": "dev-009",
+   "verdict": "no_fault",
+   "outcome": "clarification",
+   "error_spans": {},
+   "max_tool_ms": null,
+   "top_signals": []
+  },
+  {
+   "round": 2,
+   "sample": "dev-010",
+   "verdict": "no_fault",
+   "outcome": "no_feasible_plan",
+   "error_spans": {},
+   "max_tool_ms": 1.0,
+   "top_signals": []
+  }
+ ]
+}
