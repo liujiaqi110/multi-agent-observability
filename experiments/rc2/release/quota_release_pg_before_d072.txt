@@ -1,0 +1,34 @@
+﻿.F                                                                       [100%]
+================================== FAILURES ===================================
+_______ test_db_disconnect_during_calls_keeps_responses_and_frees_slots _______
+
+    def test_db_disconnect_during_calls_keeps_responses_and_frees_slots():
+        inner = Slow("disconnect", 1.0)
+        key = f"{inner.name}|{inner.base_url}|{inner.model}"
+    
+        async def main():
+            p = limits.limit_model_concurrency(inner, LIMIT, scope="global", db_url=URL)
+            errs = getattr(limits, "RELEASE_ERRORS", [0])  # absent before D-072
+            before = errs[0]
+            tasks = [asyncio.create_task(p.complete()) for _ in range(LIMIT)]
+            await asyncio.sleep(0.5)  # all three hold a slot and are inside the model call
+            holders = held_locks(key)
+            killed = kill([pid for pid, _ in holders])
+            res = await asyncio.gather(*tasks, return_exceptions=True)
+            locks_after = held_locks(key)
+            peak, out = await fresh_round(inner)
+            await _dispose()
+            return holders, killed, res, errs[0] - before, locks_after, peak, out
+    
+        holders, killed, res, rel_errs, locks_after, peak, out = asyncio.run(main())
+        assert len(holders) == LIMIT and killed == LIMIT
+>       assert all(isinstance(r, ModelResponse) for r in res), res  # responses survive the dead slot connections
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: [OperationalError('(psycopg.errors.AdminShutdown) terminating connection due to administrator command'), OperationalEr...ator command'), OperationalError('(psycopg.errors.AdminShutdown) terminating connection due to administrator command')]
+E       assert False
+E        +  where False = all(<generator object test_db_disconnect_during_calls_keeps_responses_and_frees_slots.<locals>.<genexpr> at 0x000001DAB45E7220>)
+
+tests\integration\test_rc2_model_quota_release_pg.py:123: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/integration/test_rc2_model_quota_release_pg.py::test_db_disconnect_during_calls_keeps_responses_and_frees_slots
+1 failed, 1 passed in 7.09s
