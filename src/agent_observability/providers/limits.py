@@ -38,6 +38,7 @@ log = logging.getLogger("agent_observability.model_quota")
 _SEMS: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()  # loop -> {key: Semaphore}
 _SLOTS: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()  # loop -> {db url: GlobalSlots}
 STATS: dict[str, dict[str, float]] = {}
+RELEASE_ERRORS = [0]  # D-072: slot releases that failed (connection discarded instead)
 
 
 class ModelQuotaTimeout(ProviderError):
@@ -93,9 +94,13 @@ class GlobalSlots:
                         return conn, k1, slot
                 await conn.rollback()
             except BaseException:
-                await conn.close()
+                # D-072: the server may already have granted the session lock (cancelled during or after the
+                # try-lock / commit). close() would return the connection to the pool WITH the lock held -- a leaked
+                # slot, and since advisory locks are re-entrant the next acquire on that connection would get the
+                # "same" slot twice. Discard the physical connection instead: the server then drops its locks.
+                await _discard(conn)
                 raise
-            await conn.close()
+            await conn.close()  # no slot was granted on this connection: safe to return it to the pool
             if time.monotonic() >= deadline:
                 raise ModelQuotaTimeout(f"no global model slot for {key} within {timeout_s:.0f}s (limit {limit})",
                                         code="model_quota_timeout", retryable=True)
@@ -104,17 +109,32 @@ class GlobalSlots:
 
     @staticmethod
     async def release(conn, k1: int, slot: int) -> None:
-
+        """Never raises (D-072): it runs after the model call; a failure here must not discard a response that was
+        already produced (the caller would retry a paid call). A broken connection is discarded -- the server drops
+        the session lock with the session."""
         try:
-            await conn.execute(_UNLOCK, {"k": k1, "s": slot})
+            released = (await conn.execute(_UNLOCK, {"k": k1, "s": slot})).scalar()
             await conn.commit()
+            if not released:  # should not happen; never return a connection that may still hold locks
+                await _discard(conn)
+                return
             await conn.close()
-        except BaseException:  # broken connection: discard it -- closing the session releases the lock anyway
-            try:
-                await conn.invalidate()
-            except Exception:  # noqa: BLE001
-                pass
+        except asyncio.CancelledError:  # the release task itself cancelled (loop shutdown): still drop the lock
+            await _discard(conn)
             raise
+        except Exception as exc:  # noqa: BLE001 - see docstring
+            await _discard(conn)
+            RELEASE_ERRORS[0] += 1
+            log.warning("global model slot release failed (%s); connection discarded, lock dropped with the session",
+                        type(exc).__name__)
+
+
+async def _discard(conn) -> None:
+    """Invalidate (physically close) a slot connection, even under cancellation, without raising."""
+    try:
+        await asyncio.shield(conn.invalidate())
+    except BaseException:  # noqa: BLE001 - best effort; a dead connection holds no lock on the server
+        pass
 
 
 def _slots(url: str, limit: int) -> GlobalSlots:
