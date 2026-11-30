@@ -190,6 +190,7 @@ def main() -> int:
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--node-image", default="kindest/node:v1.33.1@sha256:050072256b9a903bd914c0b2866828150cb229cea0efe5892e2b644d5dd3b34f")
     ap.add_argument("--skip-monitoring", action="store_true")
+    ap.add_argument("--focus", action="store_true")
     ap.add_argument("--reuse", action="store_true")
     a = ap.parse_args()
     out = Path(a.out)
@@ -286,61 +287,65 @@ def main() -> int:
                    "reached the API); the policy object exists but enforcement is not proven", other_ns=denied)
         else:
             record("network_policy", "FAIL", other_ns=denied)
-        # ---- rolling update under a prober
-        prober(k, "ingress-nginx", "probe-rollout", a.image, 150)
-        time.sleep(3)
-        t0 = time.time()
-        k.helm("upgrade", REL, str(ROOT / "deploy" / "helm" / "mao"), "-n", NS, "--wait", "--timeout", "10m", *sets,
-               "--set", "env.MAO_RETENTION_DAYS=31")
-        up_s = round(time.time() - t0, 1)
-        ro = prober_result(k, "ingress-nginx", "probe-rollout", 300)
-        record("rolling_update", "PASS" if ro and ro.get("ok") and ro.get("fail") == 0 else "FAIL",
-               helm_upgrade_s=up_s, prober=ro, revision=k.helm("history", REL, "-n", NS, "-o", "json")[-300:])
-        # ---- worker drain: a 20 s diagnostic item, then delete the worker pod that leased it
-        iid = in_pod_python(k, f"{REL}-worker", "from agent_observability.config import Settings\n"
-                            "from agent_observability.storage.store import Store\n"
-                            "from agent_observability.queue.store import QueueStore\n"
-                            "s=Settings.from_env();st=Store(s.db_url)\n"
-                            "print(QueueStore(st).enqueue('diag.sleep',{'seconds':20},tenant_key='kindv',"
-                            "actor='kind_verify')['id'])").strip().splitlines()[-1]
-        holder = ""
-        for _ in range(60):
-            holder = k.kubectl("exec", "-n", NS, "deploy/pg", "--", "psql", "-U", "mao", "-tAc",
-                               f"SELECT coalesce(lease_owner,'') || '|' || status FROM work_items WHERE id='{iid}'",
-                               check=False).strip()
-            if holder.endswith("|running"):
-                break
-            time.sleep(1)
-        wpods = k.kubectl("get", "pods", "-n", NS, "-l", "app.kubernetes.io/component=worker", "-o",
-                          "jsonpath={.items[*].metadata.name}").split()
-        victim = next((p for p in wpods if p in holder), wpods[0] if wpods else "")
-        t0 = time.time()
-        k.kubectl("delete", "pod", "-n", NS, victim, "--wait=true", timeout=180)
-        del_s = round(time.time() - t0, 1)
-        logs = k.kubectl("logs", "-n", NS, victim, "--previous", check=False)[-2000:]
-        final = ""
-        for _ in range(120):
-            final = k.kubectl("exec", "-n", NS, "deploy/pg", "--", "psql", "-U", "mao", "-tAc",
-                              f"SELECT status || '|' || attempts FROM work_items WHERE id='{iid}'", check=False).strip()
-            if final.split("|")[0] in ("succeeded", "failed", "dead_letter", "cancelled"):
-                break
-            time.sleep(2)
-        record("worker_drain", "PASS" if final.startswith("succeeded") and del_s <= 45 else "FAIL", item=iid,
-               leased_by=holder, deleted_pod=victim, delete_seconds=del_s, final=final,
-               drain_log_lines=[ln for ln in logs.splitlines() if "drain" in ln.lower()][-5:])
-        # ---- rc.2 additions: horizontal worker scaling, force-kill recovery, tenant isolation
-        for fn, args in ((X.worker_scaling, (k, record, wait_ready)),
-                         (X.pod_kill_recovery, (k, record, wait_ready, prober, prober_result, a.image)),
-                         (X.tenant_isolation, (k, record))):
-            try:
-                fn(*args)
-            except Exception as exc:  # noqa: BLE001 - recorded as a failed check, the run continues
-                record(fn.__name__, "FAIL", error=f"{type(exc).__name__}: {str(exc)[-400:]}")
+        if not a.focus:  # --focus: install, probes, rollback, monitoring/alerting only (others proven in r5)
+            # ---- rolling update under a prober
+            prober(k, "ingress-nginx", "probe-rollout", a.image, 150)
+            time.sleep(3)
+            t0 = time.time()
+            k.helm("upgrade", REL, str(ROOT / "deploy" / "helm" / "mao"), "-n", NS, "--wait", "--timeout", "10m", *sets,
+                   "--set", "env.MAO_RETENTION_DAYS=31")
+            up_s = round(time.time() - t0, 1)
+            ro = prober_result(k, "ingress-nginx", "probe-rollout", 300)
+            record("rolling_update", "PASS" if ro and ro.get("ok") and ro.get("fail") == 0 else "FAIL",
+                   helm_upgrade_s=up_s, prober=ro, revision=k.helm("history", REL, "-n", NS, "-o", "json")[-300:])
+            # ---- worker drain: a 20 s diagnostic item, then delete the worker pod that leased it
+            iid = in_pod_python(k, f"{REL}-worker", "from agent_observability.config import Settings\n"
+                                "from agent_observability.storage.store import Store\n"
+                                "from agent_observability.queue.store import QueueStore\n"
+                                "s=Settings.from_env();st=Store(s.db_url)\n"
+                                "print(QueueStore(st).enqueue('diag.sleep',{'seconds':20},tenant_key='kindv',"
+                                "actor='kind_verify')['id'])").strip().splitlines()[-1]
+            holder = ""
+            for _ in range(60):
+                holder = k.kubectl("exec", "-n", NS, "deploy/pg", "--", "psql", "-U", "mao", "-tAc",
+                                   f"SELECT coalesce(lease_owner,'') || '|' || status FROM work_items WHERE id='{iid}'",
+                                   check=False).strip()
+                if holder.endswith("|running"):
+                    break
+                time.sleep(1)
+            wpods = k.kubectl("get", "pods", "-n", NS, "-l", "app.kubernetes.io/component=worker", "-o",
+                              "jsonpath={.items[*].metadata.name}").split()
+            victim = next((p for p in wpods if p in holder), wpods[0] if wpods else "")
+            t0 = time.time()
+            k.kubectl("delete", "pod", "-n", NS, victim, "--wait=true", timeout=180)
+            del_s = round(time.time() - t0, 1)
+            logs = k.kubectl("logs", "-n", NS, victim, "--previous", check=False)[-2000:]
+            final = ""
+            for _ in range(120):
+                final = k.kubectl("exec", "-n", NS, "deploy/pg", "--", "psql", "-U", "mao", "-tAc",
+                                  f"SELECT status || '|' || attempts FROM work_items WHERE id='{iid}'", check=False).strip()
+                if final.split("|")[0] in ("succeeded", "failed", "dead_letter", "cancelled"):
+                    break
+                time.sleep(2)
+            record("worker_drain", "PASS" if final.startswith("succeeded") and del_s <= 45 else "FAIL", item=iid,
+                   leased_by=holder, deleted_pod=victim, delete_seconds=del_s, final=final,
+                   drain_log_lines=[ln for ln in logs.splitlines() if "drain" in ln.lower()][-5:])
+            # ---- rc.2 additions: horizontal worker scaling, force-kill recovery, tenant isolation
+            for fn, args in ((X.worker_scaling, (k, record, wait_ready)),
+                             (X.pod_kill_recovery, (k, record, wait_ready, prober, prober_result, a.image)),
+                             (X.tenant_isolation, (k, record))):
+                try:
+                    fn(*args)
+                except Exception as exc:  # noqa: BLE001 - recorded as a failed check, the run continues
+                    record(fn.__name__, "FAIL", error=f"{type(exc).__name__}: {str(exc)[-400:]}")
         # ---- rollback
         t0 = time.time()
         k.helm("rollback", REL, "1", "-n", NS, "--wait", "--timeout", "10m")
-        ok = wait_ready(k, "app.kubernetes.io/component=api", 300) and wait_ready(
-            k, "app.kubernetes.io/component=worker", 300)
+        # r5: waiting on pods by label also waited on the old ReplicaSet's terminating pods (never Ready) until the
+        # timeout -> a successful rollback was reported as FAIL. The Deployment rollout status is the right signal.
+        ok = all("successfully rolled out" in k.kubectl("rollout", "status", "-n", NS, f"deploy/{REL}-{c}",
+                                                        "--timeout=300s", check=False, timeout=320)
+                 for c in ("api", "worker"))
         env = k.kubectl("get", "deploy", f"{REL}-api", "-n", NS, "-o",
                         "jsonpath={.spec.template.spec.containers[0].env[?(@.name=='MAO_RETENTION_DAYS')].value}")
         record("rollback", "PASS" if ok and env.strip() == "30" else "FAIL", seconds=round(time.time() - t0, 1),

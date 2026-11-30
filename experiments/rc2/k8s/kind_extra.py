@@ -57,8 +57,8 @@ def probe_status(k, token: str) -> tuple[list[str], list[str]]:
     return got[-5:], ["200", "200", "401", "200", "403"]
 
 
-def psql(k, q: str) -> str:
-    return k.kubectl("exec", "-n", NS, "deploy/pg", "--", "psql", "-U", "mao", "-d", "mao", "-tAc", q, check=False).strip()
+def psql(k, q: str, db: str = "mao") -> str:
+    return k.kubectl("exec", "-n", NS, "deploy/pg", "--", "psql", "-U", "mao", "-d", db, "-tAc", q, check=False).strip()
 
 
 def enqueue(k, n: int, seconds: float, tenant: str = "kindv") -> list[str]:
@@ -337,11 +337,21 @@ def monitoring_alerting(k, record, wait_ready, image: str, metrics_token: str, a
         return
     # 2. trigger MaoDatabaseDown without destroying data: refuse new connections, terminate the app's sessions
     t0 = time.time()
-    psql(k, "ALTER DATABASE mao ALLOW_CONNECTIONS false")
-    psql(k, "SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity WHERE datname = 'mao' "
-            "AND usename = 'mao_app'")
+    # r5: these must run from ANOTHER database -- once mao refuses connections, "psql -d mao" fails too (even for
+    # the superuser), so the old code neither terminated the app's sessions nor ever re-enabled connections
+    diag: dict = {"disable": psql(k, "ALTER DATABASE mao ALLOW_CONNECTIONS false", db="postgres")}
+    diag["terminated_app_sessions"] = psql(k, "SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity "
+                                              "WHERE datname = 'mao' AND usename = 'mao_app'", db="postgres")
     fired_at = None
-    for _ in range(40):  # up to ~200 s
+    for i in range(40):  # up to ~200 s
+        if i == 12:  # ~60 s in: what does Prometheus see?
+            diag["mao_db_up_at_60s"] = [(x["metric"].get("instance"), x["value"][1]) for x in
+                                        (_prom_query(k, "/api/v1/query?query=mao_db_up").get("data") or {})
+                                        .get("result", [])]
+        if i == 20:
+            diag["alerts_at_100s"] = [(x["metric"].get("alertname"), x["metric"].get("alertstate")) for x in
+                                      (_prom_query(k, "/api/v1/query?query=ALERTS").get("data") or {})
+                                      .get("result", [])]
         ev = _hook_events(k)
         if any(e["status"] == "firing" and any(a[0] == "MaoDatabaseDown" for a in e["alerts"]) for e in ev):
             fired_at = time.time()
@@ -352,7 +362,7 @@ def monitoring_alerting(k, record, wait_ready, image: str, metrics_token: str, a
     down_s = time.time() - t0
     ev_firing = [e for e in _hook_events(k) if e["status"] == "firing"]
     # 3. heal and wait for the resolved notification
-    psql(k, "ALTER DATABASE mao ALLOW_CONNECTIONS true")
+    diag["enable"] = psql(k, "ALTER DATABASE mao ALLOW_CONNECTIONS true", db="postgres")
     t1 = time.time()
     resolved_at = None
     for _ in range(36):
@@ -367,7 +377,7 @@ def monitoring_alerting(k, record, wait_ready, image: str, metrics_token: str, a
     alerts_per_notification = [len(e["alerts"]) for e in dbdown]
     scrape_alert = [e for e in ev if any(a[0] == "MaoApiScrapeFailing" for a in e["alerts"])]
     ok = bool(fired_at and resolved_at) and len(dbdown) <= 3 and api_ok and not scrape_alert
-    record("alerting", "PASS" if ok else "FAIL", scrape_failing_alerts_during_db_outage=len(scrape_alert),
+    record("alerting", "PASS" if ok else "FAIL", diagnostics=diag, scrape_failing_alerts_during_db_outage=len(scrape_alert),
            fired_after_s=round(fired_at - t0, 1) if fired_at else None, condition_held_s=round(down_s, 1),
            firing_notifications=len(dbdown), alerts_per_notification=alerts_per_notification,
            resolved_after_heal_s=round(resolved_at - t1, 1) if resolved_at else None,
